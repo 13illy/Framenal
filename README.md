@@ -25,6 +25,14 @@ Choose **More info › Run anyway** if you trust where you got it.
 Requirements: Windows 10 or 11 with the built-in **OpenSSH Client** (installed by default on current Windows; otherwise
 Settings › System › Optional features › Add a feature › OpenSSH Client) and .NET Framework 4.x (built into Windows).
 
+## Updates
+
+Framenal checks for a newer release each time it opens. When one is out it shows what's new and offers
+**Update now**, which downloads the new installer, checks it against the release's SHA-256, and runs it.
+Updating keeps your settings and quick commands. **Later** asks again next time; **Skip this version**
+stays quiet until the version after. The version number under the quick commands checks by hand.
+To turn the automatic check off, add a line `updates=off` to `settings.txt` in the install folder.
+
 ## What it changes on your PC
 
 - Creates an SSH key (`%USERPROFILE%\.ssh\id_ed25519`) if you don't already have one.
@@ -45,6 +53,19 @@ Uses the C# compiler that ships with Windows (`csc.exe` from .NET Framework 4, C
 
 - `build\Framenal.exe` – the app
 - `dist\FramenalSetup.exe` – the installer to share
+- `dist\Framenal-<version>.zip` – the installer with this README and the license
+
+## Versions and releases
+
+The version lives in one place: the `VERSION` file. `build.ps1` bakes it into the app and the installer.
+To release:
+
+1. Set the new number in `VERSION` and rename `## Unreleased` in `CHANGELOG.md` to it.
+2. Commit, then run `.\release.ps1`. It builds, tags the commit `v<version>`, and makes a **draft**
+   GitHub Release on the public repo with the installer, the zip and the changelog notes.
+3. Check the draft on GitHub and publish it (or run `.\release.ps1 -Publish` to skip the draft).
+
+Installed copies only see published releases, and they compare the release tag with their own version.
 
 ## Source layout
 
@@ -54,6 +75,8 @@ Uses the C# compiler that ships with Windows (`csc.exe` from .NET Framework 4, C
 | `src\SetupWizard.cs` | First-run setup wizard |
 | `src\Smarts.cs` | Terminal detection, notifications, auto-reconnect |
 | `src\Ui.cs` | Colours, fonts and buttons shared with the installer |
+| `src\Updater.cs` | Update check and download (no UI, shared with the Linux build) |
+| `src\UpdatePrompt.cs` | The update prompt and the version link |
 | `src\make-icon.cs` | Draws the icon (`Framenal.ico`, `logo.png`) |
 | `src\setup-key.ps1` | Copies the SSH key to the headset (asks for the password once) |
 | `installer\Installer.cs` | Installer and uninstaller |
