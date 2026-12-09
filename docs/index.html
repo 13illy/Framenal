@@ -80,6 +80,8 @@
   ul.plain b, ul.plain code { color: var(--text); }
   code { background: #1a160e; border: 1px solid #3a3020; padding: 1px 5px; font-size: 13px; color: var(--text); }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .notice { border: 1px dashed var(--line-accent); background: #1a160e; color: var(--muted); padding: 14px 18px; margin: 0 0 56px; font-size: 14px; }
+  .notice b { color: var(--amber); }
   details { border: 1px solid var(--line); background: var(--panel); padding: 14px 18px; margin-bottom: 10px; }
   summary { cursor: pointer; font-weight: bold; }
   details p { color: var(--muted); margin: 10px 0 0; }
@@ -156,6 +158,11 @@ battery: 31 C
       <div class="app-input"><span class="p">&gt;</span> type a command and press Enter</div>
     </div>
   </div>
+
+  <aside class="notice">
+    <b>Fair warning:</b> Framenal is horrendously vibe coded by 13illy. It doesn't take itself too seriously, and neither should you.
+    It works, mostly. If it breaks, you get to keep both pieces.
+  </aside>
 
   <section id="how">
     <h2>How it works</h2>

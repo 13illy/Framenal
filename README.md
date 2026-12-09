@@ -9,6 +9,8 @@ Send commands to a Steam Frame's Linux terminal from Windows, over SSH.
 - Commands that need a real terminal (`sudo`, `top`, installers that ask questions) open in their own window automatically. Ctrl+Enter forces a window, Ctrl+Shift+Enter forces the output pane.
 - Notifies you when a long command finishes while you're in another window, and reconnects by itself when the headset wakes up.
 
+> **Fair warning:** Framenal is horrendously vibe coded by 13illy. It doesn't take itself too seriously, and neither should you. It works, mostly. If it breaks, you get to keep both pieces.
+
 Framenal is an independent tool. It isn't made by, endorsed by, or affiliated with Valve.
 
 ## Install
