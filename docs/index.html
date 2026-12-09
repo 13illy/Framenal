@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Framenal: a terminal for your Steam Frame</title>
+<meta name="description" content="Framenal sends commands to a Steam Frame's Linux terminal from Windows, over SSH. Guided setup, one-click quick commands, no admin rights needed.">
+<link rel="icon" href="logo.png">
+<style>
+  :root {
+    --bg: #0a0a0a; --panel: #0f0e0c; --text: #e8e2d4; --muted: #a09276; --dim: #706654;
+    --line: #444038; --line-accent: #7a5e26; --amber: #e8b84a; --amber-hover: #f3c864;
+    --green: #54b458; --red: #e5484d;
+    --mono: Consolas, "Cascadia Mono", "SF Mono", Menlo, "DejaVu Sans Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 var(--mono);
+    background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  a { color: var(--amber); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* header */
+  header { border-bottom: 1px solid var(--line); background: rgba(10,10,10,.92); position: sticky; top: 0; z-index: 5; }
+  header .wrap { display: flex; align-items: center; gap: 24px; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: bold; letter-spacing: .08em; }
+  .brand img { width: 30px; height: 30px; }
+  nav { margin-left: auto; display: flex; align-items: center; gap: 22px; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+  nav a:hover { color: var(--text); }
+
+  .btn { display: inline-block; padding: 10px 18px; font: bold 13px var(--mono); letter-spacing: .08em; text-transform: uppercase;
+         text-decoration: none; border: 1px solid #604f30; color: #e0d6c0; background: transparent; }
+  .btn:hover { border-color: var(--amber); background: #1a160e; }
+  .btn.primary { background: var(--amber); border-color: var(--amber); color: var(--bg); }
+  .btn.primary:hover { background: var(--amber-hover); }
+  nav .btn { color: var(--bg); padding: 8px 14px; }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: center; padding: 72px 0 56px; }
+  h1 { font-size: 40px; line-height: 1.15; margin: 0 0 18px; color: var(--amber); }
+  .lead { color: var(--text); font-size: 16px; margin: 0 0 28px; max-width: 30em; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .small { color: var(--dim); font-size: 12px; margin-top: 14px; }
+
+  /* mock window */
+  .app { border: 1px solid var(--line); background: var(--bg); box-shadow: 0 20px 60px rgba(0,0,0,.6); font-size: 12px; }
+  .app-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .app-head img { width: 26px; height: 26px; }
+  .app-head b { letter-spacing: .06em; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; }
+  .pill { border: 1px solid #604f30; padding: 3px 8px; color: #e0d6c0; }
+  .pill.on { background: var(--amber); border-color: var(--amber); color: var(--bg); font-weight: bold; }
+  .grow { flex: 1; }
+  .app-body { display: grid; grid-template-columns: 170px 1fr; min-height: 250px; }
+  .cmds { border-right: 1px solid var(--line); padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .cmds span { border: 1px solid #604f30; padding: 5px 8px; color: #e0d6c0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cmds span.sel { border-color: var(--amber); background: #1a160e; }
+  .out { padding: 12px 14px; color: var(--text); white-space: pre; overflow: hidden; background: var(--panel); }
+  .out .p { color: var(--amber); }
+  .out .m { color: var(--muted); }
+  .out .g { color: var(--green); }
+  .app-input { border-top: 1px solid var(--line); padding: 9px 12px; color: var(--muted); }
+  .app-input .p { color: var(--amber); }
+
+  /* sections */
+  section { padding: 56px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 22px; }
+  h3 { font-size: 16px; margin: 0 0 8px; color: var(--text); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+  .card { border: 1px solid var(--line); background: var(--panel); padding: 20px; }
+  .card p { margin: 0; color: var(--muted); font-size: 14px; }
+  .num { color: var(--amber); font-weight: bold; font-size: 13px; letter-spacing: .1em; display: block; margin-bottom: 6px; }
+  ul.plain { margin: 0; padding-left: 1.2em; color: var(--muted); }
+  ul.plain li { margin-bottom: 8px; }
+  ul.plain b, ul.plain code { color: var(--text); }
+  code { background: #1a160e; border: 1px solid #3a3020; padding: 1px 5px; font-size: 13px; color: var(--text); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  details { border: 1px solid var(--line); background: var(--panel); padding: 14px 18px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: bold; }
+  details p { color: var(--muted); margin: 10px 0 0; }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--dim); font-size: 12px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+
+  @media (max-width: 860px) {
+    .hero, .two { grid-template-columns: 1fr; }
+    h1 { font-size: 30px; }
+    nav a:not(.btn) { display: none; }
+  }
+  @media (max-width: 520px) { .app-body { grid-template-columns: 1fr; } .cmds { display: none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="./"><img src="logo.png" alt="">FRAMENAL</a>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/13illy/Framenal">GitHub</a>
+      <a class="btn primary" href="https://github.com/13illy/Framenal/releases/latest">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Framenal: a terminal for your Steam Frame</h1>
+      <p class="lead">Run commands on your headset's Linux side from your Windows PC. A setup wizard connects
+        everything for you, and one-click quick commands show battery, temperatures, disk space and more.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/13illy/Framenal/releases/latest">Download for Windows</a>
+        <a class="btn" href="#how">How it works</a>
+      </div>
+      <p class="small">Free for non-commercial use &middot; Windows 10 / 11 &middot; no admin rights needed</p>
+    </div>
+
+    <div class="app" aria-hidden="true">
+      <div class="app-head">
+        <img src="logo.png" alt=""><b>FRAMENAL</b>
+        <span class="dot"></span><span>STEAM FRAME</span>
+        <span class="grow"></span>
+        <span class="m" style="color:var(--muted)">HOST</span><span class="pill">frame</span>
+        <span class="pill">Shell</span><span class="pill">Setup</span>
+      </div>
+      <div class="app-body">
+        <div class="cmds">
+          <span>Who / uptime</span>
+          <span class="sel">Battery</span>
+          <span>Temperatures</span>
+          <span>Disk space</span>
+          <span>Memory</span>
+          <span>Top CPU processes</span>
+          <span>Recent system log</span>
+        </div>
+<div class="out"><span class="p">&gt; Battery</span>
+BAT0: 87% Discharging
+
+<span class="p">&gt; Temperatures</span>
+cpu-thermal: 48 C
+gpu-thermal: 45 C
+battery: 31 C
+
+<span class="p">&gt; Disk space</span>
+<span class="m">Filesystem  Size  Used Avail Use%</span>
+/dev/root    48G   9.1G  37G  20%
+/home       410G  122G  288G  30%</div>
+      </div>
+      <div class="app-input"><span class="p">&gt;</span> type a command and press Enter</div>
+    </div>
+  </div>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <div class="grid">
+      <div class="card"><span class="num">01</span><h3>Install</h3>
+        <p>Run <code>FramenalSetup.exe</code>. It installs for your Windows account only and shows up in Installed apps, so you can remove it any time.</p></div>
+      <div class="card"><span class="num">02</span><h3>Follow the wizard</h3>
+        <p>It walks you through Developer Mode on the headset, connects to the headset by its name or IP address, and sets up an SSH key for you.</p></div>
+      <div class="card"><span class="num">03</span><h3>Log in once</h3>
+        <p>Type the headset password one time. After that, this PC connects without a password.</p></div>
+      <div class="card"><span class="num">04</span><h3>Run commands</h3>
+        <p>Click a quick command or type your own. Output appears right in the window.</p></div>
+    </div>
+  </section>
+
+  <section id="features">
+    <h2>Features</h2>
+    <div class="grid">
+      <div class="card"><h3>Quick commands</h3>
+        <p>Battery, temperatures, disk, memory, processes, logs and reboot are one click away. Add your own in a plain text file.</p></div>
+      <div class="card"><h3>Knows when it needs a terminal</h3>
+        <p>Commands like <code>sudo</code>, <code>top</code> or installers that ask questions open in their own window automatically.</p></div>
+      <div class="card"><h3>Tells you when it's done</h3>
+        <p>Get a notification when a long command finishes while you're working in another window.</p></div>
+      <div class="card"><h3>Reconnects by itself</h3>
+        <p>When the headset wakes from sleep, Framenal picks the connection back up.</p></div>
+      <div class="card"><h3>Remote access, optional</h3>
+        <p>An included script installs Tailscale on the headset so you can reach it away from home too.</p></div>
+      <div class="card"><h3>Small and open</h3>
+        <p>A few hundred KB, no runtime to install, and the full source is on GitHub.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="two">
+      <div>
+        <h2>What you need</h2>
+        <ul class="plain">
+          <li><b>Windows 10 or 11</b> with the built-in OpenSSH Client (on by default on current Windows).</li>
+          <li>A <b>Steam Frame</b> with Developer Mode turned on.</li>
+          <li>The PC and headset on the <b>same network</b>, or both on Tailscale.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>What it changes on your PC</h2>
+        <ul class="plain">
+          <li>Creates an SSH key in <code>.ssh</code> if you don't have one.</li>
+          <li>Adds a marked <code>Host frame</code> entry to your SSH config, after backing it up once.</li>
+          <li>Adds this PC's public key to the headset, so it can log in without a password.</li>
+          <li>Uninstalling removes the app and its settings and keeps your SSH key.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Questions</h2>
+    <details><summary>Windows says "Windows protected your PC". Is that normal?</summary>
+      <p>Yes. The installer isn't code-signed yet, so SmartScreen warns about it. Choose More info, then Run anyway, if you downloaded it from this site or the GitHub releases page.</p></details>
+    <details><summary>Does Framenal see or store my headset password?</summary>
+      <p>No. You type it straight into the SSH window, which sends it to the headset. Framenal only uses the SSH key after that.</p></details>
+    <details><summary>Is it made by Valve?</summary>
+      <p>No. Framenal is an independent tool and isn't made by, endorsed by, or affiliated with Valve.</p></details>
+    <details><summary>Can I use it for work or in a product?</summary>
+      <p>Framenal is free for personal, hobby, study, research and charity use under the PolyForm Noncommercial License 1.0.0. Commercial use isn't allowed. See the <a href="https://github.com/13illy/Framenal/blob/main/LICENSE">license</a> for the exact terms.</p></details>
+    <details><summary>How do I build it myself?</summary>
+      <p>Clone the repo and run <code>.\build.ps1</code> in PowerShell. It uses the C# compiler that ships with Windows, so there's nothing else to install.</p></details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Copyright (c) 2026 13illy &middot; PolyForm Noncommercial 1.0.0</span>
+    <span>Not affiliated with Valve. Steam and Steam Frame are trademarks of Valve Corporation.</span>
+    <a href="https://github.com/13illy/Framenal">Source on GitHub</a>
+  </div>
+</footer>
+
+</body>
+</html>

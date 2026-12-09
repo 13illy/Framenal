@@ -2,6 +2,8 @@
 
 Send commands to a Steam Frame's Linux terminal from Windows, over SSH.
 
+**[Website](https://13illy.github.io/Framenal/)** · **[Download the latest version](https://github.com/13illy/Framenal/releases/latest)**
+
 - **Setup wizard** on first launch: Developer Mode, finding the headset, SSH key and the `frame` shortcut, password-free login.
 - **Quick commands** (battery, temperatures, disk, processes, logs, reboot…), editable in `commands.txt`.
 - Commands that need a real terminal (`sudo`, `top`, installers that ask questions) open in their own window automatically. Ctrl+Enter forces a window, Ctrl+Shift+Enter forces the output pane.
@@ -11,7 +13,7 @@ Framenal is an independent tool. It isn't made by, endorsed by, or affiliated wi
 
 ## Install
 
-Run `FramenalSetup.exe`. It installs for your Windows account only (no admin rights) into
+Download `FramenalSetup.exe` from the [latest release](https://github.com/13illy/Framenal/releases/latest) and run it. It installs for your Windows account only (no admin rights) into
 `%LOCALAPPDATA%\Programs\Framenal`, adds a Start menu shortcut, and appears in
 **Settings › Apps › Installed apps**, where you can uninstall it.
 
@@ -53,6 +55,8 @@ Uses the C# compiler that ships with Windows (`csc.exe` from .NET Framework 4, C
 | `src\make-icon.cs` | Draws the icon (`Framenal.ico`, `logo.png`) |
 | `src\setup-key.ps1` | Copies the SSH key to the headset (asks for the password once) |
 | `installer\Installer.cs` | Installer and uninstaller |
+| `headset\install-tailscale-frame.sh` | Optional: installs Tailscale on the headset for remote access |
+| `docs\` | The project website (GitHub Pages) |
 
 ## License
 
