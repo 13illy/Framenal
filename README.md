@@ -1,0 +1,70 @@
+# Framenal
+
+Send commands to a Steam Frame's Linux terminal from Windows, over SSH.
+
+- **Setup wizard** on first launch: Developer Mode, finding the headset, SSH key and the `frame` shortcut, password-free login.
+- **Quick commands** (battery, temperatures, disk, processes, logs, reboot…), editable in `commands.txt`.
+- Commands that need a real terminal (`sudo`, `top`, installers that ask questions) open in their own window automatically. Ctrl+Enter forces a window, Ctrl+Shift+Enter forces the output pane.
+- Notifies you when a long command finishes while you're in another window, and reconnects by itself when the headset wakes up.
+
+Framenal is an independent tool. It isn't made by, endorsed by, or affiliated with Valve.
+
+## Install
+
+Run `FramenalSetup.exe`. It installs for your Windows account only (no admin rights) into
+`%LOCALAPPDATA%\Programs\Framenal`, adds a Start menu shortcut, and appears in
+**Settings › Apps › Installed apps**, where you can uninstall it.
+
+Windows may show a SmartScreen warning ("Windows protected your PC") because the installer isn't code-signed.
+Choose **More info › Run anyway** if you trust where you got it.
+
+Requirements: Windows 10 or 11 with the built-in **OpenSSH Client** (installed by default on current Windows; otherwise
+Settings › System › Optional features › Add a feature › OpenSSH Client) and .NET Framework 4.x (built into Windows).
+
+## What it changes on your PC
+
+- Creates an SSH key (`%USERPROFILE%\.ssh\id_ed25519`) if you don't already have one.
+- Adds a marked `Host frame` block to `%USERPROFILE%\.ssh\config`. The original file is backed up once to `config.bak-framenal`.
+- On the headset, adds this PC's public key to `~/.ssh/authorized_keys` (you type the headset password once for that).
+- The `frame` shortcut accepts the headset's host key the first time it connects (`StrictHostKeyChecking accept-new`).
+  If you reset the headset, remove its old line from `%USERPROFILE%\.ssh\known_hosts`.
+
+Uninstalling removes the app, its shortcuts and its settings, and keeps your SSH key and SSH settings.
+
+## Build
+
+```powershell
+.\build.ps1
+```
+
+Uses the C# compiler that ships with Windows (`csc.exe` from .NET Framework 4, C# 5). Output:
+
+- `build\Framenal.exe` – the app
+- `dist\FramenalSetup.exe` – the installer to share
+
+## Source layout
+
+| Path | What it is |
+|---|---|
+| `src\Framenal.cs` | Main window, running commands over SSH |
+| `src\SetupWizard.cs` | First-run setup wizard |
+| `src\Smarts.cs` | Terminal detection, notifications, auto-reconnect |
+| `src\Ui.cs` | Colours, fonts and buttons shared with the installer |
+| `src\make-icon.cs` | Draws the icon (`Framenal.ico`, `logo.png`) |
+| `src\setup-key.ps1` | Copies the SSH key to the headset (asks for the password once) |
+| `installer\Installer.cs` | Installer and uninstaller |
+
+## License
+
+Copyright (c) 2026 13illy.
+
+Framenal is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) (full text in [LICENSE](LICENSE)).
+In short:
+
+- You can use, modify and share it for any **non-commercial** purpose: personal use, hobby projects, study, research, and use by charities, schools and similar organizations.
+- You **can't** use it, or anything made from it, commercially (for example selling it or using it in a paid product or service).
+- If you share it or something based on it, keep the credit: pass on the license (or its link) and this line:
+
+  `Required Notice: Copyright (c) 2026 13illy (Framenal)`
+
+The summary above is for convenience; the [LICENSE](LICENSE) text is what applies.
