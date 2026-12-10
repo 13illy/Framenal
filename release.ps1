@@ -13,6 +13,13 @@ $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $publicRepo = "13illy/Framenal"
 Set-Location $root
 
+# Windows PowerShell turns anything a program writes to stderr (git and gh progress messages) into a
+# terminating error under "Stop", so programs run through this with their exit code checked instead.
+function Native([scriptblock]$cmd) {
+    $ErrorActionPreference = "Continue"
+    & $cmd 2>&1 | ForEach-Object { "$_" }
+}
+
 $version = (Get-Content "VERSION" -Raw).Trim()
 if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "VERSION must look like 1.2.0 (got '$version')" }
 $tag = "v$version"
@@ -24,7 +31,7 @@ if (-not $m.Success -or -not $m.Groups[1].Value.Trim()) { throw "CHANGELOG.md ha
 $notes = $m.Groups[1].Value.Trim()
 
 if (git status --porcelain) { throw "Commit or stash your changes first, so the release matches a commit." }
-gh release view $tag -R $publicRepo *> $null
+Native { gh release view $tag -R $publicRepo } | Out-Null
 if ($LASTEXITCODE -eq 0) { throw "$publicRepo already has a release $tag. Bump VERSION first." }
 
 & "$root\build.ps1"
@@ -35,7 +42,8 @@ $zip = Join-Path $root "dist\Framenal-$version.zip"
 # Linux builds (need the .NET SDK; skipped with a warning without it).
 $linuxAssets = @()
 if (Get-Command dotnet -ErrorAction SilentlyContinue) {
-    & "$root\build-linux.ps1"
+    Native { & "$root\build-linux.ps1" }
+    if ($LASTEXITCODE) { throw "Linux build failed" }
     foreach ($arch in "x86_64", "aarch64") {
         $linuxAssets += Join-Path $root "dist\framenal-linux-$arch.tar.gz"
         $linuxAssets += Join-Path $root "dist\framenal-linux-$arch.tar.gz.sha256"
@@ -46,14 +54,15 @@ if (Get-Command dotnet -ErrorAction SilentlyContinue) {
 }
 
 # Tag the source so each release maps back to the code it came from.
-if (-not (git tag -l $tag)) { git tag -a $tag -m "Framenal $version" }
-git push origin $tag
+if (-not (git tag -l $tag)) { Native { git tag -a $tag -m "Framenal $version" } }
+Native { git push origin $tag }
+if ($LASTEXITCODE) { throw "pushing tag $tag failed" }
 
 $notesFile = Join-Path ([IO.Path]::GetTempPath()) "framenal-notes-$version.md"
 Set-Content -Path $notesFile -Value $notes -Encoding UTF8
 $ghArgs = @("release", "create", $tag, $setup, $zip) + $linuxAssets + @("-R", $publicRepo, "--title", "Framenal $version", "--notes-file", $notesFile)
 if (-not $Publish) { $ghArgs += "--draft" }
-gh @ghArgs
+Native { gh @ghArgs }
 if ($LASTEXITCODE) { throw "gh release create failed" }
 Remove-Item $notesFile -ErrorAction SilentlyContinue
 
