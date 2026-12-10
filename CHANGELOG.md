@@ -1,0 +1,30 @@
+# Changelog
+
+Each release's notes come from its section here (release.ps1 copies them onto the GitHub Release,
+and Framenal shows them in its update prompt). The version number lives in VERSION.
+
+## Unreleased
+
+- Framenal is now open source under the MIT License. The source is at https://github.com/13illy/Framenal-source.
+- The README explains everything Framenal sends over the network (your headset and GitHub's update check, nothing else).
+
+## 1.1.1
+
+- Updating no longer leaves the old icon on the taskbar and Start menu.
+- Updates are only installed when the release has a checksum to check them against.
+- Setup now makes Framenal its own SSH key (framenal_ed25519) instead of using your main one, and only that key is
+  offered to the headset. If you set Framenal up before, it keeps working; running setup again switches to the new key.
+- The Linux install command can't run half a script if the download is cut off.
+
+## 1.1.0
+
+- Framenal for Linux (x86_64 and aarch64), installed per user with one command:
+  `curl -fsSL https://raw.githubusercontent.com/13illy/Framenal/main/install.sh | bash`
+- Framenal now tells you when a new version is out, shows what's new, and can download and run the
+  update for you. Click the version under the quick commands to check by hand.
+- Each download is checked against the release's SHA-256 before it runs.
+- New app icon.
+
+## 1.0.0
+
+- First public release.
