@@ -39,7 +39,11 @@ Uninstalling removes the app, its shortcuts and its settings, and keeps Framenal
 
 ## About this repository
 
-This repository holds the website and the installer downloads. Framenal's source code isn't public.
+This repository holds the website and the installer downloads. Framenal's source code isn't public yet.
+
+**Why not?** Fair question: a closed tool that touches your SSH keys should make you a bit suspicious. 13illy intends to
+open source Framenal once they've checked it does everything it should and nothing it shouldn't. Until then, treat it
+with healthy suspicion, and check back later.
 
 ## License
 
