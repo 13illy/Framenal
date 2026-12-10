@@ -467,7 +467,7 @@ namespace Framenal
             SetRunning(false);
             if (stopRequested)
             {
-                Append("[stopped]\n", Ui.Dim);
+                Append("[stopped watching here. It may still be running on the headset; open Shell to check.]\n", Ui.Dim);
                 return;
             }
             Append("[exit " + code + "]\n", Ui.Dim);
@@ -501,6 +501,7 @@ namespace Framenal
             if (lastCommand != null) NotifyIfBackground(lastCommand, code, commandStarted);
         }
 
+        // shortcut: commands run without a terminal (ssh -T), so the headset gets no hang-up signal when we disconnect; a real stop needs ssh -tt, which changes how output looks. Revisit if people rely on Stop.
         void StopCommand()
         {
             if (proc == null) return;

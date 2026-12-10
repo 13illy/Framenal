@@ -2,6 +2,8 @@
 using System;
 using System.Globalization;
 using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -144,7 +146,7 @@ namespace Framenal
         public bool AlignLeft;
         public bool Bold = true;
         string text, badge;
-        bool hover, down;
+        bool hover, down, keyFocus;
 
         public event EventHandler Click;
 
@@ -155,14 +157,52 @@ namespace Framenal
             Cursor = new Cursor(StandardCursorType.Hand);
             Height = 32;
             Width = Ui.TextWidth(text, true, Ui.UiSize) + 24;
-            Focusable = false;
+            Focusable = true;
             VerticalAlignment = VerticalAlignment.Center;
+            AutomationProperties.SetName(this, text);
         }
 
         public string Text
         {
             get { return text; }
-            set { text = value; InvalidateVisual(); }
+            set { text = value; AutomationProperties.SetName(this, value); InvalidateVisual(); }
+        }
+
+        // Screen readers see it as a button.
+        protected override AutomationPeer OnCreateAutomationPeer() { return new FlatButtonPeer(this); }
+
+        class FlatButtonPeer : ControlAutomationPeer
+        {
+            public FlatButtonPeer(Control owner) : base(owner) { }
+            protected override AutomationControlType GetAutomationControlTypeCore() { return AutomationControlType.Button; }
+        }
+
+        // Keyboard: Enter or Space presses the button. Marking it handled keeps window-level
+        // shortcuts (like Enter = No in Dialog.Confirm) from also firing.
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            if ((e.Key == Key.Enter || e.Key == Key.Space) && e.KeyModifiers == KeyModifiers.None)
+            {
+                e.Handled = true;
+                if (IsEffectivelyEnabled && Click != null) Click(this, EventArgs.Empty);
+                return;
+            }
+            base.OnKeyDown(e);
+        }
+
+        // The focus ring only shows when focus arrived by keyboard, not after a mouse click.
+        protected override void OnGotFocus(FocusChangedEventArgs e)
+        {
+            keyFocus = e.NavigationMethod != NavigationMethod.Pointer;
+            InvalidateVisual();
+            base.OnGotFocus(e);
+        }
+
+        protected override void OnLostFocus(FocusChangedEventArgs e)
+        {
+            keyFocus = false;
+            InvalidateVisual();
+            base.OnLostFocus(e);
         }
 
         // Small marker drawn at the right edge.
@@ -237,6 +277,8 @@ namespace Framenal
                     Ui.Face(Bold), Ui.UiSize, Ui.B(enabled ? Ui.Amber : Ui.Disabled));
                 g.DrawText(bt, new Point(w - 8 - bt.Width, Math.Round((h - bt.Height) / 2)));
             }
+            if (IsFocused && keyFocus)
+                g.DrawRectangle(new Pen(Ui.B(Primary ? Ui.Bg : Ui.Amber), 1), new Rect(2.5, 2.5, Math.Max(0, w - 5), Math.Max(0, h - 5)));
         }
     }
 

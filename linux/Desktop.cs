@@ -171,6 +171,7 @@ namespace Framenal
             bool answer = false;
             yes.Click += delegate { answer = true; w.Close(); };
             no.Click += delegate { w.Close(); };
+            // A focused FlatButton handles its own Enter/Space first (and marks it handled), so Enter here only means No when no button has focus.
             w.KeyDown += delegate(object s, KeyEventArgs e)
             {
                 if (e.Key == Key.Escape || e.Key == Key.Enter || e.Key == Key.N) { w.Close(); e.Handled = true; }
