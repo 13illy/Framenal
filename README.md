@@ -8,6 +8,12 @@ Send commands to a Steam Frame's Linux terminal from Windows or Linux, over SSH.
 
 ![The Framenal window: quick commands on the right, command output on the left](docs/screenshot.png)
 
+[![Watch the 50-second Framenal promo](docs/promo.jpg)](https://13illy.github.io/Framenal/#video)
+
+**[Watch the 50-second promo](https://13illy.github.io/Framenal/#video)** ([direct link to the video](https://13illy.github.io/Framenal/promo.mp4)).
+The video includes Valve's Steam Frame CAD model, so the video itself (`docs/promo.mp4`) is licensed
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), not MIT. Steam Frame model &copy; Valve Corporation.
+
 This repository has everything: the source, the website (`docs/`) and the releases.
 
 - **Setup wizard** on first launch: Developer Mode, finding the headset, SSH key and the `frame` shortcut, password-free login.
