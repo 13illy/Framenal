@@ -3,7 +3,7 @@
 Each release's notes come from its section here (release.ps1 copies them onto the GitHub Release,
 and Framenal shows them in its update prompt). The version number lives in VERSION.
 
-## Unreleased
+## 1.2.0
 
 - Framenal is now open source under the MIT License. The source is now in this repository, next to the website and the releases.
 - The README explains everything Framenal sends over the network (your headset and GitHub's update check, nothing else).
@@ -11,6 +11,7 @@ and Framenal shows them in its update prompt). The version number lives in VERSI
 - Stop now says the command may still be running on the headset, instead of claiming it stopped.
 - Windows: very long output no longer freezes the window; the oldest output is trimmed.
 - Linux: updates now run install.sh, so the app menu entry and icon refresh too.
+- Linux: no more crash on first launch on a machine that has never built a font cache.
 - Linux: fixed a crash the very first time Framenal opens on a computer with no font cache yet (seen on SteamOS).
 - Internal cleanup: about 100 fewer lines, no change in behaviour.
 
