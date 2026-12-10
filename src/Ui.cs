@@ -1,0 +1,137 @@
+// Framenal's shared look: colours, fonts and the flat buttons (used by the app and the installer).
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace Framenal
+{
+    static class Theme
+    {
+        public static readonly Color Bg = Color.FromArgb(10, 10, 10);
+        public static readonly Color Input = Color.FromArgb(15, 14, 12);
+        public static readonly Color Text = Color.FromArgb(232, 226, 212);
+        public static readonly Color ButtonText = Color.FromArgb(224, 214, 192);
+        public static readonly Color Muted = Color.FromArgb(160, 146, 118);
+        public static readonly Color Dim = Color.FromArgb(112, 102, 84);
+        public static readonly Color Disabled = Color.FromArgb(84, 78, 66);
+        public static readonly Color Amber = Color.FromArgb(232, 184, 74);
+        public static readonly Color AmberHover = Color.FromArgb(243, 200, 100);
+        public static readonly Color AmberDown = Color.FromArgb(204, 158, 56);
+        public static readonly Color AmberOff = Color.FromArgb(92, 76, 40);
+        public static readonly Color Line = Color.FromArgb(68, 64, 56);
+        public static readonly Color LineAccent = Color.FromArgb(122, 94, 38);
+        public static readonly Color ButtonBorder = Color.FromArgb(96, 80, 48);
+        public static readonly Color HoverBg = Color.FromArgb(26, 22, 14);
+        public static readonly Color PressBg = Color.FromArgb(40, 33, 20);
+        public static readonly Color Green = Color.FromArgb(84, 180, 88);
+        public static readonly Color Red = Color.FromArgb(229, 72, 77);
+        public static readonly Color ErrText = Color.FromArgb(240, 122, 110);
+
+        public static readonly Font Ui = new Font("Consolas", 10f);
+        public static readonly Font UiBold = new Font("Consolas", 10f, FontStyle.Bold);
+        public static readonly Font Title = new Font("Consolas", 11.5f, FontStyle.Bold);
+        public static readonly Font Mono = new Font("Consolas", 10.5f);
+    }
+
+    class BufferedPanel : Panel
+    {
+        public BufferedPanel()
+        {
+            DoubleBuffered = true;
+            ResizeRedraw = true;
+        }
+    }
+
+    // Flat outlined button (or filled amber when Primary), styled like FrameDrop's.
+    class FlatButton : Control
+    {
+        public bool Primary;
+        public bool AlignLeft;
+        public string Badge; // small marker drawn at the right edge
+        bool hover, down;
+
+        public FlatButton(string text, bool primary)
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
+                     ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
+            Text = text;
+            TabStop = true;
+            AccessibleRole = AccessibleRole.PushButton;
+            AccessibleName = text;
+            Primary = primary;
+            Font = Theme.UiBold;
+            Cursor = Cursors.Hand;
+            var sz = TextRenderer.MeasureText(text, Font);
+            Size = new Size(sz.Width + 22, 32);
+        }
+
+        protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { hover = false; down = false; Invalidate(); base.OnMouseLeave(e); }
+        protected override void OnMouseDown(MouseEventArgs e) { down = true; Invalidate(); base.OnMouseDown(e); }
+        protected override void OnMouseUp(MouseEventArgs e) { down = false; Invalidate(); base.OnMouseUp(e); }
+        protected override void OnEnabledChanged(EventArgs e) { Invalidate(); base.OnEnabledChanged(e); }
+        protected override void OnTextChanged(EventArgs e) { AccessibleName = Text; Invalidate(); base.OnTextChanged(e); }
+        protected override void OnGotFocus(EventArgs e) { Invalidate(); base.OnGotFocus(e); }
+        protected override void OnLostFocus(EventArgs e) { down = false; Invalidate(); base.OnLostFocus(e); }
+
+        // Keyboard: Space or Enter presses the button, like a standard Button.
+        protected override bool IsInputKey(Keys keyData)
+        {
+            if (keyData == Keys.Enter || keyData == Keys.Space) return true;
+            return base.IsInputKey(keyData);
+        }
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            if ((e.KeyCode == Keys.Space || e.KeyCode == Keys.Enter) && e.Modifiers == Keys.None)
+            {
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+                if (e.KeyCode == Keys.Space) { down = true; Invalidate(); }
+                else if (Enabled) OnClick(EventArgs.Empty);
+                return;
+            }
+            base.OnKeyDown(e);
+        }
+        protected override void OnKeyUp(KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Space && down)
+            {
+                down = false; Invalidate();
+                e.Handled = true;
+                if (Enabled) OnClick(EventArgs.Empty);
+                return;
+            }
+            base.OnKeyUp(e);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            Color fill, border, fg;
+            if (Primary)
+            {
+                fill = !Enabled ? Theme.AmberOff : down ? Theme.AmberDown : hover ? Theme.AmberHover : Theme.Amber;
+                border = fill;
+                fg = Theme.Bg;
+            }
+            else
+            {
+                fill = !Enabled ? Theme.Bg : down ? Theme.PressBg : hover ? Theme.HoverBg : Theme.Bg;
+                border = !Enabled ? Theme.Line : hover ? Theme.Amber : Theme.ButtonBorder;
+                fg = Enabled ? Theme.ButtonText : Theme.Disabled;
+            }
+            using (var b = new SolidBrush(fill)) g.FillRectangle(b, 0, 0, Width, Height);
+            using (var p = new Pen(border)) g.DrawRectangle(p, 0, 0, Width - 1, Height - 1);
+            var flags = TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis |
+                        (AlignLeft ? TextFormatFlags.Left : TextFormatFlags.HorizontalCenter);
+            int badgeW = string.IsNullOrEmpty(Badge) ? 0 : 24;
+            var r = AlignLeft ? new Rectangle(10, 0, Width - 14 - badgeW, Height) : ClientRectangle;
+            TextRenderer.DrawText(g, Text, Font, r, fg, flags);
+            if (badgeW > 0)
+                TextRenderer.DrawText(g, Badge, Font, new Rectangle(Width - badgeW - 6, 0, badgeW, Height),
+                    Enabled ? Theme.Amber : Theme.Disabled, TextFormatFlags.VerticalCenter | TextFormatFlags.Right | TextFormatFlags.SingleLine);
+            if (Focused && ShowFocusCues)
+                using (var p = new Pen(Primary ? Theme.Bg : Theme.Amber)) g.DrawRectangle(p, 2, 2, Width - 5, Height - 5);
+        }
+    }
+}

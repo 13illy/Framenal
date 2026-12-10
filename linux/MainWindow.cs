@@ -1,0 +1,700 @@
+// Framenal for Linux: the main window. Mirrors src/Framenal.cs and src/Smarts.cs on Windows.
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Documents;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Threading;
+
+namespace Framenal
+{
+    partial class MainWindow : Window
+    {
+        const int NotifyAfterSeconds = 10;
+        const int MaxOutputChars = 400000;
+
+        // Header
+        FlatButton connectBtn, shellBtn, setupBtn;
+        TextBox hostBox;
+        Dot statusDot;
+        TextBlock statusLabel;
+
+        // Body
+        ScrollViewer outputScroll;
+        SelectableTextBlock output;
+        StackPanel quickList;
+        TextBox cmdBox;
+        FlatButton runBtn, stopBtn, clearBtn;
+
+        Process proc;
+        bool stopRequested;
+        bool setupDone;
+        string lastCommand;
+        DateTime commandStarted;
+        bool needsTty;
+        readonly List<string> history = new List<string>();
+        int historyIndex;
+
+        readonly string commandsFile;
+        readonly string settingsFile;
+
+        // Output arrives on background threads; it's queued and drawn in batches.
+        readonly ConcurrentQueue<KeyValuePair<string, Color>> pending = new ConcurrentQueue<KeyValuePair<string, Color>>();
+        int flushQueued;
+        int outputChars;
+
+        // Reconnecting by itself
+        DispatcherTimer watchTimer;
+        bool watching;
+        bool? lastReachable;
+        string resolvedFor, resolvedHost;
+        int resolvedPort = 22;
+
+        public MainWindow()
+        {
+            var cfg = AppInfo.ConfigDir;
+            commandsFile = Path.Combine(cfg, "commands.txt");
+            settingsFile = Path.Combine(cfg, "settings.txt");
+
+            Title = "Framenal";
+            Icon = AppInfo.Icon;
+            Width = 1140;
+            Height = 740;
+            MinWidth = 1020;
+            MinHeight = 520;
+            WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            Background = Ui.B(Ui.Bg);
+            FontFamily = Ui.Font;
+            FontSize = Ui.UiSize;
+
+            var root = new DockPanel();
+            var header = BuildHeader();
+            var bottom = BuildBottom();
+            var quick = BuildQuickPanel();
+            var main = BuildOutput();
+            DockPanel.SetDock(header, Dock.Top);
+            DockPanel.SetDock(bottom, Dock.Bottom);
+            DockPanel.SetDock(quick, Dock.Right);
+            root.Children.Add(header);
+            root.Children.Add(bottom);
+            root.Children.Add(quick);
+            root.Children.Add(main);
+            Content = root;
+
+            LoadSettings();
+            LoadQuickCommands();
+
+            Opened += delegate
+            {
+                Append("Framenal - runs commands on your Steam Frame over SSH.\n", Ui.Amber);
+                Append("Type a command below and press Enter. Commands that need a real terminal (sudo, top,\n" +
+                       "installers that ask questions) open in their own window by themselves.\n" +
+                       "Ctrl+Enter always uses a window, Ctrl+Shift+Enter always runs here.\n", Ui.Muted);
+                cmdBox.Focus();
+                if (setupDone) TestConnection();
+                else Dispatcher.UIThread.Post(OpenSetup); // first launch: walk through connecting
+                StartWatching();
+                if (autoUpdateCheck) CheckForUpdates(false);
+            };
+            Closing += delegate
+            {
+                if (watchTimer != null) watchTimer.Stop();
+                SaveSettings();
+                if (proc != null) { try { proc.Kill(); } catch { } }
+            };
+        }
+
+        // ---------- layout ----------
+
+        Control BuildHeader()
+        {
+            var logo = new Image { Source = AppInfo.Logo, Width = 46, Height = 46, Margin = new Thickness(16, 0, 12, 0) };
+            RenderOptions.SetBitmapInterpolationMode(logo, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
+            var title = Ui.Label("FRAMENAL", Ui.Text, true, Ui.TitleSize);
+            statusDot = new Dot { Margin = new Thickness(12, 0, 4, 0) };
+            var name = Ui.Label("STEAM FRAME", Ui.Text, true);
+
+            connectBtn = new FlatButton("CONNECT", true) { Margin = new Thickness(6, 0, 12, 0) };
+            connectBtn.Click += delegate { TestConnection(); };
+            ToolTip.SetTip(connectBtn, "Check the headset is reachable and the SSH key works.");
+
+            statusLabel = Ui.Label("not checked", Ui.Muted);
+            statusLabel.TextTrimming = TextTrimming.CharacterEllipsis;
+
+            var hostLabel = Ui.Label("HOST", Ui.Muted, true);
+            hostLabel.Margin = new Thickness(12, 0, 6, 0);
+            hostBox = Ui.MakeInput(Ui.UiSize);
+            hostBox.Width = 130;
+            hostBox.Margin = new Thickness(0, 0, 14, 0);
+            ToolTip.SetTip(hostBox, "SSH host: 'frame' (from your SSH config), or steamos@<ip address>");
+
+            shellBtn = new FlatButton("Shell", false) { Margin = new Thickness(0, 0, 8, 0) };
+            shellBtn.Click += delegate { OpenShell(); };
+            ToolTip.SetTip(shellBtn, "Open a full interactive SSH session in its own window.");
+
+            setupBtn = new FlatButton("Setup", false) { Margin = new Thickness(0, 0, 16, 0) };
+            setupBtn.Click += delegate { OpenSetup(); };
+            ToolTip.SetTip(setupBtn, "Walk through connecting this computer to the headset (Developer Mode, SSH, password-free login).");
+
+            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,Auto,Auto,*,Auto,Auto,Auto,Auto") };
+            Control[] cells = { logo, title, statusDot, name, connectBtn, statusLabel, hostLabel, hostBox, shellBtn, setupBtn };
+            for (int i = 0; i < cells.Length; i++)
+            {
+                Grid.SetColumn(cells[i], i);
+                cells[i].VerticalAlignment = VerticalAlignment.Center;
+                grid.Children.Add(cells[i]);
+            }
+
+            var panel = new DockPanel { Height = 76 };
+            panel.Children.Add(Ui.Rule(Ui.Line, Dock.Bottom));
+            panel.Children.Add(grid);
+            return panel;
+        }
+
+        Control BuildOutput()
+        {
+            output = new SelectableTextBlock
+            {
+                FontFamily = Ui.Font,
+                FontSize = Ui.MonoSize,
+                Foreground = Ui.B(Ui.Text),
+                TextWrapping = TextWrapping.NoWrap,
+                SelectionBrush = Ui.B(Ui.LineAccent),
+            };
+            outputScroll = new ScrollViewer
+            {
+                Content = output,
+                HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
+                VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
+                Margin = new Thickness(22, 20, 18, 18),
+            };
+            var holder = new Panel();
+            holder.Children.Add(new DashedFrame());
+            holder.Children.Add(outputScroll);
+            return holder;
+        }
+
+        Control BuildQuickPanel()
+        {
+            var title = new DockPanel { Height = 40 };
+            title.Children.Add(Ui.Rule(Ui.LineAccent, Dock.Bottom));
+            var tl = Ui.Label("QUICK COMMANDS", Ui.Muted);
+            tl.Margin = new Thickness(16, 0, 0, 0);
+            title.Children.Add(tl);
+            DockPanel.SetDock(title, Dock.Top);
+
+            quickList = new StackPanel { Margin = new Thickness(16, 14, 4, 8), Spacing = 6 };
+            var scroll = new ScrollViewer { Content = quickList, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+
+            var edit = new FlatButton("Edit list", false);
+            edit.Click += delegate
+            {
+                LoadQuickCommands(); // makes sure the file exists
+                var err = Shell.Open(commandsFile);
+                if (err != null) Append(err + "\nThe list is at " + commandsFile + "\n", Ui.ErrText);
+            };
+            ToolTip.SetTip(edit, "Open commands.txt in your text editor. Save it, then click Reload.\n" + commandsFile);
+            var reload = new FlatButton("Reload", false);
+            reload.Click += delegate { LoadQuickCommands(); };
+            var buttons = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 8,
+                Height = 52,
+                Margin = new Thickness(16, 0, 0, 0),
+                Children = { edit, reload },
+            };
+            var foot = new StackPanel { Children = { buttons, BuildVersionLink() } };
+            DockPanel.SetDock(foot, Dock.Bottom);
+
+            var panel = new DockPanel { Width = 260 };
+            panel.Children.Add(Ui.Rule(Ui.Line, Dock.Left));
+            panel.Children.Add(title);
+            panel.Children.Add(foot);
+            panel.Children.Add(scroll);
+            return panel;
+        }
+
+        Control BuildBottom()
+        {
+            var prompt = Ui.Label(">", Ui.Amber, true, Ui.TitleSize);
+            prompt.Margin = new Thickness(16, 0, 10, 0);
+
+            cmdBox = Ui.MakeInput(Ui.CmdSize);
+            cmdBox.Margin = new Thickness(0, 0, 12, 0);
+            cmdBox.AddHandler(KeyDownEvent, CmdBox_KeyDown, RoutingStrategies.Tunnel);
+            ToolTip.SetTip(cmdBox, "Enter = run (opens a window by itself when the command needs a terminal).\n" +
+                "Ctrl+Enter = always in its own window.  Ctrl+Shift+Enter = always here.  Up/Down = history.");
+
+            runBtn = new FlatButton("RUN", true) { Margin = new Thickness(0, 0, 8, 0) };
+            runBtn.Click += delegate { RunTyped(false, false); };
+            stopBtn = new FlatButton("Stop", false) { Margin = new Thickness(0, 0, 8, 0), IsEnabled = false };
+            stopBtn.Click += delegate { StopCommand(); };
+            clearBtn = new FlatButton("Clear", false) { Margin = new Thickness(0, 0, 16, 0) };
+            clearBtn.Click += delegate { ClearOutput(); };
+
+            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto") };
+            Control[] cells = { prompt, cmdBox, runBtn, stopBtn, clearBtn };
+            for (int i = 0; i < cells.Length; i++)
+            {
+                Grid.SetColumn(cells[i], i);
+                cells[i].VerticalAlignment = VerticalAlignment.Center;
+                grid.Children.Add(cells[i]);
+            }
+            var panel = new DockPanel { Height = 60 };
+            panel.Children.Add(Ui.Rule(Ui.Line, Dock.Top));
+            panel.Children.Add(grid);
+            return panel;
+        }
+
+        // ---------- settings & quick commands ----------
+
+        void LoadSettings()
+        {
+            hostBox.Text = "frame";
+            try
+            {
+                if (File.Exists(settingsFile))
+                {
+                    foreach (var line in File.ReadAllLines(settingsFile))
+                    {
+                        if (line.StartsWith("host=") && line.Length > 5) hostBox.Text = line.Substring(5).Trim();
+                        if (line.Trim() == "setup=done") setupDone = true;
+                        if (line.Trim() == "updates=off") autoUpdateCheck = false;
+                        if (line.StartsWith("skip=") && line.Length > 5) skippedVersion = line.Substring(5).Trim();
+                    }
+                }
+            }
+            catch { }
+        }
+
+        void SaveSettings()
+        {
+            try
+            {
+                File.WriteAllText(settingsFile, "host=" + (hostBox.Text ?? "").Trim() + "\n" + (setupDone ? "setup=done\n" : "") +
+                    (autoUpdateCheck ? "" : "updates=off\n") + (skippedVersion.Length > 0 ? "skip=" + skippedVersion + "\n" : ""));
+            }
+            catch { }
+        }
+
+        void LoadQuickCommands()
+        {
+            quickList.Children.Clear();
+            try
+            {
+                if (!File.Exists(commandsFile)) File.WriteAllText(commandsFile, QuickCommands.DefaultFileText());
+                foreach (var raw in File.ReadAllLines(commandsFile))
+                {
+                    var qc = QuickCommands.Parse(raw);
+                    if (qc == null) continue;
+                    var b = new FlatButton(qc.Label, false);
+                    if (qc.InWindow) b.Badge = ((char)0x2197).ToString(); // north-east arrow: opens in its own window
+                    b.AlignLeft = true;
+                    b.Bold = false;
+                    b.Width = 218;
+                    b.HorizontalAlignment = HorizontalAlignment.Left;
+                    b.Click += delegate { QuickButton_Click(qc); };
+                    ToolTip.SetTip(b, qc.Command + (qc.InWindow ? "\n(opens in its own window)" : ""));
+                    quickList.Children.Add(b);
+                }
+                if (quickList.Children.Count == 0) quickList.Children.Add(Ui.Label("No quick commands yet", Ui.Muted));
+            }
+            catch (Exception ex)
+            {
+                Append("Couldn't read commands.txt: " + ex.Message + "\n", Ui.ErrText);
+            }
+        }
+
+        async void QuickButton_Click(QuickCommand qc)
+        {
+            if (qc.Confirm)
+            {
+                bool yes = await Dialog.Confirm(this, "Run \"" + qc.Label + "\" on the headset?\n\n" + qc.Command);
+                if (!yes) return;
+            }
+            RunCommand(qc.Command, qc.InWindow);
+        }
+
+        // ---------- command box ----------
+
+        void CmdBox_KeyDown(object sender, KeyEventArgs e)
+        {
+            bool ctrl = (e.KeyModifiers & KeyModifiers.Control) != 0;
+            bool shift = (e.KeyModifiers & KeyModifiers.Shift) != 0;
+            if (e.Key == Key.Enter || e.Key == Key.Return)
+            {
+                e.Handled = true;
+                if (ctrl && shift) RunTyped(false, true);   // force: run here
+                else RunTyped(ctrl, false);                 // Ctrl = force a window
+            }
+            else if (e.Key == Key.Up && history.Count > 0)
+            {
+                e.Handled = true;
+                historyIndex = Math.Max(0, historyIndex - 1);
+                cmdBox.Text = history[historyIndex];
+                cmdBox.CaretIndex = cmdBox.Text.Length;
+            }
+            else if (e.Key == Key.Down && history.Count > 0)
+            {
+                e.Handled = true;
+                historyIndex = Math.Min(history.Count, historyIndex + 1);
+                cmdBox.Text = historyIndex < history.Count ? history[historyIndex] : "";
+                cmdBox.CaretIndex = cmdBox.Text.Length;
+            }
+        }
+
+        void RunTyped(bool inWindow, bool forceHere)
+        {
+            var cmd = (cmdBox.Text ?? "").Trim();
+            if (cmd.Length == 0) return;
+            if (history.Count == 0 || history[history.Count - 1] != cmd) history.Add(cmd);
+            historyIndex = history.Count;
+            cmdBox.Text = "";
+            if (!inWindow && !forceHere)
+            {
+                var reason = TtyDetect.Reason(cmd);
+                if (reason != null)
+                {
+                    Append("\n(" + reason + ", so this opens in its own window. Ctrl+Shift+Enter runs it here instead.)", Ui.Muted);
+                    inWindow = true;
+                }
+            }
+            RunCommand(cmd, inWindow);
+        }
+
+        // ---------- running commands ----------
+
+        string Host()
+        {
+            var h = (hostBox.Text ?? "").Trim();
+            if (h.Length == 0) { h = "frame"; hostBox.Text = h; }
+            return h;
+        }
+
+        void RunCommand(string command, bool inWindow)
+        {
+            command = command.Trim();
+            if (command.Length == 0) return;
+            var host = Host();
+            if (!Ssh.IsSafeHost(host))
+            {
+                Append("\"" + host + "\" isn't a valid headset name. Use \"frame\", a host name, or an IP address.\n", Ui.ErrText);
+                return;
+            }
+            SaveSettings();
+
+            if (inWindow)
+            {
+                Append("\n" + host + " $ " + command + "   (opened in a new window)\n", Ui.Amber);
+                // The bell (\a) makes most terminals mark the window as needing attention when the command ends.
+                var wrapped = command + "; echo; printf '\\a'; read -n1 -s -r -p 'Done - press any key to close'";
+                StartWindow(new List<string> { Ssh.SshPath(), "-t", "--", host, wrapped });
+                return;
+            }
+            if (proc != null)
+            {
+                Append("A command is still running. Press Stop first.\n", Ui.ErrText);
+                return;
+            }
+
+            Append("\n" + host + " $ " + command + "\n", Ui.Amber);
+            var psi = new ProcessStartInfo(Ssh.SshPath(), Ssh.BatchArgs(host, command, 8))
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardInput = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                StandardOutputEncoding = Encoding.UTF8,
+                StandardErrorEncoding = Encoding.UTF8,
+            };
+
+            var p = new Process { StartInfo = psi };
+            bool authFailed = false;
+            lastCommand = command;
+            commandStarted = DateTime.Now;
+            needsTty = false;
+            p.OutputDataReceived += delegate(object s, DataReceivedEventArgs e)
+            {
+                if (e.Data == null) return;
+                if (TtyDetect.OutputSaysNeedsTty(e.Data)) needsTty = true;
+                Append(Ssh.AnsiCodes.Replace(e.Data, "") + "\n", Ui.Text);
+            };
+            p.ErrorDataReceived += delegate(object s, DataReceivedEventArgs e)
+            {
+                if (e.Data == null) return;
+                if (e.Data.Contains("Permission denied")) authFailed = true;
+                if (TtyDetect.OutputSaysNeedsTty(e.Data)) needsTty = true;
+                Append(Ssh.AnsiCodes.Replace(e.Data, "") + "\n", Ui.ErrText);
+            };
+
+            try { p.Start(); }
+            catch (Exception ex)
+            {
+                Append("Couldn't start ssh: " + ex.Message + "\n" +
+                       "Is the SSH client installed? Click Setup to check.\n", Ui.ErrText);
+                return;
+            }
+            p.StandardInput.Close();
+            p.BeginOutputReadLine();
+            p.BeginErrorReadLine();
+            proc = p;
+            stopRequested = false;
+            SetRunning(true);
+
+            Task.Run(delegate
+            {
+                p.WaitForExit();
+                int code = p.ExitCode;
+                Dispatcher.UIThread.Post(delegate { Finished(code, authFailed); });
+            });
+        }
+
+        void Finished(int code, bool authFailed)
+        {
+            proc = null;
+            SetRunning(false);
+            if (stopRequested)
+            {
+                Append("[stopped watching here. It may still be running on the headset; open Shell to check.]\n", Ui.Dim);
+                return;
+            }
+            Append("[exit " + code + "]\n", Ui.Dim);
+            if (code == 255)
+            {
+                if (authFailed)
+                {
+                    SetStatus("needs key setup", Ui.Red);
+                    Append("The headset wants a password. Click Setup (top right) to set up password-free login.\n", Ui.ErrText);
+                }
+                else
+                {
+                    SetStatus("can't connect", Ui.Red);
+                    Append("Couldn't reach the headset. Check it's awake, on the same Wi-Fi, and Developer Mode is on.\n" +
+                           "Framenal will reconnect by itself when the headset is back.\n", Ui.ErrText);
+                    lastReachable = false; // so the watcher announces it coming back
+                }
+                return;
+            }
+
+            SetStatus("connected", Ui.Green);
+            lastReachable = true;
+
+            // It failed because it wanted a terminal to ask questions in: run it again in a window.
+            if (code != 0 && needsTty && lastCommand != null)
+            {
+                Append("(It stopped because it needs a real terminal, so it's running again in its own window.)\n", Ui.Muted);
+                RunCommand(lastCommand, true);
+                return;
+            }
+            if (lastCommand != null) NotifyIfBackground(lastCommand, code, commandStarted);
+        }
+
+        // shortcut: commands run without a terminal (ssh -T), so the headset gets no hang-up signal when we disconnect; a real stop needs ssh -tt, which changes how output looks. Revisit if people rely on Stop.
+        void StopCommand()
+        {
+            if (proc == null) return;
+            stopRequested = true;
+            try { proc.Kill(); } catch { }
+        }
+
+        void SetRunning(bool running)
+        {
+            runBtn.IsEnabled = !running;
+            stopBtn.IsEnabled = running;
+        }
+
+        void SetStatus(string text, Color color)
+        {
+            statusLabel.Text = text;
+            statusDot.Color = color;
+        }
+
+        void TestConnection()
+        {
+            if (proc != null) return;
+            SetStatus("checking...", Ui.Amber);
+            RunCommand("echo \"Connected to $(hostname) as $(whoami)\"", false);
+        }
+
+        void OpenShell()
+        {
+            var host = Host();
+            Append("\nOpening an interactive shell on " + host + " in a new window.\n", Ui.Amber);
+            if (!Ssh.IsSafeHost(host)) { Append("That isn't a valid headset name.\n", Ui.ErrText); return; }
+            StartWindow(new List<string> { Ssh.SshPath(), "--", host });
+        }
+
+        void StartWindow(List<string> argv)
+        {
+            var err = Terminal.Open(argv);
+            if (err != null) Append(err + "\n", Ui.ErrText);
+        }
+
+        async void OpenSetup()
+        {
+            if (dialogOpen) return;
+            dialogOpen = true;
+            var wizard = new SetupWindow { Icon = Icon };
+            await wizard.ShowDialog(this);
+            dialogOpen = false;
+            cmdBox.Focus();
+            if (wizard.MarkDone)
+            {
+                setupDone = true;
+                if (wizard.Finished) hostBox.Text = Ssh.Alias;
+                SaveSettings();
+            }
+            TestConnection();
+        }
+
+        // ---------- notifications ----------
+
+        void NotifyIfBackground(string command, int code, DateTime started)
+        {
+            if ((DateTime.Now - started).TotalSeconds < NotifyAfterSeconds) return;
+            if (IsActive) return;
+            string shortCmd = command.Length > 120 ? command.Substring(0, 117) + "..." : command;
+            Shell.Notify(code == 0 ? "Command finished" : "Command failed (exit " + code + ")", shortCmd, code != 0);
+        }
+
+        // ---------- reconnecting by itself ----------
+
+        void StartWatching()
+        {
+            watchTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
+            watchTimer.Tick += delegate { WatchTick(); };
+            watchTimer.Start();
+        }
+
+        void WatchTick()
+        {
+            if (watching) return;
+            watching = true;
+            string host = Host();
+            Task.Run(delegate
+            {
+                bool reachable = false;
+                try
+                {
+                    if (resolvedFor != host)
+                    {
+                        string name; int port;
+                        Ssh.ResolveTarget(host, out name, out port);
+                        resolvedHost = name;
+                        resolvedPort = port;
+                        resolvedFor = host;
+                    }
+                    reachable = resolvedHost != null && Ssh.Reachable(resolvedHost, resolvedPort, 2500);
+                }
+                catch { }
+                Dispatcher.UIThread.Post(delegate { watching = false; OnReachability(reachable); });
+            });
+        }
+
+        void OnReachability(bool reachable)
+        {
+            bool? before = lastReachable;
+            lastReachable = reachable;
+            if (before == null || before == reachable) return;
+
+            if (!reachable)
+            {
+                SetStatus("offline (asleep?)", Ui.Red);
+                Append("\nLost the headset: it's asleep, off, or off the Wi-Fi. Framenal will reconnect when it's back.\n", Ui.Muted);
+                return;
+            }
+
+            SetStatus("reconnecting...", Ui.Amber);
+            string host = Host();
+            Task.Run(delegate
+            {
+                string detail;
+                bool ok = Ssh.TestLogin(host, out detail);
+                Dispatcher.UIThread.Post(delegate
+                {
+                    if (ok)
+                    {
+                        SetStatus("connected", Ui.Green);
+                        Append("\nThe headset is back: reconnected.\n", Ui.Muted);
+                    }
+                    else if (detail != null && detail.Contains("Permission denied")) SetStatus("needs key setup", Ui.Red);
+                    else SetStatus("can't connect", Ui.Red);
+                });
+            });
+        }
+
+        // ---------- output ----------
+
+        void ClearOutput()
+        {
+            KeyValuePair<string, Color> drop;
+            while (pending.TryDequeue(out drop)) { }
+            output.Inlines.Clear();
+            outputChars = 0;
+        }
+
+        // Safe from any thread.
+        void Append(string text, Color color)
+        {
+            pending.Enqueue(new KeyValuePair<string, Color>(text, color));
+            if (Interlocked.Exchange(ref flushQueued, 1) == 0)
+                Dispatcher.UIThread.Post(Flush, DispatcherPriority.Background);
+        }
+
+        void Flush()
+        {
+            Interlocked.Exchange(ref flushQueued, 0);
+            var inlines = output.Inlines;
+            KeyValuePair<string, Color> item;
+            bool any = false;
+            while (pending.TryDequeue(out item))
+            {
+                any = true;
+                Run last = inlines.Count > 0 ? inlines[inlines.Count - 1] as Run : null;
+                var lastBrush = last != null ? last.Foreground as SolidColorBrush : null;
+                if (last != null && lastBrush != null && lastBrush.Color == item.Value) last.Text += item.Key;
+                else inlines.Add(new Run(item.Key) { Foreground = Ui.B(item.Value) });
+                outputChars += item.Key.Length;
+            }
+            if (!any) return;
+            // Keep memory and layout time bounded on very long sessions: drop the oldest output.
+            if (outputChars > MaxOutputChars)
+            {
+                int excess = outputChars - MaxOutputChars * 3 / 4;
+                while (excess > 0 && inlines.Count > 0)
+                {
+                    var first = inlines[0] as Run;
+                    int len = first != null && first.Text != null ? first.Text.Length : 0;
+                    if (len <= excess || first == null)
+                    {
+                        inlines.RemoveAt(0);
+                        outputChars -= len;
+                        excess -= len;
+                    }
+                    else
+                    {
+                        // Cut at a line break so the top line isn't half a line.
+                        int cut = first.Text.IndexOf('\n', excess);
+                        cut = cut < 0 ? excess : cut + 1;
+                        first.Text = first.Text.Substring(cut);
+                        outputChars -= cut;
+                        excess = 0;
+                    }
+                }
+            }
+            Dispatcher.UIThread.Post(delegate { outputScroll.ScrollToEnd(); }, DispatcherPriority.Background);
+        }
+    }
+}

@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Framenal for Linux: the Avalonia UI. Shares src/Core.cs and src/Updater.cs with the Windows app.
+       Build and package with build-linux.ps1 (runs on Windows; no Linux machine needed). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>framenal</AssemblyName>
+    <RootNamespace>Framenal</RootNamespace>
+    <Product>Framenal</Product>
+    <Description>Send commands to a Steam Frame over SSH</Description>
+    <!-- VERSION at the repo root is the one place the version lives (same as build.ps1). -->
+    <FramenalVersion>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\VERSION').Trim())</FramenalVersion>
+    <Version>$(FramenalVersion)</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <NoWarn>CA1416;SYSLIB0014</NoWarn>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="tools\**" />
+    <Compile Include="..\src\Core.cs" Link="Core.cs" />
+    <Compile Include="..\src\Updater.cs" Link="Updater.cs" />
+    <EmbeddedResource Include="assets\framenal.png" LogicalName="framenal.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+  </ItemGroup>
+
+  <!-- AppVersion.Current, the same class build.ps1 generates for the Windows app. -->
+  <Target Name="FramenalVersionFile" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <FramenalVersionCs>$(IntermediateOutputPath)Version.g.cs</FramenalVersionCs>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(FramenalVersionCs)" Overwrite="true" WriteOnlyWhenDifferent="true"
+      Lines="// Generated from VERSION by Framenal.Linux.csproj. Change VERSION instead.;namespace Framenal { static class AppVersion { public const string Current = &quot;$(FramenalVersion)&quot;%3B } }" />
+    <ItemGroup>
+      <Compile Include="$(FramenalVersionCs)" />
+      <FileWrites Include="$(FramenalVersionCs)" />
+    </ItemGroup>
+  </Target>
+</Project>
