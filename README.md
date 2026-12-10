@@ -1,8 +1,12 @@
-# Framenal
+<p align="center"><img src="logo-256.png" width="96" alt="Framenal logo"></p>
+
+<h1 align="center">Framenal</h1>
 
 Send commands to a Steam Frame's Linux terminal from Windows, over SSH.
 
 **[Website](https://13illy.github.io/Framenal/)** · **[Download the latest version](https://github.com/13illy/Framenal/releases/latest)**
+
+![The Framenal window: quick commands on the right, command output on the left](screenshot.png)
 
 - **Setup wizard** on first launch: Developer Mode, connecting to the headset, SSH key and the `frame` shortcut, password-free login.
 - **Quick commands** (battery, temperatures, disk, processes, logs, reboot…), editable in `commands.txt`.
