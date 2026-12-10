@@ -132,6 +132,7 @@
       <a href="#features">Features</a>
       <a href="#faq">FAQ</a>
       <a href="https://github.com/13illy/Framenal">GitHub</a>
+      <a href="https://github.com/13illy/Framenal-source">Source</a>
       <a class="btn primary" href="https://github.com/13illy/Framenal/releases/latest">Download</a>
     </nav>
   </div>
@@ -147,7 +148,7 @@
         <a class="btn primary" href="https://github.com/13illy/Framenal/releases/latest">Download for Windows</a>
         <a class="btn" href="#how">How it works</a>
       </div>
-      <p class="small">Free for non-commercial use &middot; Windows 10 / 11 &middot; no admin rights needed</p>
+      <p class="small">Free and open source &middot; Windows 10 / 11 &middot; no admin rights needed</p>
     </div>
 
     <div class="shot">
@@ -214,9 +215,8 @@ Filesystem      Size  Used Avail Use% Mounted on
     <b>Fair warning:</b> Framenal is horrendously vibe coded by 13illy. It doesn't take itself too seriously, and neither should you.
     It works, mostly. If it breaks, you get to keep both pieces.<br>
     <b>Also, sorry:</b> this site's look is blatantly borrowed from <a href="https://framedropvr.com/">FrameDrop</a>. Go check them out, they did it first and better.<br>
-    <b>Why no source code yet?</b> Fair question: a closed tool that touches your SSH keys should make you a bit suspicious.
-    13illy intends to open source Framenal once they've checked it does everything it should and nothing it shouldn't.
-    Until then, treat it with healthy suspicion, and check back later.
+    <b>Open source:</b> a tool that touches your SSH keys should make you a bit suspicious, so don't take our word for it.
+    13illy checked it does everything it should and nothing it shouldn't, then opened it up. <a href="https://github.com/13illy/Framenal-source">Read the source</a> (MIT License).
   </aside>
 
   <section id="how">
@@ -277,18 +277,20 @@ Filesystem      Size  Used Avail Use% Mounted on
       <p>Yes. The installer isn't code-signed yet, so SmartScreen warns about it. Choose More info, then Run anyway, if you downloaded it from this site or the GitHub releases page.</p></details>
     <details><summary>Does Framenal see or store my headset password?</summary>
       <p>No. You type it straight into the SSH window, which sends it to the headset. Framenal only uses the SSH key after that.</p></details>
-    <details><summary>Why isn't the source code public?</summary>
-      <p>Not yet, honestly. Framenal sets up SSH keys on your PC and your headset, so 13illy wants to be sure it does what it says and nothing it shouldn't before opening it up. The plan is to open source it after that. Check back later.</p></details>
+    <details><summary>Is the source code public?</summary>
+      <p>Yes. Framenal is open source under the MIT License: <a href="https://github.com/13illy/Framenal-source">github.com/13illy/Framenal-source</a>. The README there lists everything it changes on your PC and everything it sends over the network.</p></details>
+    <details><summary>Does Framenal send any data anywhere?</summary>
+      <p>No telemetry. It talks to your headset over SSH (and checks every 10 seconds whether the headset is reachable), and asks GitHub once each time it opens whether there's a newer version. You can turn the update check off with <code>updates=off</code> in <code>settings.txt</code>.</p></details>
     <details><summary>Is it made by Valve?</summary>
       <p>No. Framenal is an independent tool and isn't made by, endorsed by, or affiliated with Valve.</p></details>
     <details><summary>Can I use it for work or in a product?</summary>
-      <p>Framenal is free for personal, hobby, study, research and charity use under the PolyForm Noncommercial License 1.0.0. Commercial use isn't allowed. See the <a href="https://github.com/13illy/Framenal/blob/main/LICENSE">license</a> for the exact terms.</p></details>
+      <p>Yes. Framenal is MIT licensed, so you can use, change and share it for anything, including commercially, as long as you keep the copyright and <a href="https://github.com/13illy/Framenal/blob/main/LICENSE">license</a> notice.</p></details>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>Copyright (c) 2026 13illy &middot; PolyForm Noncommercial 1.0.0</span>
+    <span>Copyright (c) 2026 13illy &middot; MIT License</span>
     <span>Style shamelessly borrowed from <a href="https://framedropvr.com/">FrameDrop</a>, with apologies.</span>
     <span>Not affiliated with Valve. Steam and Steam Frame are trademarks of Valve Corporation.</span>
     <a href="https://github.com/13illy/Framenal/releases">All releases</a>
