@@ -28,8 +28,8 @@ static class MakeIcon
         if (size <= 16) return new Layout { a = 0, e = 256, t = 32, r = 200, ps = 1.62f, pw = 26, grid16 = true };
         if (size <= 24) return new Layout { a = 0, e = 256, t = 32, r = 196, ps = 1.48f, pw = 25 };
         if (size <= 32) return new Layout { a = 8, e = 248, t = 24, r = 184, ps = 1.32f, pw = 21 };
-        if (size <= 48) return new Layout { a = 16, e = 240, t = 24, r = 160, ps = 1.08f, pw = 17 };
-        return new Layout { a = 20, e = 236, t = 22, r = 140, ps = 0.78f, pw = 12 };
+        if (size <= 48) return new Layout { a = 16, e = 240, t = 24, r = 144, ps = 0.98f, pw = 16 };
+        return new Layout { a = 20, e = 236, t = 22, r = 116, ps = 0.66f, pw = 11 };
     }
 
     static PointF[] LensPoints(Layout L)
