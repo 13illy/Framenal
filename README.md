@@ -27,11 +27,11 @@ Settings › System › Optional features › Add a feature › OpenSSH Client) 
 
 ## What it changes on your PC
 
-- Creates an SSH key (`%USERPROFILE%\.ssh\id_ed25519`) if you don't already have one.
+- Creates its own SSH key (`%USERPROFILE%\.ssh\framenal_ed25519`). Your other SSH keys are never used or sent to the headset.
 - Adds a marked `Host frame` block to `%USERPROFILE%\.ssh\config`. The original file is backed up once to `config.bak-framenal`.
 - On the headset, adds this PC's public key to `~/.ssh/authorized_keys` (you type the headset password once for that).
 
-Uninstalling removes the app, its shortcuts and its settings, and keeps your SSH key and SSH settings.
+Uninstalling removes the app, its shortcuts and its settings, and keeps Framenal's SSH key and your SSH settings.
 
 ## About this repository
 
