@@ -81,8 +81,6 @@ namespace Framenal.Setup
 
     class SetupForm : Form
     {
-        [DllImport("dwmapi.dll")]
-        static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
         [DllImport("shell32.dll")]
         static extern void SHChangeNotify(int eventId, uint flags, IntPtr item1, IntPtr item2);
 
@@ -105,6 +103,7 @@ namespace Framenal.Setup
             BackColor = Theme.Bg;
             ForeColor = Theme.Text;
             Font = Theme.Ui;
+            Theme.DarkTitleBar(this);
 
             var asm = Assembly.GetExecutingAssembly();
             try
@@ -164,13 +163,6 @@ namespace Framenal.Setup
             Controls.Add(header);
 
             if (uninstallMode) ShowUninstallStart(); else ShowInstallStart();
-        }
-
-        protected override void OnHandleCreated(EventArgs e)
-        {
-            base.OnHandleCreated(e);
-            int on = 1;
-            try { if (DwmSetWindowAttribute(Handle, 20, ref on, 4) != 0) DwmSetWindowAttribute(Handle, 19, ref on, 4); } catch { }
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -280,8 +272,6 @@ namespace Framenal.Setup
             try
             {
                 Directory.CreateDirectory(dir);
-                // Old copies left by earlier builds.
-                TryDelete(Path.Combine(dir, "Framenal.old.exe"));
 
                 WriteResource("Framenal.exe", exe);
                 WriteResource("setup-key.ps1", Path.Combine(dir, "setup-key.ps1"));

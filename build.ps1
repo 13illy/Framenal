@@ -3,6 +3,10 @@
 #   dist\FramenalSetup.exe    the installer to share (contains the app)
 #   dist\Framenal-<ver>.zip   the installer plus README and LICENSE
 # The version comes from the VERSION file (one line, like 1.2.0). Change it there and nowhere else.
+# The icon art is committed in assets\icon. If you change src\make-icon.cs, regenerate it with:
+#   csc /target:exe /out:build\make-icon.exe /r:System.Drawing.dll src\make-icon.cs
+#   build\make-icon.exe build --export assets\icon
+#   then copy build\Framenal.ico to assets\icon\framenal.ico and build\logo.png to assets\icon\logo.png.
 $ErrorActionPreference = "Stop"
 $root  = Split-Path -Parent $MyInvocation.MyCommand.Path
 $src   = Join-Path $root "src"
@@ -35,17 +39,15 @@ function Compile([string[]]$cscArgs) {
     if ($LASTEXITCODE -ne 0) { throw "compile failed" }
 }
 
-Write-Host "icon"
-Compile @("/target:exe", "/out:$build\make-icon.exe", "/r:System.Drawing.dll", "$src\make-icon.cs")
-& "$build\make-icon.exe" $build
-if ($LASTEXITCODE -ne 0) { throw "icon generation failed" }
+Copy-Item "$root\assets\icon\framenal.ico" "$build\Framenal.ico" -Force
+Copy-Item "$root\assets\icon\logo.png" "$build\logo.png" -Force
 
 Write-Host "app"
 Compile @("/target:winexe", "/out:$build\Framenal.exe", "/win32icon:$build\Framenal.ico",
           "/resource:$build\Framenal.ico,Framenal.ico", "/resource:$build\logo.png,logo.png",
           "/r:System.Windows.Forms.dll", "/r:System.Drawing.dll",
           $versionCs, "$src\Ui.cs", "$src\Framenal.cs", "$src\SetupWizard.cs", "$src\Smarts.cs",
-          "$src\Core.cs", "$src\Updater.cs", "$src\UpdatePrompt.cs")
+          "$src\Core.cs", "$src\Session.cs", "$src\Updater.cs", "$src\UpdatePrompt.cs")
 Copy-Item "$src\setup-key.ps1" "$build\setup-key.ps1" -Force
 
 Write-Host "installer"

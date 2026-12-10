@@ -1,11 +1,10 @@
 // Framenal for Linux: update prompts. Mirrors src/UpdatePrompt.cs on Windows; the check itself is
 // src/Updater.cs. A copy installed by install.sh updates itself in place (download, check the SHA-256,
-// swap the folder, restart). Any other copy points at the release page and the install command.
+// run its own install.sh on the download, restart). Any other copy points at the release page and the install command.
 using System;
 using System.Diagnostics;
-using System.Formats.Tar;
 using System.IO;
-using System.IO.Compression;
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -18,10 +17,6 @@ namespace Framenal
 {
     partial class MainWindow
     {
-        // Saved in settings.txt
-        bool autoUpdateCheck = true;  // updates=off turns the check on open off
-        string skippedVersion = "";   // skip=<version> silences the prompt for that one version
-
         TextBlock versionLink;
         ReleaseInfo pendingUpdate;
         bool checkingUpdates;
@@ -39,8 +34,8 @@ namespace Framenal
             };
             versionLink.PointerEntered += delegate { versionLink.Foreground = Ui.B(pendingUpdate != null ? Ui.AmberHover : Ui.Muted); };
             versionLink.PointerExited += delegate { versionLink.Foreground = Ui.B(pendingUpdate != null ? Ui.Amber : Ui.Dim); };
-            SetVersionText("v" + AppVersion.Current + "  ·  check for updates");
-            ToolTip.SetTip(versionLink, "Framenal " + AppVersion.Current + ". Click to check for a newer version.");
+            SetVersionText(UpdateCheck.Idle);
+            ToolTip.SetTip(versionLink, UpdateCheck.IdleTip);
             return versionLink;
         }
 
@@ -55,7 +50,7 @@ namespace Framenal
         {
             if (checkingUpdates) return;
             checkingUpdates = true;
-            if (manual) SetVersionText("v" + AppVersion.Current + "  ·  checking...");
+            if (manual) SetVersionText(UpdateCheck.Checking);
             Task.Run(delegate
             {
                 ReleaseInfo latest = null;
@@ -69,30 +64,13 @@ namespace Framenal
         void UpdateCheckDone(ReleaseInfo latest, Exception error, bool manual)
         {
             checkingUpdates = false;
-            if (error != null || latest == null)
-            {
-                SetVersionText("v" + AppVersion.Current + "  ·  check for updates");
-                if (manual)
-                    Append("\nCouldn't check for updates: " + (error != null ? error.Message : "no reply") +
-                           "\nYou can also look at " + Updater.ReleasesPage + "\n", Ui.ErrText);
-                return;
-            }
-            if (!Updater.IsNewer(latest.Version))
-            {
-                pendingUpdate = null;
-                SetVersionText("v" + AppVersion.Current + "  ·  up to date");
-                if (manual) Append("\nFramenal " + AppVersion.Current + " is the latest version.\n", Ui.Muted);
-                return;
-            }
-
-            pendingUpdate = latest;
-            SetVersionText("Update to " + latest.Version + " available");
-            ToolTip.SetTip(versionLink, "Framenal " + latest.Version + " is out (you have " + AppVersion.Current + "). Click to see what's new.");
-            bool skipped = !manual && string.Equals(skippedVersion, latest.Version, StringComparison.OrdinalIgnoreCase);
-            if (skipped) return;
-            Append("\nFramenal " + latest.Version + " is available (you have " + AppVersion.Current + ").\n", Ui.Amber);
+            var r = UpdateCheck.Decide(latest, error, manual, settings.SkippedVersion);
+            pendingUpdate = r.Pending;
+            SetVersionText(r.LinkText);
+            if (r.Tip != null) ToolTip.SetTip(versionLink, r.Tip);
+            if (r.Message != null) Append(r.Message, Ui.Of(r.MessageTone));
             // Don't pile a dialog on top of the setup wizard or another window; the link stays lit instead.
-            if (manual || !dialogOpen) ShowUpdate(latest);
+            if (r.Offer && (manual || !dialogOpen)) ShowUpdate(latest);
         }
 
         async void ShowUpdate(ReleaseInfo release)
@@ -104,7 +82,7 @@ namespace Framenal
             dialogOpen = false;
             if (dlg.Result == UpdateWindow.Outcome.Skip)
             {
-                skippedVersion = release.Version;
+                settings.SkippedVersion = release.Version;
                 SaveSettings();
             }
             else if (dlg.Result == UpdateWindow.Outcome.Updated)
@@ -272,8 +250,8 @@ namespace Framenal
         public const string Command = "curl -fsSL https://raw.githubusercontent.com/" + Updater.Repo + "/main/install.sh | bash";
     }
 
-    // Replaces the install folder with a new release's tarball. Only for copies install.sh put in place,
-    // which it marks with a file, so a copy someone unpacked by hand is never moved around.
+    // Updates a copy that install.sh put in place (it marks it with a file, so a copy someone unpacked by hand
+    // is never moved around) by running that copy's install.sh on the new release's tarball.
     static class SelfUpdate
     {
         public const string Marker = ".installed-by-install-sh";
@@ -287,7 +265,7 @@ namespace Framenal
                 if (!Os.IsUnix) return false;
                 try
                 {
-                    if (!File.Exists(Path.Combine(Dir, Marker))) return false;
+                    if (!File.Exists(Path.Combine(Dir, Marker)) || !File.Exists(Path.Combine(Dir, "install.sh"))) return false;
                     // The parent must be writable, since the folder is swapped for the new one.
                     var probe = Path.Combine(Path.GetDirectoryName(Dir), ".framenal-write-test");
                     File.WriteAllText(probe, "");
@@ -298,36 +276,28 @@ namespace Framenal
             }
         }
 
-        // Leftover from the last update, removed on the next start.
+        // Leftover from an update that was cut off, removed on the next start.
         public static void CleanUpOld()
         {
             try { if (Directory.Exists(Dir + ".old")) Directory.Delete(Dir + ".old", true); } catch { }
             try { if (Directory.Exists(Dir + ".new")) Directory.Delete(Dir + ".new", true); } catch { }
         }
 
+        // The download is already checked against the release's SHA-256 (Updater.Download), so install.sh
+        // skips its own check. It also refreshes the app menu entry and icon. Throws with its output if it fails.
         public static void Install(string tarGz)
         {
-            string dir = Dir, stage = dir + ".new", old = dir + ".old";
-            if (Directory.Exists(stage)) Directory.Delete(stage, true);
-            Directory.CreateDirectory(stage);
-            using (var file = File.OpenRead(tarGz))
-            using (var gz = new GZipStream(file, CompressionMode.Decompress))
-                TarFile.ExtractToDirectory(gz, stage, true);
-
-            // The tarball holds one folder, framenal/, with the program in it.
-            string inner = Path.Combine(stage, "framenal");
-            if (!File.Exists(Path.Combine(inner, "framenal"))) throw new InvalidDataException("The download doesn't contain Framenal.");
-            File.WriteAllText(Path.Combine(inner, Marker), "Installed by Framenal's install.sh; lets Framenal update itself.\n");
-
-            if (Directory.Exists(old)) Directory.Delete(old, true);
-            Directory.Move(dir, old);
-            try { Directory.Move(inner, dir); }
-            catch
+            var psi = new ProcessStartInfo("bash") { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
+            foreach (var a in new[] { Path.Combine(Dir, "install.sh"), "--file", tarGz }) psi.ArgumentList.Add(a);
+            using (var p = Process.Start(psi))
             {
-                Directory.Move(old, dir); // put the working copy back
-                throw;
+                var err = p.StandardError.ReadToEndAsync();
+                string output = p.StandardOutput.ReadToEnd() + err.Result;
+                p.WaitForExit();
+                if (p.ExitCode == 0) return;
+                var lines = Ssh.AnsiCodes.Replace(output, "").Trim().Split('\n');
+                throw new InvalidOperationException("install.sh exit " + p.ExitCode + ": " + string.Join("\n", lines.Skip(Math.Max(0, lines.Length - 4))));
             }
-            try { Directory.Delete(stage, true); } catch { }
         }
 
         // Starts the (new) program. Returns null, or why it couldn't.

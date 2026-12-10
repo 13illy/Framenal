@@ -78,6 +78,13 @@ Recent system log | journalctl -n 60 --no-pager
             return Os.IsUnix ? t : t.Replace("\n", "\r\n");
         }
 
+        // Reads commands.txt, writing the default list first if there isn't one.
+        public static List<QuickCommand> Load(string path)
+        {
+            if (!File.Exists(path)) File.WriteAllText(path, DefaultFileText());
+            return File.ReadAllLines(path).Select(Parse).Where(q => q != null).ToList();
+        }
+
         public static QuickCommand Parse(string raw)
         {
             if (raw == null) return null;
@@ -186,10 +193,6 @@ Recent system log | journalctl -n 60 --no-pager
 
         const string BlockStart = "# >>> Framenal >>>";
         const string BlockEnd = "# <<< Framenal <<<";
-        // Markers and backup name used before the app was renamed from "Frame Terminal".
-        const string OldBlockStart = "# >>> Frame Terminal >>>";
-        const string OldBlockEnd = "# <<< Frame Terminal <<<";
-        const string OldBackupSuffix = ".bak-frameterminal";
         static readonly Regex HostOrMatch = new Regex(@"^\s*(Host|Match)\s", RegexOptions.IgnoreCase);
         static readonly Regex FrameHost = new Regex(@"^\s*Host\s+frame\s*$", RegexOptions.IgnoreCase);
 
@@ -466,8 +469,8 @@ Recent system log | journalctl -n 60 --no-pager
                 foreach (var line in existing.Replace("\r\n", "\n").Split('\n'))
                 {
                     string t = line.Trim();
-                    if (t == BlockStart || t == OldBlockStart) { inOurs = true; continue; }
-                    if (inOurs) { if (t == BlockEnd || t == OldBlockEnd) inOurs = false; continue; }
+                    if (t == BlockStart) { inOurs = true; continue; }
+                    if (inOurs) { if (t == BlockEnd) inOurs = false; continue; }
                     if (FrameHost.IsMatch(line)) { inOldFrame = true; continue; }
                     if (inOldFrame)
                     {
@@ -506,7 +509,7 @@ Recent system log | journalctl -n 60 --no-pager
                 if (existing.Replace("\r\n", "\n") == updated) return; // already up to date
                 // Keep the first backup: it's the file as it was before Framenal touched it.
                 string backup = path + ".bak-framenal";
-                if (!File.Exists(backup) && !File.Exists(path + OldBackupSuffix)) File.Copy(path, backup);
+                if (!File.Exists(backup)) File.Copy(path, backup);
             }
             File.WriteAllText(path, updated, new UTF8Encoding(false));
         }

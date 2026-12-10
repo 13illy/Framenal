@@ -1,13 +1,7 @@
 // Framenal "smarts": finished-command notifications and reconnecting by itself when the headset comes back.
 // (Spotting commands that need a real terminal is TtyDetect in Core.cs, shared with the Linux build.)
 using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Drawing;
-using System.IO;
-using System.Linq;
 using System.Runtime.InteropServices;
-using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 
@@ -31,22 +25,20 @@ namespace Framenal
             public uint dwTimeout;
         }
 
-        const int NotifyAfterSeconds = 10;
         const int WatchIntervalMs = 10000;
 
         NotifyIcon tray;
         System.Windows.Forms.Timer watchTimer;
         bool watching;
         bool? lastReachable;
-        string resolvedFor, resolvedHost;
-        int resolvedPort = 22;
+        readonly ReachWatch reach = new ReachWatch();
 
         // ---------- notifications ----------
 
-        void NotifyIfBackground(string command, int code, DateTime started)
+        void NotifyIfBackground(SshRun run, int code)
         {
-            if ((DateTime.Now - started).TotalSeconds < NotifyAfterSeconds) return;
-            if (GetForegroundWindow() == Handle) return;
+            string title = run.NotifyTitle(code);
+            if (title == null || GetForegroundWindow() == Handle) return;
 
             var fi = new FLASHWINFO();
             fi.cbSize = (uint)Marshal.SizeOf(typeof(FLASHWINFO));
@@ -63,10 +55,7 @@ namespace Framenal
                 tray.DoubleClick += delegate { BringBack(); };
             }
             tray.Visible = true;
-            string shortCmd = command.Length > 120 ? command.Substring(0, 117) + "..." : command;
-            tray.ShowBalloonTip(6000,
-                code == 0 ? "Command finished" : "Command failed (exit " + code + ")",
-                shortCmd, code == 0 ? ToolTipIcon.Info : ToolTipIcon.Warning);
+            tray.ShowBalloonTip(6000, title, run.ShortCommand, code == 0 ? ToolTipIcon.Info : ToolTipIcon.Warning);
         }
 
         void BringBack()
@@ -98,20 +87,7 @@ namespace Framenal
             string host = Host();
             ThreadPool.QueueUserWorkItem(delegate
             {
-                bool reachable = false;
-                try
-                {
-                    if (resolvedFor != host)
-                    {
-                        string name; int port;
-                        Ssh.ResolveTarget(host, out name, out port);
-                        resolvedHost = name;
-                        resolvedPort = port;
-                        resolvedFor = host;
-                    }
-                    reachable = resolvedHost != null && Ssh.Reachable(resolvedHost, resolvedPort, 2500);
-                }
-                catch { }
+                bool reachable = reach.Check(host);
                 try { BeginInvoke(new Action(delegate { watching = false; OnReachability(reachable); })); } catch { }
             });
         }
@@ -125,7 +101,7 @@ namespace Framenal
             if (!reachable)
             {
                 SetStatus("offline (asleep?)", Theme.Red);
-                Append("\nLost the headset: it's asleep, off, or off the Wi-Fi. Framenal will reconnect when it's back.\n", Theme.Muted);
+                Append(ReachWatch.Lost, Theme.Muted);
                 return;
             }
 
@@ -133,25 +109,14 @@ namespace Framenal
             string host = Host();
             ThreadPool.QueueUserWorkItem(delegate
             {
-                string detail;
-                bool ok = Ssh.TestLogin(host, out detail);
+                bool ok;
+                string status = ReachWatch.LoginStatus(host, out ok);
                 try
                 {
                     BeginInvoke(new Action(delegate
                     {
-                        if (ok)
-                        {
-                            SetStatus("connected", Theme.Green);
-                            Append("\nThe headset is back: reconnected.\n", Theme.Muted);
-                        }
-                        else if (detail != null && detail.Contains("Permission denied"))
-                        {
-                            SetStatus("needs key setup", Theme.Red);
-                        }
-                        else
-                        {
-                            SetStatus("can't connect", Theme.Red);
-                        }
+                        SetStatus(status, ok ? Theme.Green : Theme.Red);
+                        if (ok) Append(ReachWatch.Back, Theme.Muted);
                     }));
                 }
                 catch { }

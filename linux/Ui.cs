@@ -34,6 +34,9 @@ namespace Framenal
         public static readonly Color Red = Color.FromRgb(229, 72, 77);
         public static readonly Color ErrText = Color.FromRgb(240, 122, 110);
 
+        // The colour for each Tone (src/Session.cs), in the enum's order.
+        public static Color Of(Tone t) { return new[] { Text, Muted, Dim, Amber, ErrText, Red, Green }[(int)t]; }
+
         // Consolas on the Windows app; the closest monospace fonts that Linux desktops usually have.
         public static readonly FontFamily Font =
             new FontFamily("Consolas, DejaVu Sans Mono, Noto Sans Mono, Liberation Mono, Ubuntu Mono, Cascadia Mono, monospace");

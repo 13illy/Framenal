@@ -444,19 +444,21 @@ namespace Framenal
 
             go.Click += delegate
             {
-                string script, marker;
+                if (Os.FindOnPath("ssh-copy-id") == null)
+                {
+                    Set(result, "fail", "ssh-copy-id isn't installed.");
+                    Set(hint, "info", "It comes with the SSH client: install openssh-client (Debian/Ubuntu), openssh-clients (Fedora) or openssh (Arch), then click the button again.");
+                    return;
+                }
+                string marker;
                 try
                 {
-                    var dir = AppInfo.CacheDir;
-                    script = Path.Combine(dir, "setup-key.sh");
-                    marker = Path.Combine(dir, "setup-key.result");
-                    File.WriteAllText(script, SetupKeyScript.Text.Replace("\r\n", "\n"));
-                    File.SetUnixFileMode(script, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+                    marker = Path.Combine(AppInfo.CacheDir, "setup-key.result");
                     if (File.Exists(marker)) File.Delete(marker);
                 }
-                catch (Exception ex) { Set(result, "fail", "Couldn't prepare the key script: " + ex.Message); return; }
+                catch (Exception ex) { Set(result, "fail", "Couldn't prepare the key window: " + ex.Message); return; }
 
-                var err = Terminal.Open(new List<string> { "bash", script, Ssh.Alias, marker });
+                var err = Terminal.Open(new List<string> { "bash", "-c", SetupKeyScript, "framenal", Ssh.Alias, marker });
                 if (err != null) { Set(result, "fail", err); return; }
 
                 go.IsEnabled = false;
@@ -497,6 +499,21 @@ namespace Framenal
             };
         }
 
+        // The Linux version of src/setup-key.ps1, run in a terminal window: copies this computer's SSH key to the
+        // headset with ssh-copy-id, asking for the headset password once. $1 = host, $2 = marker file for the exit code.
+        const string SetupKeyScript = @"printf '\033]0;Framenal - copy key to headset\007'
+finish() { printf '\n\033[%sm%s\033[0m\n\n' ""$1"" ""$2""; echo ""$3"" > ""$M""; read -r -p 'Press Enter to close this window' _; exit 0; }
+M=""$2""
+valid='^[]A-Za-z0-9_.@:%[][]A-Za-z0-9_.@:%[-]*$'  # the host must never look like an ssh option
+[[ ""$1"" =~ $valid ]] || finish 31 ""'$1' isn't a valid headset name."" 1
+printf '\n\033[33mConnecting to the headset (%s).\033[0m\n' ""$1""
+echo ""Type the headset password when asked and press Enter. It won't show as you type.""
+echo
+ssh-copy-id -i ~/.ssh/framenal_ed25519.pub -o StrictHostKeyChecking=accept-new -- ""$1""
+code=$?
+[ $code -eq 0 ] && finish 32 'Done. This computer can now log in to the headset without a password.' 0
+finish 31 ""That didn't work (exit code $code). Check the password and try again."" $code";
+
         void BuildDone()
         {
             Heading("All set");
@@ -514,61 +531,5 @@ namespace Framenal
                  "- Setup, in the top bar, runs this again.", Ui.Muted, 10);
         }
 
-    }
-
-    // The Linux version of src/setup-key.ps1: run in a terminal window, it copies this computer's SSH key to
-    // the headset, asking for the headset password once. Arguments: host, marker file to write when done.
-    static class SetupKeyScript
-    {
-        public const string Text = @"#!/usr/bin/env bash
-# Copies this computer's SSH key to the Steam Frame so Framenal can run commands without a password.
-# Asks for the headset password once (set on the headset under Settings > Developer > Set User Password).
-host=""${1:-frame}""
-marker=""$2""
-printf '\033]0;Framenal - copy key to headset\007'
-
-finish() {
-    printf '\n%b\n\n' ""$1""
-    [ -n ""$marker"" ] && echo ""$2"" > ""$marker""
-    read -r -p 'Press Enter to close this window' _
-    exit 0
-}
-
-# The host must be a plain name or address, never something ssh could read as an option.
-valid='^[]A-Za-z0-9_.@:%[][]A-Za-z0-9_.@:%[-]*$'  # ']' first and '-' last are literal in a bracket
-[[ ""$host"" =~ $valid ]] || finish ""\033[31m'$host' isn't a valid headset name.\033[0m"" 1
-
-keyfile=""$HOME/.ssh/framenal_ed25519.pub""
-if [ ! -f ""$keyfile"" ]; then
-    echo ""Creating Framenal's SSH key...""
-    mkdir -p ""$HOME/.ssh"" && chmod 700 ""$HOME/.ssh""
-    ssh-keygen -q -t ed25519 -N '' -C framenal -f ""$HOME/.ssh/framenal_ed25519""
-fi
-
-# Send only the key type and key data, not the comment (a comment could contain quotes).
-read -r ktype kdata _ < ""$keyfile""
-if ! [[ ""$ktype"" =~ ^ssh-[a-z0-9-]+$ && ""$kdata"" =~ ^[A-Za-z0-9+/=]+$ ]]; then
-    finish ""\033[31mThe SSH key in $keyfile doesn't look right.\033[0m"" 1
-fi
-
-remote=""mkdir -p ~/.ssh
-touch ~/.ssh/authorized_keys
-grep -qF '$kdata' ~/.ssh/authorized_keys || echo '$ktype $kdata framenal' >> ~/.ssh/authorized_keys
-chmod go-w ~
-chmod 700 ~/.ssh
-chmod 600 ~/.ssh/authorized_keys
-echo 'Key installed.'""
-
-printf '\n\033[33mConnecting to the headset (%s).\033[0m\n' ""$host""
-echo ""Type the headset password when asked and press Enter. It won't show as you type.""
-echo
-ssh -o StrictHostKeyChecking=accept-new -- ""$host"" ""$remote""
-code=$?
-if [ $code -eq 0 ]; then
-    finish '\033[32mDone. This computer can now log in to the headset without a password.\033[0m' 0
-else
-    finish ""\033[31mThat didn't work (exit code $code). Check the password and try again.\033[0m"" $code
-fi
-";
     }
 }
