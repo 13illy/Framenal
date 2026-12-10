@@ -46,7 +46,7 @@ publishes with the release; the installer isn't code-signed.
 
 ## About this repository
 
-Framenal's source code is at [13illy/Framenal-source](https://github.com/13illy/Framenal-source).
+Framenal's source code, website and releases all live at [13illy/Framenal](https://github.com/13illy/Framenal).
 
 ## License
 

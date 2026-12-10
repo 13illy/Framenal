@@ -1,7 +1,7 @@
 # Builds Framenal for Linux on this Windows PC (no Linux machine needed) and packs it for release:
 #   dist\framenal-linux-x86_64.tar.gz   (+ .sha256)
 #   dist\framenal-linux-aarch64.tar.gz  (+ .sha256)
-#   dist\install.sh                     the per-user installer; the public repo serves it from main
+#   dist\install.sh                     the per-user installer (a copy of install.sh, which curl | bash fetches from main)
 # Needs the .NET SDK 10 or newer (winget install Microsoft.DotNet.SDK.10). The version comes from VERSION.
 # The Windows build (build.ps1) doesn't need any of this.
 $ErrorActionPreference = "Stop"
@@ -33,6 +33,6 @@ foreach ($t in $targets) {
 }
 
 # Unix line endings, whatever git did on checkout.
-$sh = (Get-Content "$linux\install.sh" -Raw) -replace "`r`n", "`n"
+$sh = (Get-Content "$root\install.sh" -Raw) -replace "`r`n", "`n"
 [IO.File]::WriteAllText((Join-Path $dist "install.sh"), $sh, (New-Object Text.UTF8Encoding $false))
 Write-Host "Done: dist\framenal-linux-x86_64.tar.gz, dist\framenal-linux-aarch64.tar.gz, dist\install.sh"

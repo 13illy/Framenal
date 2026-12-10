@@ -1,8 +1,14 @@
-# Framenal
+<p align="center"><img src="docs/logo-256.png" width="96" alt="Framenal logo"></p>
+
+<h1 align="center">Framenal</h1>
 
 Send commands to a Steam Frame's Linux terminal from Windows or Linux, over SSH.
 
 **[Website](https://13illy.github.io/Framenal/)** · **[Download the latest version](https://github.com/13illy/Framenal/releases/latest)**
+
+![The Framenal window: quick commands on the right, command output on the left](docs/screenshot.png)
+
+This repository has everything: the source, the website (`docs/`) and the releases.
 
 - **Setup wizard** on first launch: Developer Mode, finding the headset, SSH key and the `frame` shortcut, password-free login.
 - **Quick commands** (battery, temperatures, disk, processes, logs, reboot…), editable in `commands.txt`.
@@ -105,7 +111,7 @@ The Linux build also runs on Windows, but needs the [.NET SDK](https://dotnet.mi
 ```
 
 - `dist\framenal-linux-x86_64.tar.gz`, `dist\framenal-linux-aarch64.tar.gz` – self-contained builds, each with a `.sha256`
-- `dist\install.sh` – the Linux installer, served from the public repo's `main` branch
+- `dist\install.sh` – a release copy of `install.sh`, the Linux installer that `curl | bash` fetches from `main`
 
 To try the Linux UI on Windows: `dotnet run --project linux`.
 
@@ -116,7 +122,7 @@ To release:
 
 1. Set the new number in `VERSION` and rename `## Unreleased` in `CHANGELOG.md` to it.
 2. Commit, then run `.\release.ps1`. It builds, tags the commit `v<version>`, and makes a **draft**
-   GitHub Release on the public repo with the installer, the zip, the Linux tarballs (when the .NET SDK
+   GitHub Release on this repo with the installer, the zip, the Linux tarballs (when the .NET SDK
    is installed) and the changelog notes.
 3. Check the draft on GitHub and publish it (or run `.\release.ps1 -Publish` to skip the draft).
 
@@ -133,12 +139,13 @@ Installed copies only see published releases, and they compare the release tag w
 | `src\Updater.cs` | Update check and download (no UI, shared with the Linux build) |
 | `src\UpdatePrompt.cs` | The update prompt and the version link |
 | `src\Core.cs` | SSH helpers, terminal detection and quick-command parsing shared with the Linux build |
-| `linux\` | The Linux app (Avalonia UI on .NET), `install.sh`, and `tools\pack.cs` for the tarballs |
+| `linux\` | The Linux app (Avalonia UI on .NET) and `tools\pack.cs` for the tarballs |
+| `install.sh` | The Linux installer. Installed copies and the website fetch it from `main`, so keep it at the top of the repo |
 | `src\make-icon.cs` | Draws the icon (`Framenal.ico`, `logo.png`) |
 | `src\setup-key.ps1` | Copies the SSH key to the headset (asks for the password once) |
 | `installer\Installer.cs` | Installer and uninstaller |
 | `headset\install-tailscale-frame.sh` | Optional: installs Tailscale on the headset for remote access (same approach as [tailscale-dev/deck-tailscale](https://github.com/tailscale-dev/deck-tailscale), rewritten for arm64) |
-| `docs\` | The project website (GitHub Pages) |
+| `docs\` | The website (GitHub Pages, served from `docs/` on `main`) and `docs\README.md`, the short README in the release zip |
 
 ## License
 

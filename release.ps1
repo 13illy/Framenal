@@ -1,4 +1,4 @@
-# Builds Framenal and makes a GitHub Release for it on the public repo (13illy/Framenal).
+# Builds Framenal and makes a GitHub Release for it on this repo (13illy/Framenal).
 #
 #   1. Put the new version in VERSION (like 1.1.0) and add a "## 1.1.0" section to CHANGELOG.md.
 #   2. Commit, then run:  .\release.ps1            (makes a DRAFT release to check over)
@@ -6,7 +6,7 @@
 #
 # Installed copies of Framenal only see a release once it's published (drafts are invisible to the
 # update check), so a draft is the place to attach the Linux tarballs before going live.
-# Needs the GitHub CLI (gh), signed in with access to the public repo.
+# Needs the GitHub CLI (gh), signed in with access to this repo.
 param([switch]$Publish)
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path

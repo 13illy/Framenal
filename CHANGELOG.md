@@ -5,7 +5,7 @@ and Framenal shows them in its update prompt). The version number lives in VERSI
 
 ## Unreleased
 
-- Framenal is now open source under the MIT License. The source is at https://github.com/13illy/Framenal-source.
+- Framenal is now open source under the MIT License. The source is now in this repository, next to the website and the releases.
 - The README explains everything Framenal sends over the network (your headset and GitHub's update check, nothing else).
 
 ## 1.1.1
