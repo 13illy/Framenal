@@ -1,11 +1,12 @@
 // Framenal's shared look: colours, fonts and the flat buttons (used by the app and the installer).
 using System;
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace Framenal
 {
-    static class Theme
+    static partial class Theme
     {
         public static readonly Color Bg = Color.FromArgb(10, 10, 10);
         public static readonly Color Input = Color.FromArgb(15, 14, 12);
@@ -31,6 +32,27 @@ namespace Framenal
         public static readonly Font UiBold = new Font("Consolas", 10f, FontStyle.Bold);
         public static readonly Font Title = new Font("Consolas", 11.5f, FontStyle.Bold);
         public static readonly Font Mono = new Font("Consolas", 10.5f);
+
+        [DllImport("dwmapi.dll")]
+        static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+        [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
+        static extern int SetWindowTheme(IntPtr hwnd, string appName, string idList);
+
+        // Dark title bar (Windows 10 2004+ uses 20, older builds 19).
+        public static void DarkTitleBar(Form f)
+        {
+            f.HandleCreated += delegate
+            {
+                int on = 1;
+                try { if (DwmSetWindowAttribute(f.Handle, 20, ref on, 4) != 0) DwmSetWindowAttribute(f.Handle, 19, ref on, 4); }
+                catch { }
+            };
+        }
+
+        public static void DarkScrollbars(Control c)
+        {
+            c.HandleCreated += delegate { try { SetWindowTheme(c.Handle, "DarkMode_Explorer", null); } catch { } };
+        }
     }
 
     class BufferedPanel : Panel

@@ -18,6 +18,10 @@ $env:AVALONIA_TELEMETRY_OPTOUT = "1"
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = "1"
 Write-Host "Framenal $version for Linux"
 
+# Unix line endings, whatever git did on checkout. It also goes in each tarball, so updates from the app run it.
+$sh = (Get-Content "$root\install.sh" -Raw) -replace "`r`n", "`n"
+[IO.File]::WriteAllText((Join-Path $dist "install.sh"), $sh, (New-Object Text.UTF8Encoding $false))
+
 $targets = @(@{ Rid = "linux-x64"; Arch = "x86_64" }, @{ Rid = "linux-arm64"; Arch = "aarch64" })
 foreach ($t in $targets) {
     Write-Host "publish $($t.Rid)"
@@ -28,11 +32,7 @@ foreach ($t in $targets) {
 
     Write-Host "pack $($t.Arch)"
     $tar = Join-Path $dist "framenal-linux-$($t.Arch).tar.gz"
-    dotnet run --file "$linux\tools\pack.cs" -- $out $tar "$linux\assets\framenal.png" "$root\LICENSE"
+    dotnet run --file "$linux\tools\pack.cs" -- $out $tar "$linux\assets\framenal.png" "$root\LICENSE" "$dist\install.sh"
     if ($LASTEXITCODE -ne 0) { throw "pack $($t.Arch) failed" }
 }
-
-# Unix line endings, whatever git did on checkout.
-$sh = (Get-Content "$root\install.sh" -Raw) -replace "`r`n", "`n"
-[IO.File]::WriteAllText((Join-Path $dist "install.sh"), $sh, (New-Object Text.UTF8Encoding $false))
 Write-Host "Done: dist\framenal-linux-x86_64.tar.gz, dist\framenal-linux-aarch64.tar.gz, dist\install.sh"

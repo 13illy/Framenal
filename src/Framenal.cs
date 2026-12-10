@@ -8,10 +8,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
 using System.Reflection;
-using System.Runtime.InteropServices;
 using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Framenal")]
@@ -32,14 +29,14 @@ namespace Framenal
         }
     }
 
+    static partial class Theme
+    {
+        // The colour for each Tone (Session.cs), in the enum's order.
+        public static Color Of(Tone t) { return new[] { Text, Muted, Dim, Amber, ErrText, Red, Green }[(int)t]; }
+    }
+
     partial class MainForm : Form
     {
-
-        [DllImport("dwmapi.dll")]
-        static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
-        [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
-        static extern int SetWindowTheme(IntPtr hwnd, string appName, string idList);
-
         // Header
         BufferedPanel header;
         FlatButton connectBtn, shellBtn, setupBtn;
@@ -64,14 +61,9 @@ namespace Framenal
         FlatButton runBtn, stopBtn, clearBtn;
         ToolTip tips = new ToolTip();
 
-        Process proc;
-        bool stopRequested;
-        bool setupDone;
-        string lastCommand;
-        DateTime commandStarted;
-        bool needsTty;
-        readonly List<string> history = new List<string>();
-        int historyIndex;
+        SshRun run;  // the command running in the output pane, or null
+        Settings settings;
+        readonly CommandHistory history = new CommandHistory();
 
         readonly string appDir;
         readonly string commandsFile;
@@ -91,6 +83,7 @@ namespace Framenal
             BackColor = Theme.Bg;
             ForeColor = Theme.Text;
             Font = Theme.Ui;
+            Theme.DarkTitleBar(this);
             LoadImages();
             SetUpTooltips();
 
@@ -105,7 +98,8 @@ namespace Framenal
             Controls.Add(bottom);
             Controls.Add(header);
 
-            LoadSettings();
+            settings = Settings.Load(settingsFile);
+            hostBox.Text = settings.Host;
             LoadQuickCommands();
 
             flushTimer = new System.Windows.Forms.Timer();
@@ -117,40 +111,21 @@ namespace Framenal
             {
                 LayoutHeader();
                 LayoutBottom();
-                Append("Framenal - runs commands on your Steam Frame over SSH.\n", Theme.Amber);
-                Append("Type a command below and press Enter. Commands that need a real terminal (sudo, top,\n" +
-                       "installers that ask questions) open in their own window by themselves.\n" +
-                       "Ctrl+Enter always uses a window, Ctrl+Shift+Enter always runs here.\n", Theme.Muted);
+                Append(SshRun.Intro1, Theme.Amber);
+                Append(SshRun.Intro2, Theme.Muted);
                 cmdBox.Focus();
-                if (setupDone) TestConnection();
+                if (settings.SetupDone) TestConnection();
                 else BeginInvoke(new Action(OpenSetup)); // first launch: walk through connecting
                 StartWatching();
-                if (autoUpdateCheck) CheckForUpdates(false);
+                if (settings.AutoUpdateCheck) CheckForUpdates(false);
             };
             FormClosing += delegate
             {
                 flushTimer.Stop();
                 StopWatching();
                 SaveSettings();
-                if (proc != null) { try { proc.Kill(); } catch { } }
+                if (run != null) run.Kill();
             };
-        }
-
-        protected override void OnHandleCreated(EventArgs e)
-        {
-            base.OnHandleCreated(e);
-            int on = 1;
-            try
-            {
-                // Dark title bar (Windows 10 2004+ uses 20, older builds 19).
-                if (DwmSetWindowAttribute(Handle, 20, ref on, 4) != 0) DwmSetWindowAttribute(Handle, 19, ref on, 4);
-            }
-            catch { }
-        }
-
-        static void DarkScrollbars(Control c)
-        {
-            c.HandleCreated += delegate { try { SetWindowTheme(c.Handle, "DarkMode_Explorer", null); } catch { } };
         }
 
         void LoadImages()
@@ -273,7 +248,7 @@ namespace Framenal
             output.Font = Theme.Mono;
             output.WordWrap = false;
             output.DetectUrls = false;
-            DarkScrollbars(output);
+            Theme.DarkScrollbars(output);
             holder.Controls.Add(output);
             return holder;
         }
@@ -305,7 +280,7 @@ namespace Framenal
             quickList.WrapContents = false;
             quickList.AutoScroll = true;
             quickList.Padding = new Padding(16, 14, 4, 8);
-            DarkScrollbars(quickList);
+            Theme.DarkScrollbars(quickList);
 
             var foot = new BufferedPanel();
             foot.Dock = DockStyle.Bottom;
@@ -360,7 +335,7 @@ namespace Framenal
             runBtn = new FlatButton("RUN", true);
             runBtn.Click += delegate { RunTyped(false, false); };
             stopBtn = new FlatButton("Stop", false);
-            stopBtn.Click += delegate { StopCommand(); };
+            stopBtn.Click += delegate { if (run != null) run.Stop(); };
             stopBtn.Enabled = false;
             clearBtn = new FlatButton("Clear", false);
             clearBtn.Click += delegate { ClearOutput(); };
@@ -411,33 +386,10 @@ namespace Framenal
 
         // ---------- settings & quick commands ----------
 
-        void LoadSettings()
-        {
-            hostBox.Text = "frame";
-            try
-            {
-                if (File.Exists(settingsFile))
-                {
-                    foreach (var line in File.ReadAllLines(settingsFile))
-                    {
-                        if (line.StartsWith("host=") && line.Length > 5) hostBox.Text = line.Substring(5).Trim();
-                        if (line.Trim() == "setup=done") setupDone = true;
-                        if (line.Trim() == "updates=off") autoUpdateCheck = false;
-                        if (line.StartsWith("skip=") && line.Length > 5) skippedVersion = line.Substring(5).Trim();
-                    }
-                }
-            }
-            catch { }
-        }
-
         void SaveSettings()
         {
-            try
-            {
-                File.WriteAllText(settingsFile, "host=" + hostBox.Text.Trim() + "\r\n" + (setupDone ? "setup=done\r\n" : "") +
-                    (autoUpdateCheck ? "" : "updates=off\r\n") + (skippedVersion.Length > 0 ? "skip=" + skippedVersion + "\r\n" : ""));
-            }
-            catch { }
+            settings.Host = hostBox.Text.Trim();
+            settings.Save(settingsFile);
         }
 
         void LoadQuickCommands()
@@ -447,12 +399,8 @@ namespace Framenal
             quickList.Controls.Clear();
             try
             {
-                if (!File.Exists(commandsFile))
-                    File.WriteAllText(commandsFile, QuickCommands.DefaultFileText());
-                foreach (var raw in File.ReadAllLines(commandsFile))
+                foreach (var qc in QuickCommands.Load(commandsFile))
                 {
-                    var qc = QuickCommands.Parse(raw);
-                    if (qc == null) continue;
                     var b = new FlatButton(qc.Label, false);
                     if (qc.InWindow) b.Badge = ((char)0x2197).ToString(); // north-east arrow: opens in its own window
                     b.AlignLeft = true;
@@ -502,18 +450,10 @@ namespace Framenal
                 if (e.Control && e.Shift) RunTyped(false, true);   // force: run here
                 else RunTyped(e.Control, false);                   // Ctrl = force a window
             }
-            else if (e.KeyCode == Keys.Up && history.Count > 0)
+            else if ((e.KeyCode == Keys.Up || e.KeyCode == Keys.Down) && history.Any)
             {
                 e.SuppressKeyPress = true;
-                historyIndex = Math.Max(0, historyIndex - 1);
-                cmdBox.Text = history[historyIndex];
-                cmdBox.SelectionStart = cmdBox.TextLength;
-            }
-            else if (e.KeyCode == Keys.Down && history.Count > 0)
-            {
-                e.SuppressKeyPress = true;
-                historyIndex = Math.Min(history.Count, historyIndex + 1);
-                cmdBox.Text = historyIndex < history.Count ? history[historyIndex] : "";
+                cmdBox.Text = e.KeyCode == Keys.Up ? history.Up() : history.Down();
                 cmdBox.SelectionStart = cmdBox.TextLength;
             }
         }
@@ -522,8 +462,7 @@ namespace Framenal
         {
             var cmd = cmdBox.Text.Trim();
             if (cmd.Length == 0) return;
-            if (history.Count == 0 || history[history.Count - 1] != cmd) history.Add(cmd);
-            historyIndex = history.Count;
+            history.Add(cmd);
             cmdBox.Clear();
             if (!inWindow && !forceHere)
             {
@@ -553,7 +492,7 @@ namespace Framenal
             var host = Host();
             if (!Ssh.IsSafeHost(host))
             {
-                Append("\"" + host + "\" isn't a valid headset name. Use \"frame\", a host name, or an IP address.\n", Theme.ErrText);
+                Append(SshRun.InvalidHost(host), Theme.ErrText);
                 return;
             }
             SaveSettings();
@@ -561,117 +500,42 @@ namespace Framenal
             if (inWindow)
             {
                 Append("\n" + host + " $ " + command + "   (opened in a new window)\n", Theme.Amber);
-                // The bell (\a) makes Windows flash the window's taskbar button when the command ends.
-                var wrapped = command + "; echo; printf '\\a'; read -n1 -s -r -p 'Done - press any key to close'";
-                StartWindow("-t -- " + Ssh.QuoteArg(host) + " " + Ssh.QuoteArg(wrapped));
+                StartWindow("-t -- " + Ssh.QuoteArg(host) + " " + Ssh.QuoteArg(SshRun.ForWindow(command)));
                 return;
             }
-            if (proc != null)
+            if (run != null)
             {
                 Append("A command is still running. Press Stop first.\n", Theme.ErrText);
                 return;
             }
 
             Append("\n" + host + " $ " + command + "\n", Theme.Amber);
-            var psi = new ProcessStartInfo(Ssh.SshPath(),
-                Ssh.BatchArgs(host, command, 8));
-            psi.UseShellExecute = false;
-            psi.CreateNoWindow = true;
-            psi.RedirectStandardInput = true;
-            psi.RedirectStandardOutput = true;
-            psi.RedirectStandardError = true;
-            psi.StandardOutputEncoding = Encoding.UTF8;
-            psi.StandardErrorEncoding = Encoding.UTF8;
-
-            var p = new Process();
-            p.StartInfo = psi;
-            bool authFailed = false;
-            lastCommand = command;
-            commandStarted = DateTime.Now;
-            needsTty = false;
-            p.OutputDataReceived += delegate(object s, DataReceivedEventArgs e)
+            var r = new SshRun(command);
+            try
             {
-                if (e.Data == null) return;
-                if (TtyDetect.OutputSaysNeedsTty(e.Data)) needsTty = true;
-                Append(Ssh.AnsiCodes.Replace(e.Data, "") + "\n", Theme.Text);
-            };
-            p.ErrorDataReceived += delegate(object s, DataReceivedEventArgs e)
-            {
-                if (e.Data == null) return;
-                if (e.Data.Contains("Permission denied")) authFailed = true;
-                if (TtyDetect.OutputSaysNeedsTty(e.Data)) needsTty = true;
-                Append(Ssh.AnsiCodes.Replace(e.Data, "") + "\n", Theme.ErrText);
-            };
-
-            try { p.Start(); }
+                r.Start(host, delegate(string text, bool err) { Append(text, err ? Theme.ErrText : Theme.Text); },
+                    delegate(int code) { try { BeginInvoke(new Action(delegate { Finished(r, code); })); } catch { } });
+            }
             catch (Exception ex)
             {
                 Append("Couldn't start ssh: " + ex.Message + "\n", Theme.ErrText);
                 return;
             }
-            p.StandardInput.Close();
-            p.BeginOutputReadLine();
-            p.BeginErrorReadLine();
-            proc = p;
-            stopRequested = false;
+            run = r;
             SetRunning(true);
-
-            var waiter = new Thread(delegate()
-            {
-                p.WaitForExit();
-                int code = p.ExitCode;
-                try { BeginInvoke(new Action(delegate { Finished(code, authFailed); })); } catch { }
-            });
-            waiter.IsBackground = true;
-            waiter.Start();
         }
 
-        void Finished(int code, bool authFailed)
+        void Finished(SshRun r, int code)
         {
-            proc = null;
+            run = null;
             SetRunning(false);
-            if (stopRequested)
-            {
-                Append("[stopped watching here. It may still be running on the headset; open Shell to check.]\n", Theme.Dim);
-                return;
-            }
-            Append("[exit " + code + "]\n", Theme.Dim);
-            if (code == 255)
-            {
-                if (authFailed)
-                {
-                    SetStatus("needs key setup", Theme.Red);
-                    Append("The headset wants a password. Click Setup (top right) to set up password-free login.\n", Theme.ErrText);
-                }
-                else
-                {
-                    SetStatus("can't connect", Theme.Red);
-                    Append("Couldn't reach the headset. Check it's awake, on the same Wi-Fi, and Developer Mode is on.\n" +
-                           "Framenal will reconnect by itself when the headset is back.\n", Theme.ErrText);
-                    lastReachable = false; // so the watcher announces it coming back
-                }
-                return;
-            }
-
-            SetStatus("connected", Theme.Green);
-            lastReachable = true;
-
-            // It failed because it wanted a terminal to ask questions in: run it again in a window.
-            if (code != 0 && needsTty && lastCommand != null)
-            {
-                Append("(It stopped because it needs a real terminal, so it's running again in its own window.)\n", Theme.Muted);
-                RunCommand(lastCommand, true);
-                return;
-            }
-            if (lastCommand != null) NotifyIfBackground(lastCommand, code, commandStarted);
-        }
-
-        // shortcut: commands run without a terminal (ssh -T), so the headset gets no hang-up signal when we disconnect; a real stop needs ssh -tt, which changes how output looks. Revisit if people rely on Stop.
-        void StopCommand()
-        {
-            if (proc == null) return;
-            stopRequested = true;
-            try { proc.Kill(); } catch { }
+            var o = r.Judge(code);
+            Append(o.Note, Theme.Dim);
+            if (o.Status != null) SetStatus(o.Status, Theme.Of(o.StatusTone));
+            if (o.Message != null) Append(o.Message, Theme.Of(o.MessageTone));
+            if (o.Reachable.HasValue) lastReachable = o.Reachable;
+            if (o.RerunInWindow) RunCommand(r.Command, true);
+            else if (o.Notify) NotifyIfBackground(r, code);
         }
 
         void SetRunning(bool running)
@@ -689,9 +553,9 @@ namespace Framenal
 
         void TestConnection()
         {
-            if (proc != null) return;
+            if (run != null) return;
             SetStatus("checking...", Theme.Amber);
-            RunCommand("echo \"Connected to $(hostname) as $(whoami)\"", false);
+            RunCommand(SshRun.TestCommand, false);
         }
 
         void OpenShell()
@@ -723,7 +587,7 @@ namespace Framenal
                 wizard.ShowDialog(this);
                 if (wizard.MarkDone)
                 {
-                    setupDone = true;
+                    settings.SetupDone = true;
                     if (wizard.DialogResult == DialogResult.OK) hostBox.Text = Ssh.Alias;
                     SaveSettings();
                 }

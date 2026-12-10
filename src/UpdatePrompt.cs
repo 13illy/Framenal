@@ -3,7 +3,6 @@
 using System;
 using System.Diagnostics;
 using System.Drawing;
-using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 
@@ -11,10 +10,6 @@ namespace Framenal
 {
     partial class MainForm
     {
-        // Saved in settings.txt
-        bool autoUpdateCheck = true;  // updates=off turns the check on open off
-        string skippedVersion = "";   // skip=<version> silences the prompt for that one version
-
         Label versionLink;
         ReleaseInfo pendingUpdate;
         bool checkingUpdates;
@@ -34,8 +29,8 @@ namespace Framenal
             };
             versionLink.MouseEnter += delegate { versionLink.ForeColor = pendingUpdate != null ? Theme.AmberHover : Theme.Muted; };
             versionLink.MouseLeave += delegate { versionLink.ForeColor = pendingUpdate != null ? Theme.Amber : Theme.Dim; };
-            SetVersionText("v" + AppVersion.Current + "  \u00b7  check for updates");
-            tips.SetToolTip(versionLink, "Framenal " + AppVersion.Current + ". Click to check for a newer version.");
+            SetVersionText(UpdateCheck.Idle);
+            tips.SetToolTip(versionLink, UpdateCheck.IdleTip);
             return versionLink;
         }
 
@@ -52,7 +47,7 @@ namespace Framenal
         {
             if (checkingUpdates) return;
             checkingUpdates = true;
-            if (manual) SetVersionText("v" + AppVersion.Current + "  \u00b7  checking...");
+            if (manual) SetVersionText(UpdateCheck.Checking);
             var t = new Thread(delegate()
             {
                 ReleaseInfo latest = null;
@@ -69,30 +64,13 @@ namespace Framenal
         void UpdateCheckDone(ReleaseInfo latest, Exception error, bool manual)
         {
             checkingUpdates = false;
-            if (error != null || latest == null)
-            {
-                SetVersionText("v" + AppVersion.Current + "  \u00b7  check for updates");
-                if (manual)
-                    Append("\nCouldn't check for updates: " + (error != null ? error.Message : "no reply") +
-                           "\nYou can also look at " + Updater.ReleasesPage + "\n", Theme.ErrText);
-                return;
-            }
-            if (!Updater.IsNewer(latest.Version))
-            {
-                pendingUpdate = null;
-                SetVersionText("v" + AppVersion.Current + "  \u00b7  up to date");
-                if (manual) Append("\nFramenal " + AppVersion.Current + " is the latest version.\n", Theme.Muted);
-                return;
-            }
-
-            pendingUpdate = latest;
-            SetVersionText("Update to " + latest.Version + " available");
-            tips.SetToolTip(versionLink, "Framenal " + latest.Version + " is out (you have " + AppVersion.Current + "). Click to see what's new.");
-            bool skipped = !manual && string.Equals(skippedVersion, latest.Version, StringComparison.OrdinalIgnoreCase);
-            if (skipped) return;
-            Append("\nFramenal " + latest.Version + " is available (you have " + AppVersion.Current + ").\n", Theme.Amber);
+            var r = UpdateCheck.Decide(latest, error, manual, settings.SkippedVersion);
+            pendingUpdate = r.Pending;
+            SetVersionText(r.LinkText);
+            if (r.Tip != null) tips.SetToolTip(versionLink, r.Tip);
+            if (r.Message != null) Append(r.Message, Theme.Of(r.MessageTone));
             // Don't pile a dialog on top of the setup wizard or another window; the link stays lit instead.
-            if (manual || OwnedForms.Length == 0) ShowUpdate(latest);
+            if (r.Offer && (manual || OwnedForms.Length == 0)) ShowUpdate(latest);
         }
 
         void ShowUpdate(ReleaseInfo release)
@@ -103,7 +81,7 @@ namespace Framenal
                 var result = dlg.ShowDialog(this);
                 if (result == DialogResult.Ignore)
                 {
-                    skippedVersion = release.Version;
+                    settings.SkippedVersion = release.Version;
                     SaveSettings();
                 }
                 else if (result == DialogResult.OK)
@@ -117,9 +95,6 @@ namespace Framenal
 
     class UpdateDialog : Form
     {
-        [DllImport("dwmapi.dll")]
-        static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
-
         readonly ReleaseInfo release;
         readonly FlatButton updateBtn, laterBtn, skipBtn;
         readonly Label status;
@@ -138,6 +113,7 @@ namespace Framenal
             BackColor = Theme.Bg;
             ForeColor = Theme.Text;
             Font = Theme.Ui;
+            Theme.DarkTitleBar(this);
 
             var title = new Label { AutoSize = true, Font = Theme.Title, ForeColor = Theme.Amber, Location = new Point(24, 22),
                                     Text = "Framenal " + release.Version + " is available" };
@@ -156,7 +132,7 @@ namespace Framenal
                 ForeColor = Theme.Text, Font = Theme.Ui, DetectUrls = false, TabStop = false,
                 Text = string.IsNullOrEmpty(release.Notes.Trim()) ? "No release notes." : release.Notes.Replace("\r\n", "\n").Trim()
             };
-            notes.HandleCreated += delegate { try { SetWindowTheme(notes.Handle, "DarkMode_Explorer", null); } catch { } };
+            Theme.DarkScrollbars(notes);
             notesHolder.Controls.Add(notes);
 
             var page = new Label { AutoSize = true, ForeColor = Theme.Dim, Cursor = Cursors.Hand, Location = new Point(24, 362),
@@ -198,17 +174,6 @@ namespace Framenal
             page.BringToFront();
             AcceptButton = null;
             FormClosing += delegate(object s, FormClosingEventArgs e) { if (busy) e.Cancel = true; };
-        }
-
-        [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
-        static extern int SetWindowTheme(IntPtr hwnd, string appName, string idList);
-
-        protected override void OnHandleCreated(EventArgs e)
-        {
-            base.OnHandleCreated(e);
-            int on = 1;
-            try { if (DwmSetWindowAttribute(Handle, 20, ref on, 4) != 0) DwmSetWindowAttribute(Handle, 19, ref on, 4); }
-            catch { }
         }
 
         void StartUpdate()

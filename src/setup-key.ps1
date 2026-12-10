@@ -18,8 +18,7 @@ if ($HostName -notmatch '^[A-Za-z0-9_.@:%\[\]][A-Za-z0-9_.@:%\[\]-]*$') {
 
 $keyFile = "$env:USERPROFILE\.ssh\framenal_ed25519.pub"
 if (-not (Test-Path $keyFile)) {
-    Write-Host "Creating Framenal's SSH key..."
-    ssh-keygen -q -t ed25519 -N '""' -C framenal -f "$env:USERPROFILE\.ssh\framenal_ed25519"
+    Finish "Framenal's SSH key ($keyFile) is missing. Run Setup again: the step before this one makes it." Red
 }
 
 # Send only the key type and key data, not the comment (a comment could contain quotes).

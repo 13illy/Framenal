@@ -15,7 +15,6 @@ namespace Framenal
     class ReleaseInfo
     {
         public string Version;     // "1.2.0" (tag without the leading v)
-        public string Name;        // release title
         public string Notes;       // release body (markdown)
         public string PageUrl;     // release page on github.com
         public string AssetName;   // installer file for this platform, or null if the release has none
@@ -36,16 +35,11 @@ namespace Framenal
         {
             get
             {
-                if (!IsUnix) return "FramenalSetup.exe";
+                if (!Os.IsUnix) return "FramenalSetup.exe";
                 string arch = (Environment.GetEnvironmentVariable("HOSTTYPE") ?? "").ToLowerInvariant();
                 if (arch.Length == 0) arch = Uname("-m");
                 return (arch == "aarch64" || arch == "arm64") ? "framenal-linux-aarch64.tar.gz" : "framenal-linux-x86_64.tar.gz";
             }
-        }
-
-        public static bool IsUnix
-        {
-            get { var p = Environment.OSVersion.Platform; return p == PlatformID.Unix || p == PlatformID.MacOSX; }
         }
 
         static string Uname(string flag)
@@ -85,7 +79,6 @@ namespace Framenal
             string tag = Str(root, "tag_name");
             if (string.IsNullOrEmpty(tag)) throw new InvalidDataException("The latest release has no version tag.");
             info.Version = tag.TrimStart('v', 'V');
-            info.Name = Str(root, "name") ?? ("Framenal " + info.Version);
             info.Notes = Str(root, "body") ?? "";
             info.PageUrl = Str(root, "html_url") ?? ReleasesPage;
 

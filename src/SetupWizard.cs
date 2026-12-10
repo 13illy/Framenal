@@ -1,15 +1,8 @@
 // Framenal first-run setup: walks through connecting this PC to a Steam Frame over SSH.
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
-using System.Linq;
-using System.Net;
-using System.Net.Sockets;
-using System.Runtime.InteropServices;
-using System.Text;
-using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 
@@ -17,12 +10,8 @@ namespace Framenal
 {
     class SetupWizard : Form
     {
-        public const string Alias = Ssh.Alias;
         const int TextW = 580;
         static readonly string[] StepNames = { "Welcome", "Developer Mode", "Find the headset", "Set up this PC", "Password-free login", "Done" };
-
-        [DllImport("dwmapi.dll")]
-        static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
         readonly string appDir;
         int step, stepToken, searchSeq;
@@ -50,6 +39,7 @@ namespace Framenal
             BackColor = Theme.Bg;
             ForeColor = Theme.Text;
             Font = Theme.Ui;
+            Theme.DarkTitleBar(this);
 
             stepsPanel = new BufferedPanel { Dock = DockStyle.Left, Width = 220 };
             stepsPanel.Paint += StepsPanel_Paint;
@@ -87,13 +77,6 @@ namespace Framenal
             Controls.Add(nav);
 
             Shown += delegate { LayoutNav(); ShowStep(0); };
-        }
-
-        protected override void OnHandleCreated(EventArgs e)
-        {
-            base.OnHandleCreated(e);
-            int on = 1;
-            try { if (DwmSetWindowAttribute(Handle, 20, ref on, 4) != 0) DwmSetWindowAttribute(Handle, 19, ref on, 4); } catch { }
         }
 
         // ---------- frame: step list and navigation ----------
@@ -249,7 +232,7 @@ namespace Framenal
                  "  4. Let this PC log in without typing a password", Theme.Muted, 20);
             var st = Status();
             Set(st, "wait", "Checking whether this PC can already reach the headset...");
-            Background(() => { string d; return Ssh.TestLogin(Alias, out d); }, ok =>
+            Background(() => { string d; return Ssh.TestLogin(Ssh.Alias, out d); }, ok =>
             {
                 if (ok) Set(st, "ok", "Already connected: this PC can log in to the headset. You can skip setup, or go through it anyway.");
                 else st.Visible = false;
@@ -430,7 +413,7 @@ namespace Framenal
             var result = Status();
             var hint = Status();
 
-            Background(() => { string d; return Ssh.TestLogin(Alias, out d); }, ok =>
+            Background(() => { string d; return Ssh.TestLogin(Ssh.Alias, out d); }, ok =>
             {
                 if (ok)
                 {
@@ -454,7 +437,7 @@ namespace Framenal
                 try
                 {
                     var psi = new ProcessStartInfo("powershell.exe",
-                        "-NoProfile -ExecutionPolicy Bypass -File " + Ssh.QuoteArg(script) + " -HostName " + Alias);
+                        "-NoProfile -ExecutionPolicy Bypass -File " + Ssh.QuoteArg(script) + " -HostName " + Ssh.Alias);
                     psi.UseShellExecute = true;
                     p = Process.Start(psi);
                 }
@@ -467,7 +450,7 @@ namespace Framenal
                 {
                     try { p.WaitForExit(); } catch { }
                     string detail;
-                    bool ok = Ssh.TestLogin(Alias, out detail);
+                    bool ok = Ssh.TestLogin(Ssh.Alias, out detail);
                     return ok ? null : (detail ?? "");
                 }, failure =>
                 {

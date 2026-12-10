@@ -10,6 +10,8 @@ and Framenal shows them in its update prompt). The version number lives in VERSI
 - Buttons work from the keyboard (Tab to reach them, Space or Enter to press) and screen readers announce them as buttons.
 - Stop now says the command may still be running on the headset, instead of claiming it stopped.
 - Windows: very long output no longer freezes the window; the oldest output is trimmed.
+- Linux: updates now run install.sh, so the app menu entry and icon refresh too.
+- Internal cleanup: about 100 fewer lines, no change in behaviour.
 
 ## 1.1.1
 
