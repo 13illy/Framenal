@@ -3,7 +3,7 @@
 Each release's notes come from its section here (release.ps1 copies them onto the GitHub Release,
 and Framenal shows them in its update prompt). The version number lives in VERSION.
 
-## Unreleased
+## 1.1.1
 
 - Updating no longer leaves the old icon on the taskbar and Start menu.
 - Updates are only installed when the release has a checksum to check them against.
