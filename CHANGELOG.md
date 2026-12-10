@@ -3,6 +3,10 @@
 Each release's notes come from its section here (release.ps1 copies them onto the GitHub Release,
 and Framenal shows them in its update prompt). The version number lives in VERSION.
 
+## Unreleased
+
+- Updating no longer leaves the old icon on the taskbar and Start menu.
+
 ## 1.1.0
 
 - Framenal for Linux (x86_64 and aarch64), installed per user with one command:

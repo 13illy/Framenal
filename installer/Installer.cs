@@ -83,6 +83,8 @@ namespace Framenal.Setup
     {
         [DllImport("dwmapi.dll")]
         static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+        [DllImport("shell32.dll")]
+        static extern void SHChangeNotify(int eventId, uint flags, IntPtr item1, IntPtr item2);
 
         readonly bool uninstallMode;
         Image logo;
@@ -317,6 +319,10 @@ namespace Framenal.Setup
                 SetButtons("CLOSE", false);
                 return;
             }
+
+            // Windows caches icons by file path, so after an update the taskbar and Start menu can keep
+            // showing the old icon. Tell the shell to refresh them.
+            try { SHChangeNotify(0x08000000 /* SHCNE_ASSOCCHANGED */, 0, IntPtr.Zero, IntPtr.Zero); } catch { }
 
             mode = "done";
             Clear();
