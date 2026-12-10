@@ -6,9 +6,9 @@ Send commands to a Steam Frame's Linux terminal from Windows or Linux, over SSH.
 
 **[Website](https://13illy.github.io/Framenal/)** · **[Download the latest version](https://github.com/13illy/Framenal/releases/latest)**
 
-![The Framenal window: quick commands on the right, command output on the left](docs/screenshot.png)
-
 https://github.com/user-attachments/assets/cabb432d-dab2-43d6-91d3-62e93a357129
+
+![The Framenal window: quick commands on the right, command output on the left](docs/screenshot.png)
 
 This repository has everything: the source, the website (`docs/`) and the releases.
 
