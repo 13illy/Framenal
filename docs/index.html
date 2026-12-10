@@ -41,14 +41,16 @@
   nav .btn { color: var(--bg); padding: 8px 14px; }
 
   /* hero */
-  .hero { padding: 72px 0 40px; }
-  h1 { font-size: 40px; line-height: 1.15; margin: 0 0 18px; color: var(--amber); }
-  .lead { color: var(--text); font-size: 16px; margin: 0 0 28px; max-width: 44em; }
+  .hero { display: grid; grid-template-columns: 1fr 1.25fr; gap: 44px; align-items: center; padding: 64px 0 56px; }
+  h1 { font-size: 34px; line-height: 1.18; margin: 0 0 18px; color: var(--amber); }
+  .lead { color: var(--text); font-size: 16px; margin: 0 0 28px; max-width: 30em; }
   .cta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
   .small { color: var(--dim); font-size: 12px; margin-top: 14px; }
 
   /* app window: a faithful copy of the real Framenal window */
-  .shot { padding: 0 0 64px; }
+  .shot { min-width: 0; }
+  .shot .win { width: 880px; zoom: .64; }
+  @media (max-width: 1080px) { .shot .win { zoom: .52; } }
   .win { border: 1px solid #2c2a26; background: var(--bg); box-shadow: 0 24px 70px rgba(0,0,0,.65); font-size: 12.5px; line-height: 1.45; color: var(--text); }
   .win-title { display: flex; align-items: center; gap: 8px; height: 32px; padding-left: 10px; background: #1c1c1c; color: #d8d8d8; font: 12px "Segoe UI", system-ui, sans-serif; }
   .win-title img { width: 16px; height: 16px; }
@@ -114,6 +116,7 @@
     nav a:not(.btn) { display: none; }
   }
   @media (max-width: 860px) {
+    .shot .win { width: auto; zoom: 1; }
     .w-head .st, .w-head .lbl, .winput, .wbtn.hide-s { display: none; }
     .w-body { grid-template-columns: 1fr; height: 320px; } .w-quick { display: none; }
   }
@@ -147,9 +150,7 @@
       <p class="small">Free for non-commercial use &middot; Windows 10 / 11 &middot; no admin rights needed</p>
     </div>
 
-  </div>
-
-  <div class="shot">
+    <div class="shot">
     <div class="win" role="img" aria-label="The Framenal window: run output on the left, quick commands on the right, a command box at the bottom">
       <div class="win-title"><img src="logo.png" alt="">Framenal<span class="ctl"><i>&#8211;</i><i>&#9744;</i><i>&#10005;</i></span></div>
       <div class="w-head">
@@ -203,6 +204,7 @@ Filesystem      Size  Used Avail Use% Mounted on
         <span class="pr">&gt;</span><span class="cmd">free -h</span>
         <span class="wbtn on">RUN</span><span class="wbtn off">Stop</span><span class="wbtn">Clear</span>
       </div>
+    </div>
     </div>
   </div>
 
