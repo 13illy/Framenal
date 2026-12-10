@@ -52,7 +52,7 @@ To turn the automatic check off, add a line `updates=off` to `settings.txt` in t
 
 ## What it changes on your PC
 
-- Creates an SSH key (`%USERPROFILE%\.ssh\id_ed25519`) if you don't already have one.
+- Creates its own SSH key (`%USERPROFILE%\.ssh\framenal_ed25519`, `~/.ssh/framenal_ed25519` on Linux). Your other SSH keys are never used or sent to the headset.
 - Adds a marked `Host frame` block to `%USERPROFILE%\.ssh\config`. The original file is backed up once to `config.bak-framenal`.
 - On the headset, adds this PC's public key to `~/.ssh/authorized_keys` (you type the headset password once for that).
 - The `frame` shortcut accepts the headset's host key the first time it connects (`StrictHostKeyChecking accept-new`).

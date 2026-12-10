@@ -146,6 +146,9 @@ namespace Framenal
         public static string Download(ReleaseInfo release, Action<int> progress)
         {
             if (string.IsNullOrEmpty(release.AssetUrl)) throw new InvalidOperationException("This release has no " + PlatformAsset + " to download.");
+            // Never run a download that can't be checked.
+            if (string.IsNullOrEmpty(release.AssetSha256) || release.AssetSha256.Length != 64)
+                throw new InvalidDataException("This release has no checksum, so it can't be checked. Download it from the website instead.");
             EnableTls12();
             string dir = Path.Combine(Path.GetTempPath(), "Framenal-update");
             Directory.CreateDirectory(dir);
@@ -181,14 +184,11 @@ namespace Framenal
                     }
                     sha.TransformFinalBlock(new byte[0], 0, 0);
                 }
-                if (release.AssetSha256 != null)
+                string got = BitConverter.ToString(sha.Hash).Replace("-", "").ToLowerInvariant();
+                if (got != release.AssetSha256)
                 {
-                    string got = BitConverter.ToString(sha.Hash).Replace("-", "").ToLowerInvariant();
-                    if (got != release.AssetSha256)
-                    {
-                        try { File.Delete(partial); } catch { }
-                        throw new InvalidDataException("The download didn't match the release's checksum. Try again, or download it from the website.");
-                    }
+                    try { File.Delete(partial); } catch { }
+                    throw new InvalidDataException("The download didn't match the release's checksum. Try again, or download it from the website.");
                 }
             }
             if (File.Exists(path)) File.Delete(path);

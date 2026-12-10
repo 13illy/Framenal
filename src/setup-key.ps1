@@ -16,10 +16,10 @@ if ($HostName -notmatch '^[A-Za-z0-9_.@:%\[\]][A-Za-z0-9_.@:%\[\]-]*$') {
     Finish "'$HostName' isn't a valid headset name." Red
 }
 
-$keyFile = "$env:USERPROFILE\.ssh\id_ed25519.pub"
+$keyFile = "$env:USERPROFILE\.ssh\framenal_ed25519.pub"
 if (-not (Test-Path $keyFile)) {
-    Write-Host "No SSH key found - creating one..."
-    ssh-keygen -q -t ed25519 -N '""' -C framenal -f "$env:USERPROFILE\.ssh\id_ed25519"
+    Write-Host "Creating Framenal's SSH key..."
+    ssh-keygen -q -t ed25519 -N '""' -C framenal -f "$env:USERPROFILE\.ssh\framenal_ed25519"
 }
 
 # Send only the key type and key data, not the comment (a comment could contain quotes).

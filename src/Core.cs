@@ -179,6 +179,8 @@ Recent system log | journalctl -n 60 --no-pager
     static class Ssh
     {
         public const string Alias = "frame";
+        // Framenal's own key, so it never touches (or shares) the user's main SSH key.
+        public const string KeyName = "framenal_ed25519";
 
         public static readonly Regex AnsiCodes = new Regex(@"\x1B\[[0-9;?]*[A-Za-z]|\x1B\][^\x07]*\x07");
 
@@ -405,20 +407,20 @@ Recent system log | journalctl -n 60 --no-pager
             r.Lines.Add(new[] { "ok", Os.IsUnix ? "The SSH client is installed" : "OpenSSH Client is installed" });
 
             string sshDir = SshDir;
-            string key = Path.Combine(sshDir, "id_ed25519");
+            string key = Path.Combine(sshDir, KeyName);
             try
             {
                 Directory.CreateDirectory(sshDir);
                 if (File.Exists(key) && File.Exists(key + ".pub"))
                 {
-                    r.Lines.Add(new[] { "ok", "SSH key: this computer already has one (id_ed25519)" });
+                    r.Lines.Add(new[] { "ok", "SSH key: Framenal's key is already here (" + KeyName + ")" });
                 }
                 else if (File.Exists(key))
                 {
-                    r.Lines.Add(new[] { "fail", "Found the key id_ed25519 but not its .pub file." });
+                    r.Lines.Add(new[] { "fail", "Found the key " + KeyName + " but not its .pub file." });
                     r.Hint = Os.IsUnix
-                        ? "Recreate it in a terminal with:  ssh-keygen -y -f ~/.ssh/id_ed25519 > ~/.ssh/id_ed25519.pub"
-                        : "Recreate it in a terminal with:  ssh-keygen -y -f %USERPROFILE%\\.ssh\\id_ed25519 > %USERPROFILE%\\.ssh\\id_ed25519.pub";
+                        ? "Recreate it in a terminal with:  ssh-keygen -y -f ~/.ssh/" + KeyName + " > ~/.ssh/" + KeyName + ".pub"
+                        : "Recreate it in a terminal with:  ssh-keygen -y -f %USERPROFILE%\\.ssh\\" + KeyName + " > %USERPROFILE%\\.ssh\\" + KeyName + ".pub";
                     return r;
                 }
                 else
@@ -430,7 +432,7 @@ Recent system log | journalctl -n 60 --no-pager
                         r.Lines.Add(new[] { "fail", "Couldn't create an SSH key: " + output });
                         return r;
                     }
-                    r.Lines.Add(new[] { "ok", "SSH key: created a new one for this computer" });
+                    r.Lines.Add(new[] { "ok", "SSH key: created one for Framenal (" + KeyName + ")" });
                 }
             }
             catch (Exception ex)
@@ -482,7 +484,8 @@ Recent system log | journalctl -n 60 --no-pager
                 "Host " + Alias,
                 "    HostName " + hostName,
                 "    User steamos",
-                "    IdentityFile ~/.ssh/id_ed25519",
+                "    IdentityFile ~/.ssh/" + KeyName,
+                "    IdentitiesOnly yes",
                 "    StrictHostKeyChecking accept-new",
                 "    ServerAliveInterval 30",
                 BlockEnd,

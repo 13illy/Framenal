@@ -6,6 +6,10 @@ and Framenal shows them in its update prompt). The version number lives in VERSI
 ## Unreleased
 
 - Updating no longer leaves the old icon on the taskbar and Start menu.
+- Updates are only installed when the release has a checksum to check them against.
+- Setup now makes Framenal its own SSH key (framenal_ed25519) instead of using your main one, and only that key is
+  offered to the headset. If you set Framenal up before, it keeps working; running setup again switches to the new key.
+- The Linux install command can't run half a script if the download is cut off.
 
 ## 1.1.0
 

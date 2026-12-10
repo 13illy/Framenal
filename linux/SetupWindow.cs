@@ -538,11 +538,11 @@ finish() {
 valid='^[]A-Za-z0-9_.@:%[][]A-Za-z0-9_.@:%[-]*$'  # ']' first and '-' last are literal in a bracket
 [[ ""$host"" =~ $valid ]] || finish ""\033[31m'$host' isn't a valid headset name.\033[0m"" 1
 
-keyfile=""$HOME/.ssh/id_ed25519.pub""
+keyfile=""$HOME/.ssh/framenal_ed25519.pub""
 if [ ! -f ""$keyfile"" ]; then
-    echo 'No SSH key found - creating one...'
+    echo ""Creating Framenal's SSH key...""
     mkdir -p ""$HOME/.ssh"" && chmod 700 ""$HOME/.ssh""
-    ssh-keygen -q -t ed25519 -N '' -C framenal -f ""$HOME/.ssh/id_ed25519""
+    ssh-keygen -q -t ed25519 -N '' -C framenal -f ""$HOME/.ssh/framenal_ed25519""
 fi
 
 # Send only the key type and key data, not the comment (a comment could contain quotes).
