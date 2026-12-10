@@ -13,6 +13,9 @@ New-Item -ItemType Directory -Force -Path $dist, $pub | Out-Null
 
 if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) { throw "The .NET SDK isn't installed: winget install Microsoft.DotNet.SDK.10" }
 $version = (Get-Content (Join-Path $root "VERSION") -Raw).Trim()
+# Don't send build statistics from this PC (Avalonia's build tasks and the .NET SDK both do by default).
+$env:AVALONIA_TELEMETRY_OPTOUT = "1"
+$env:DOTNET_CLI_TELEMETRY_OPTOUT = "1"
 Write-Host "Framenal $version for Linux"
 
 $targets = @(@{ Rid = "linux-x64"; Arch = "x86_64" }, @{ Rid = "linux-arm64"; Arch = "aarch64" })

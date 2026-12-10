@@ -61,7 +61,7 @@ $share = Join-Path $build "share"
 if (Test-Path $share) { Remove-Item $share -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $share | Out-Null
 Copy-Item "$dist\FramenalSetup.exe" $share
-# The public README (docs\README.md), not the source one: the source is private.
+# The user-facing README (docs\README.md), not the developer one.
 Copy-Item "$root\docs\README.md" "$share\README.md"
 Copy-Item "$root\LICENSE" "$share\LICENSE.txt"
 $zip = Join-Path $dist "Framenal-$version.zip"

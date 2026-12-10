@@ -3,6 +3,11 @@
 Each release's notes come from its section here (release.ps1 copies them onto the GitHub Release,
 and Framenal shows them in its update prompt). The version number lives in VERSION.
 
+## Unreleased
+
+- Framenal is now open source under the MIT License. The source is at https://github.com/13illy/Framenal-source.
+- The README explains everything Framenal sends over the network (your headset and GitHub's update check, nothing else).
+
 ## 1.1.1
 
 - Updating no longer leaves the old icon on the taskbar and Start menu.

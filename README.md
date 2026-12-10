@@ -58,7 +58,33 @@ To turn the automatic check off, add a line `updates=off` to `settings.txt` in t
 - The `frame` shortcut accepts the headset's host key the first time it connects (`StrictHostKeyChecking accept-new`).
   If you reset the headset, remove its old line from `%USERPROFILE%\.ssh\known_hosts`.
 
+- Framenal's key has **no passphrase**, so it can log in without asking. Anyone who can read your user folder
+  can use it to log in to your headset as `steamos`. Remove its line from the headset's `~/.ssh/authorized_keys`
+  to revoke it.
+- If your SSH config already had its own `Host frame` entry, setup replaces it with Framenal's (the original file is
+  in `config.bak-framenal`).
+
 Uninstalling removes the app, its shortcuts and its settings, and keeps your SSH key and SSH settings.
+
+## Network and privacy
+
+Framenal has no telemetry, analytics or crash reporting. It only talks to:
+
+- **Your headset.** Commands run over `ssh`. While the app is open it also checks every 10 seconds whether the
+  headset is reachable (a DNS lookup and a TCP connection to its SSH port, with no data sent), so it can show
+  online/offline and reconnect.
+- **GitHub, once each time it opens**, to see if there's a newer release: `GET api.github.com/repos/13illy/Framenal/releases/latest`
+  with the user agent `Framenal/<version>`. GitHub sees your IP address and Framenal's version. Turn it off with
+  `updates=off` in `settings.txt`.
+- **GitHub, when you click Update now**, to download the release. The download is checked against the SHA-256
+  that GitHub publishes for the release asset. That catches a broken or tampered download, but it comes from the
+  same place as the file, so it isn't a signature: you're trusting this GitHub account. The Windows installer
+  isn't code-signed.
+
+The setup wizard can also open Valve's Steam Frame setup page in your browser if you click its link.
+
+To check any of this yourself, the network code is in `src/Updater.cs` (update check) and `src/Core.cs`
+(`Ssh.Reachable`, `Ssh.FindHost`, and every `ssh` command line).
 
 ## Build
 
@@ -102,7 +128,7 @@ Installed copies only see published releases, and they compare the release tag w
 |---|---|
 | `src\Framenal.cs` | Main window, running commands over SSH |
 | `src\SetupWizard.cs` | First-run setup wizard |
-| `src\Smarts.cs` | Terminal detection, notifications, auto-reconnect |
+| `src\Smarts.cs` | Notifications and auto-reconnect (Windows) |
 | `src\Ui.cs` | Colours, fonts and buttons shared with the installer |
 | `src\Updater.cs` | Update check and download (no UI, shared with the Linux build) |
 | `src\UpdatePrompt.cs` | The update prompt and the version link |
@@ -111,20 +137,12 @@ Installed copies only see published releases, and they compare the release tag w
 | `src\make-icon.cs` | Draws the icon (`Framenal.ico`, `logo.png`) |
 | `src\setup-key.ps1` | Copies the SSH key to the headset (asks for the password once) |
 | `installer\Installer.cs` | Installer and uninstaller |
-| `headset\install-tailscale-frame.sh` | Optional: installs Tailscale on the headset for remote access |
+| `headset\install-tailscale-frame.sh` | Optional: installs Tailscale on the headset for remote access (same approach as [tailscale-dev/deck-tailscale](https://github.com/tailscale-dev/deck-tailscale), rewritten for arm64) |
 | `docs\` | The project website (GitHub Pages) |
 
 ## License
 
-Copyright (c) 2026 13illy.
+Framenal is open source under the [MIT License](LICENSE). Copyright (c) 2026 13illy.
 
-Framenal is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) (full text in [LICENSE](LICENSE)).
-In short:
-
-- You can use, modify and share it for any **non-commercial** purpose: personal use, hobby projects, study, research, and use by charities, schools and similar organizations.
-- You **can't** use it, or anything made from it, commercially (for example selling it or using it in a paid product or service).
-- If you share it or something based on it, keep the credit: pass on the license (or its link) and this line:
-
-  `Required Notice: Copyright (c) 2026 13illy (Framenal)`
-
-The summary above is for convenience; the [LICENSE](LICENSE) text is what applies.
+Releases up to 1.1.1 shipped with the PolyForm Noncommercial License 1.0.0. This source code and every
+release after 1.1.1 are MIT.

@@ -31,18 +31,24 @@ Settings › System › Optional features › Add a feature › OpenSSH Client) 
 - Adds a marked `Host frame` block to `%USERPROFILE%\.ssh\config`. The original file is backed up once to `config.bak-framenal`.
 - On the headset, adds this PC's public key to `~/.ssh/authorized_keys` (you type the headset password once for that).
 
+- Framenal's key has no passphrase, so anyone who can read your user folder can use it to log in to your headset.
+  Remove its line from the headset's `~/.ssh/authorized_keys` to revoke it.
+- If your SSH config already had a `Host frame` entry, setup replaces it (the original is in `config.bak-framenal`).
+
 Uninstalling removes the app, its shortcuts and its settings, and keeps Framenal's SSH key and your SSH settings.
+
+## Network and privacy
+
+No telemetry, analytics or crash reporting. Framenal only talks to your headset over SSH (plus a quick check every
+10 seconds, while it's open, that the headset is reachable) and to GitHub once each time it opens, to see if there's
+a newer release. Turn that off with `updates=off` in `settings.txt`. Updates are checked against the SHA-256 GitHub
+publishes with the release; the installer isn't code-signed.
 
 ## About this repository
 
-This repository holds the website and the installer downloads. Framenal's source code isn't public.
+Framenal's source code is at [13illy/Framenal-source](https://github.com/13illy/Framenal-source).
 
 ## License
 
-Copyright (c) 2026 13illy.
-
-Framenal is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) (full text in [LICENSE](LICENSE)).
-You can use and share it for any **non-commercial** purpose. You **can't** use it commercially.
-If you share it, pass on the license and this line:
-
-`Required Notice: Copyright (c) 2026 13illy (Framenal)`
+Framenal is open source under the [MIT License](LICENSE). Copyright (c) 2026 13illy.
+Releases up to 1.1.1 shipped with the PolyForm Noncommercial License 1.0.0; this source and every release after 1.1.1 are MIT.
