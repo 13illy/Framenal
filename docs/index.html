@@ -25,7 +25,7 @@
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
   /* header */
-  header { border-bottom: 1px solid var(--line); background: rgba(10,10,10,.92); position: sticky; top: 0; z-index: 5; }
+  header { border-bottom: 1px solid var(--line); background: var(--bg); position: sticky; top: 0; z-index: 5; }
   header .wrap { display: flex; align-items: center; gap: 24px; height: 64px; }
   .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: bold; letter-spacing: .08em; }
   .brand img { width: 30px; height: 30px; }
@@ -121,24 +121,14 @@
     h1 { font-size: 30px; }
     nav a:not(.btn) { display: none; }
   }
-  @media (max-width: 860px) {
-    .shot .win { width: auto; zoom: 1; }
-    .w-head .st, .w-head .lbl, .winput, .wbtn.hide-s { display: none; }
-    .w-body { grid-template-columns: 1fr; height: 320px; } .w-quick { display: none; }
-  }
+  /* narrow screens: the app window keeps its desktop layout and is scaled to fit (the script below sets zoom) */
+  @media (max-width: 860px) { .shot .win { zoom: .36; } }
   @media (max-width: 600px) {
-    /* phones: wrap the terminal lines instead of cutting them off mid-word */
-    .w-body { height: auto; }
-    .w-out pre { height: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
     /* tap targets at least 44px tall */
     .btn { min-height: 44px; display: inline-flex; align-items: center; }
     details { padding: 0; }
     summary { padding: 12px 16px; min-height: 44px; }
     details p { margin: 0; padding: 0 16px 14px; }
-  }
-  @media (max-width: 400px) {
-    /* the Setup button no longer fits in the app header */
-    .w-head .wbtn:last-child { display: none; }
   }
 </style>
 </head>
@@ -328,6 +318,16 @@ Filesystem      Size  Used Avail Use% Mounted on
 </footer>
 
 <script>
+  // Scale the 880px-wide app window to fit its column on narrow screens, keeping its shape.
+  (function () {
+    var shot = document.querySelector('.shot'), win = shot && shot.querySelector('.win');
+    if (!win) return;
+    function fit() {
+      win.style.zoom = window.innerWidth <= 860 ? Math.min(1, shot.clientWidth / 880) : '';
+    }
+    fit();
+    window.addEventListener('resize', fit);
+  })();
   document.querySelectorAll('[data-copy]').forEach(function (b) {
     b.addEventListener('click', function () {
       var text = document.getElementById(b.getAttribute('data-copy')).textContent;
