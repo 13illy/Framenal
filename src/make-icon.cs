@@ -4,7 +4,8 @@
 // The background is transparent. At small sizes the frame moves out to the edge, and the lens and
 // prompt grow and the glyphs get a little heavier, so the prompt stays readable down to 16 px.
 // Usage: make-icon.exe <output folder> [preview.png] [--export <folder>]
-//   --export writes framenal.svg and framenal-<size>.png (16..1024) for the website and Linux.
+//   --export writes framenal.svg, framenal-<size>.png (16..1024) and framenal-32@2x.png
+//   (the 32 px layout at 64 px, for the website header) for the website and Linux.
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -89,9 +90,14 @@ static class MakeIcon
         return new[] { new PointF(a, a), new PointF(b, a), new PointF(b, a + t), new PointF(a + t, a + t), new PointF(a + t, b), new PointF(a, b) };
     }
 
-    public static Bitmap Render(int size)
+    public static Bitmap Render(int size) { return Render(size, size); }
+
+    // Draws at "size" pixels using the layout tuned for "shownAt" pixels: for images that are
+    // stored larger than they are displayed (HiDPI headers, the website), so the lens and
+    // prompt keep their small-size proportions.
+    public static Bitmap Render(int size, int shownAt)
     {
-        var L = For(size);
+        var L = For(shownAt);
         var bmp = new Bitmap(size, size, PixelFormat.Format32bppArgb);
         using (var g = Graphics.FromImage(bmp))
         {
@@ -205,13 +211,16 @@ static class MakeIcon
             }
             foreach (var p in pngs) w.Write(p);
         }
-        using (var b = Render(256)) b.Save(Path.Combine(outDir, "logo.png"), ImageFormat.Png);
+        // logo.png is the header mark in the app and installer, shown at about 46 px.
+        using (var b = Render(96, 48)) b.Save(Path.Combine(outDir, "logo.png"), ImageFormat.Png);
 
         if (export != null)
         {
             Directory.CreateDirectory(export);
             foreach (var s in new[] { 16, 24, 32, 48, 64, 128, 256, 512, 1024 })
                 using (var b = Render(s)) b.Save(Path.Combine(export, "framenal-" + s + ".png"), ImageFormat.Png);
+            // For pages that show the mark at about 24-32 px (the website header and favicon).
+            using (var b = Render(64, 32)) b.Save(Path.Combine(export, "framenal-32@2x.png"), ImageFormat.Png);
             File.WriteAllText(Path.Combine(export, "framenal.svg"), Svg(), new UTF8Encoding(false));
         }
 
