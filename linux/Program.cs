@@ -2,6 +2,7 @@
 using System;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -23,6 +24,7 @@ namespace Framenal
                 return 0;
             }
             SelfUpdate.CleanUpOld();
+            FontLibrary.LoadOwnHarfBuzz();
             return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
         }
 
@@ -31,6 +33,34 @@ namespace Framenal
             return AppBuilder.Configure<App>()
                 .UsePlatformDetect()
                 .With(new X11PlatformOptions { WmClass = "framenal" });
+        }
+    }
+
+    // The text-shaping library (HarfBuzz) ships inside Framenal, but the system's FreeType can load the
+    // system's own copy too: it does when it builds the font cache, so on a first launch with no cache
+    // (SteamOS keeps none system-wide). The bundled copy's calls to its own functions then land in the
+    // system copy, and the mix crashes ("free(): invalid pointer"). Loading the bundled copy first with
+    // RTLD_DEEPBIND makes it always use its own functions. Best effort: on any failure, start as before.
+    static class FontLibrary
+    {
+        const int RTLD_NOW = 2, RTLD_DEEPBIND = 8;
+
+        [DllImport("libc.so.6", EntryPoint = "dlopen")]
+        static extern IntPtr DlOpen(string file, int mode);
+
+        public static void LoadOwnHarfBuzz()
+        {
+            if (!OperatingSystem.IsLinux()) return;
+            try
+            {
+                var dirs = (AppContext.GetData("NATIVE_DLL_SEARCH_DIRECTORIES") as string ?? "") + Path.PathSeparator + AppContext.BaseDirectory;
+                foreach (var dir in dirs.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var lib = Path.Combine(dir, "libHarfBuzzSharp.so");
+                    if (File.Exists(lib)) { DlOpen(lib, RTLD_NOW | RTLD_DEEPBIND); return; }
+                }
+            }
+            catch { }
         }
     }
 

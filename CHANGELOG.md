@@ -11,6 +11,7 @@ and Framenal shows them in its update prompt). The version number lives in VERSI
 - Stop now says the command may still be running on the headset, instead of claiming it stopped.
 - Windows: very long output no longer freezes the window; the oldest output is trimmed.
 - Linux: updates now run install.sh, so the app menu entry and icon refresh too.
+- Linux: fixed a crash the very first time Framenal opens on a computer with no font cache yet (seen on SteamOS).
 - Internal cleanup: about 100 fewer lines, no change in behaviour.
 
 ## 1.1.1
