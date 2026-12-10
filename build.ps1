@@ -45,7 +45,7 @@ Compile @("/target:winexe", "/out:$build\Framenal.exe", "/win32icon:$build\Frame
           "/resource:$build\Framenal.ico,Framenal.ico", "/resource:$build\logo.png,logo.png",
           "/r:System.Windows.Forms.dll", "/r:System.Drawing.dll",
           $versionCs, "$src\Ui.cs", "$src\Framenal.cs", "$src\SetupWizard.cs", "$src\Smarts.cs",
-          "$src\Updater.cs", "$src\UpdatePrompt.cs")
+          "$src\Core.cs", "$src\Updater.cs", "$src\UpdatePrompt.cs")
 Copy-Item "$src\setup-key.ps1" "$build\setup-key.ps1" -Force
 
 Write-Host "installer"

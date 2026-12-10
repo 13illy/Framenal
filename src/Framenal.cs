@@ -31,37 +31,8 @@ namespace Framenal
         }
     }
 
-    class QuickCommand
-    {
-        public string Label;
-        public string Command;
-        public bool Confirm;
-        public bool InWindow;
-    }
-
     partial class MainForm : Form
     {
-        const string DefaultCommands =
-@"# Framenal quick commands - one per line:   Label | command
-# Put ! before the label to ask ""are you sure?"" first.
-# Put > before the label to run it in its own terminal window
-#   (needed for sudo, password prompts, or live programs like top).
-# Save this file, then click Reload in Framenal.
-
-Who / uptime | echo ""$(whoami)@$(hostname) - up $(uptime -p)""
-Battery | for b in /sys/class/power_supply/*; do echo ""$(basename $b): $(cat $b/capacity 2>/dev/null)% $(cat $b/status 2>/dev/null)""; done
-Temperatures | for z in /sys/class/thermal/thermal_zone*; do echo ""$(cat $z/type): $(( $(cat $z/temp) / 1000 )) C""; done
-Disk space | df -h / /home
-Memory | free -h
-Top CPU processes | ps -eo pid,pcpu,pmem,etime,comm --sort=-pcpu | head -15
-Network addresses | ip -brief addr
-SteamOS version | cat /etc/os-release
-Recent system log | journalctl -n 60 --no-pager
-> Live process monitor | top
-!> Reboot headset | sudo reboot
-";
-
-        static readonly Regex Ansi = new Regex(@"\x1B\[[0-9;?]*[A-Za-z]|\x1B\][^\x07]*\x07");
 
         [DllImport("dwmapi.dll")]
         static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
@@ -465,10 +436,10 @@ Recent system log | journalctl -n 60 --no-pager
             try
             {
                 if (!File.Exists(commandsFile))
-                    File.WriteAllText(commandsFile, DefaultCommands.Replace("\r\n", "\n").Replace("\n", "\r\n"));
+                    File.WriteAllText(commandsFile, QuickCommands.DefaultFileText());
                 foreach (var raw in File.ReadAllLines(commandsFile))
                 {
-                    var qc = ParseQuick(raw);
+                    var qc = QuickCommands.Parse(raw);
                     if (qc == null) continue;
                     var b = new FlatButton(qc.Label, false);
                     if (qc.InWindow) b.Badge = ((char)0x2197).ToString(); // north-east arrow: opens in its own window
@@ -495,27 +466,6 @@ Recent system log | journalctl -n 60 --no-pager
                 Append("Couldn't read commands.txt: " + ex.Message + "\n", Theme.ErrText);
             }
             quickList.ResumeLayout();
-        }
-
-        static QuickCommand ParseQuick(string raw)
-        {
-            if (raw == null) return null;
-            var line = raw.Trim();
-            if (line.Length == 0 || line.StartsWith("#")) return null;
-            int bar = line.IndexOf('|');
-            if (bar <= 0 || bar == line.Length - 1) return null;
-            var qc = new QuickCommand();
-            var label = line.Substring(0, bar).Trim();
-            while (label.Length > 0 && (label[0] == '!' || label[0] == '>' || label[0] == ' '))
-            {
-                if (label[0] == '!') qc.Confirm = true;
-                if (label[0] == '>') qc.InWindow = true;
-                label = label.Substring(1);
-            }
-            qc.Label = label.Trim();
-            qc.Command = line.Substring(bar + 1).Trim();
-            if (qc.Label.Length == 0 || qc.Command.Length == 0) return null;
-            return qc;
         }
 
         void QuickButton_Click(object sender, EventArgs e)
@@ -577,38 +527,6 @@ Recent system log | journalctl -n 60 --no-pager
 
         // ---------- running commands ----------
 
-        internal static string SshPath()
-        {
-            var p = Path.Combine(Environment.SystemDirectory, @"OpenSSH\ssh.exe");
-            return File.Exists(p) ? p : "ssh.exe";
-        }
-
-        // Quote one argument using the Windows command-line rules ssh.exe parses with.
-        internal static string QuoteArg(string s)
-        {
-            var sb = new StringBuilder("\"");
-            int slashes = 0;
-            foreach (char c in s)
-            {
-                if (c == '\\') { slashes++; continue; }
-                if (c == '"') { sb.Append('\\', slashes * 2 + 1); sb.Append('"'); slashes = 0; continue; }
-                sb.Append('\\', slashes);
-                slashes = 0;
-                sb.Append(c);
-            }
-            sb.Append('\\', slashes * 2);
-            sb.Append('"');
-            return sb.ToString();
-        }
-
-        // A host name, IP address or user@host. Never starts with "-", so ssh can't read it as an option.
-        static readonly Regex SafeHost = new Regex(@"^[A-Za-z0-9_.@:%\[\]][A-Za-z0-9_.@:%\[\]-]*$");
-
-        internal static bool IsSafeHost(string h)
-        {
-            return h != null && h.Length <= 255 && SafeHost.IsMatch(h);
-        }
-
         string Host()
         {
             var h = hostBox.Text.Trim();
@@ -621,7 +539,7 @@ Recent system log | journalctl -n 60 --no-pager
             command = command.Trim();
             if (command.Length == 0) return;
             var host = Host();
-            if (!IsSafeHost(host))
+            if (!Ssh.IsSafeHost(host))
             {
                 Append("\"" + host + "\" isn't a valid headset name. Use \"frame\", a host name, or an IP address.\n", Theme.ErrText);
                 return;
@@ -633,7 +551,7 @@ Recent system log | journalctl -n 60 --no-pager
                 Append("\n" + host + " $ " + command + "   (opened in a new window)\n", Theme.Amber);
                 // The bell (\a) makes Windows flash the window's taskbar button when the command ends.
                 var wrapped = command + "; echo; printf '\\a'; read -n1 -s -r -p 'Done - press any key to close'";
-                StartWindow("-t -- " + QuoteArg(host) + " " + QuoteArg(wrapped));
+                StartWindow("-t -- " + Ssh.QuoteArg(host) + " " + Ssh.QuoteArg(wrapped));
                 return;
             }
             if (proc != null)
@@ -643,8 +561,8 @@ Recent system log | journalctl -n 60 --no-pager
             }
 
             Append("\n" + host + " $ " + command + "\n", Theme.Amber);
-            var psi = new ProcessStartInfo(SshPath(),
-                "-T -o BatchMode=yes -o ConnectTimeout=8 -- " + QuoteArg(host) + " " + QuoteArg(command));
+            var psi = new ProcessStartInfo(Ssh.SshPath(),
+                Ssh.BatchArgs(host, command, 8));
             psi.UseShellExecute = false;
             psi.CreateNoWindow = true;
             psi.RedirectStandardInput = true;
@@ -663,14 +581,14 @@ Recent system log | journalctl -n 60 --no-pager
             {
                 if (e.Data == null) return;
                 if (TtyDetect.OutputSaysNeedsTty(e.Data)) needsTty = true;
-                Append(Ansi.Replace(e.Data, "") + "\n", Theme.Text);
+                Append(Ssh.AnsiCodes.Replace(e.Data, "") + "\n", Theme.Text);
             };
             p.ErrorDataReceived += delegate(object s, DataReceivedEventArgs e)
             {
                 if (e.Data == null) return;
                 if (e.Data.Contains("Permission denied")) authFailed = true;
                 if (TtyDetect.OutputSaysNeedsTty(e.Data)) needsTty = true;
-                Append(Ansi.Replace(e.Data, "") + "\n", Theme.ErrText);
+                Append(Ssh.AnsiCodes.Replace(e.Data, "") + "\n", Theme.ErrText);
             };
 
             try { p.Start(); }
@@ -766,15 +684,15 @@ Recent system log | journalctl -n 60 --no-pager
         void OpenShell()
         {
             Append("\nOpening an interactive shell on " + Host() + " in a new window.\n", Theme.Amber);
-            if (!IsSafeHost(Host())) { Append("That isn't a valid headset name.\n", Theme.ErrText); return; }
-            StartWindow("-- " + QuoteArg(Host()));
+            if (!Ssh.IsSafeHost(Host())) { Append("That isn't a valid headset name.\n", Theme.ErrText); return; }
+            StartWindow("-- " + Ssh.QuoteArg(Host()));
         }
 
         void StartWindow(string sshArgs)
         {
             try
             {
-                var psi = new ProcessStartInfo(SshPath(), sshArgs);
+                var psi = new ProcessStartInfo(Ssh.SshPath(), sshArgs);
                 psi.UseShellExecute = true;
                 Process.Start(psi);
             }
@@ -793,7 +711,7 @@ Recent system log | journalctl -n 60 --no-pager
                 if (wizard.MarkDone)
                 {
                     setupDone = true;
-                    if (wizard.DialogResult == DialogResult.OK) hostBox.Text = SetupWizard.Alias;
+                    if (wizard.DialogResult == DialogResult.OK) hostBox.Text = Ssh.Alias;
                     SaveSettings();
                 }
             }

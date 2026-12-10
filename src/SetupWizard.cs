@@ -17,18 +17,9 @@ namespace Framenal
 {
     class SetupWizard : Form
     {
-        public const string Alias = "frame";
+        public const string Alias = Ssh.Alias;
         const int TextW = 580;
         static readonly string[] StepNames = { "Welcome", "Developer Mode", "Find the headset", "Set up this PC", "Password-free login", "Done" };
-
-        const string BlockStart = "# >>> Framenal >>>";
-        const string BlockEnd = "# <<< Framenal <<<";
-        // Markers and backup name used before the app was renamed from "Frame Terminal".
-        const string OldBlockStart = "# >>> Frame Terminal >>>";
-        const string OldBlockEnd = "# <<< Frame Terminal <<<";
-        const string OldBackupSuffix = ".bak-frameterminal";
-        static readonly Regex HostOrMatch = new Regex(@"^\s*(Host|Match)\s", RegexOptions.IgnoreCase);
-        static readonly Regex FrameHost = new Regex(@"^\s*Host\s+frame\s*$", RegexOptions.IgnoreCase);
 
         [DllImport("dwmapi.dll")]
         static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
@@ -258,7 +249,7 @@ namespace Framenal
                  "  4. Let this PC log in without typing a password", Theme.Muted, 20);
             var st = Status();
             Set(st, "wait", "Checking whether this PC can already reach the headset...");
-            Background(() => { string d; return TestLogin(Alias, out d); }, ok =>
+            Background(() => { string d; return Ssh.TestLogin(Alias, out d); }, ok =>
             {
                 if (ok) Set(st, "ok", "Already connected: this PC can log in to the headset. You can skip setup, or go through it anyway.");
                 else st.Visible = false;
@@ -342,7 +333,7 @@ namespace Framenal
             if (input.Length == 0) { input = "frame.local"; hostInputBox.Text = input; }
             found = false;
             UpdateNav();
-            if (!MainForm.IsSafeHost(input) || input.Contains("@"))
+            if (!Ssh.IsSafeHost(input) || input.Contains("@"))
             {
                 searchSeq++;
                 Set(findStatus1, "fail", "\"" + input + "\" doesn't look like a host name or IP address.");
@@ -350,10 +341,7 @@ namespace Framenal
                 Set(findHint, "info", "Use the headset's name (like frame.local) or its IP address (like 192.168.1.50).");
                 return;
             }
-            var names = new List<string> { input };
-            IPAddress tmp;
-            if (!IPAddress.TryParse(input, out tmp) && !input.Contains(".")) names.Add(input + ".local");
-            if (input.Equals("frame.local", StringComparison.OrdinalIgnoreCase)) names.Add("frame");
+            var names = Ssh.SearchNames(input);
 
             found = false;
             UpdateNav();
@@ -362,7 +350,7 @@ namespace Framenal
             findStatus2.Visible = false;
             findHint.Visible = false;
 
-            Background(() => FindHost(names), r =>
+            Background(() => Ssh.FindHost(names), r =>
             {
                 if (seq != searchSeq) return;
                 if (r == null || r.Ip == null)
@@ -384,63 +372,6 @@ namespace Framenal
                 found = true;
                 UpdateNav();
             });
-        }
-
-        class FindResult { public string Name; public string Ip; public bool PortOpen; }
-
-        static FindResult FindHost(List<string> names)
-        {
-            var r = new FindResult();
-            foreach (var n in names)
-            {
-                IPAddress ip;
-                if (!IPAddress.TryParse(n, out ip))
-                {
-                    try
-                    {
-                        var addrs = Dns.GetHostAddresses(n);
-                        ip = addrs.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork) ?? addrs.FirstOrDefault();
-                    }
-                    catch { ip = null; }
-                }
-                if (ip == null) continue;
-                r.Name = n;
-                r.Ip = ip.ToString();
-                r.PortOpen = PortOpen(ip, 22, 3000);
-                if (r.PortOpen) return r;
-            }
-            return r;
-        }
-
-        // True if the host name resolves and something answers on the port.
-        internal static bool Reachable(string host, int port, int timeoutMs)
-        {
-            IPAddress ip;
-            if (!IPAddress.TryParse(host, out ip))
-            {
-                try
-                {
-                    var addrs = Dns.GetHostAddresses(host);
-                    ip = addrs.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork) ?? addrs.FirstOrDefault();
-                }
-                catch { return false; }
-            }
-            return ip != null && PortOpen(ip, port, timeoutMs);
-        }
-
-        static bool PortOpen(IPAddress ip, int port, int timeoutMs)
-        {
-            try
-            {
-                using (var c = new TcpClient(ip.AddressFamily))
-                {
-                    var ar = c.BeginConnect(ip, port, null, null);
-                    if (!ar.AsyncWaitHandle.WaitOne(timeoutMs)) return false;
-                    c.EndConnect(ar);
-                    return true;
-                }
-            }
-            catch { return false; }
         }
 
         void BuildPc()
@@ -467,7 +398,7 @@ namespace Framenal
                 s3.Visible = false;
                 hint.Visible = false;
                 string host = hostName;
-                Background(() => PreparePc(host), r =>
+                Background(() => Ssh.PreparePc(host), r =>
                 {
                     go.Enabled = true;
                     if (r == null) { Set(s1, "fail", "Something went wrong. Try again."); return; }
@@ -482,129 +413,6 @@ namespace Framenal
                     UpdateNav();
                 });
             };
-        }
-
-        class PcResult
-        {
-            public List<string[]> Lines = new List<string[]>();
-            public bool Ok;
-            public string Hint;
-        }
-
-        static PcResult PreparePc(string hostName)
-        {
-            var r = new PcResult();
-            string sys = Environment.SystemDirectory;
-            string ssh = Path.Combine(sys, @"OpenSSH\ssh.exe");
-            string keygen = Path.Combine(sys, @"OpenSSH\ssh-keygen.exe");
-            if (!File.Exists(ssh) || !File.Exists(keygen))
-            {
-                r.Lines.Add(new[] { "fail", "OpenSSH Client isn't installed on this PC." });
-                r.Hint = "Install it from Windows Settings > System > Optional features > View features (or Add a feature) > OpenSSH Client, then click the button again.";
-                return r;
-            }
-            r.Lines.Add(new[] { "ok", "OpenSSH Client is installed" });
-
-            string sshDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".ssh");
-            string key = Path.Combine(sshDir, "id_ed25519");
-            try
-            {
-                Directory.CreateDirectory(sshDir);
-                if (File.Exists(key) && File.Exists(key + ".pub"))
-                {
-                    r.Lines.Add(new[] { "ok", "SSH key: this PC already has one (id_ed25519)" });
-                }
-                else if (File.Exists(key))
-                {
-                    r.Lines.Add(new[] { "fail", "Found the key id_ed25519 but not its .pub file." });
-                    r.Hint = "Recreate it in a terminal with:  ssh-keygen -y -f %USERPROFILE%\\.ssh\\id_ed25519 > %USERPROFILE%\\.ssh\\id_ed25519.pub";
-                    return r;
-                }
-                else
-                {
-                    string output;
-                    int code = RunQuiet(keygen, "-q -t ed25519 -N \"\" -C framenal -f " + MainForm.QuoteArg(key), out output);
-                    if (code != 0 || !File.Exists(key + ".pub"))
-                    {
-                        r.Lines.Add(new[] { "fail", "Couldn't create an SSH key: " + output });
-                        return r;
-                    }
-                    r.Lines.Add(new[] { "ok", "SSH key: created a new one for this PC" });
-                }
-            }
-            catch (Exception ex)
-            {
-                r.Lines.Add(new[] { "fail", "SSH key: " + ex.Message });
-                return r;
-            }
-
-            try
-            {
-                WriteSshConfig(Path.Combine(sshDir, "config"), hostName);
-                r.Lines.Add(new[] { "ok", "SSH shortcut: \"" + Alias + "\" points at steamos@" + hostName });
-            }
-            catch (Exception ex)
-            {
-                r.Lines.Add(new[] { "fail", "Couldn't update the SSH settings: " + ex.Message });
-                return r;
-            }
-            r.Ok = true;
-            return r;
-        }
-
-        // Replaces Framenal's block (or an older plain "Host frame" block) in ~/.ssh/config.
-        static void WriteSshConfig(string path, string hostName)
-        {
-            var kept = new List<string>();
-            string existing = File.Exists(path) ? File.ReadAllText(path) : null;
-            if (existing != null)
-            {
-                bool inOurs = false, inOldFrame = false;
-                foreach (var line in existing.Replace("\r\n", "\n").Split('\n'))
-                {
-                    string t = line.Trim();
-                    if (t == BlockStart || t == OldBlockStart) { inOurs = true; continue; }
-                    if (inOurs) { if (t == BlockEnd || t == OldBlockEnd) inOurs = false; continue; }
-                    if (FrameHost.IsMatch(line)) { inOldFrame = true; continue; }
-                    if (inOldFrame)
-                    {
-                        if (HostOrMatch.IsMatch(line)) inOldFrame = false;
-                        else continue;
-                    }
-                    kept.Add(line);
-                }
-            }
-
-            var block = new List<string>
-            {
-                BlockStart,
-                "Host " + Alias,
-                "    HostName " + hostName,
-                "    User steamos",
-                "    IdentityFile ~/.ssh/id_ed25519",
-                "    StrictHostKeyChecking accept-new",
-                "    ServerAliveInterval 30",
-                BlockEnd,
-                ""
-            };
-            // Go before the first Host/Match line, so options at the top of the file stay global.
-            int at = kept.FindIndex(l => HostOrMatch.IsMatch(l));
-            if (at < 0)
-            {
-                while (kept.Count > 0 && kept[kept.Count - 1].Trim().Length == 0) kept.RemoveAt(kept.Count - 1);
-                if (kept.Count > 0) kept.Add("");
-                at = kept.Count;
-            }
-            kept.InsertRange(at, block);
-            string updated = string.Join("\n", kept).TrimEnd('\n') + "\n";
-            if (existing != null)
-            {
-                if (existing.Replace("\r\n", "\n") == updated) return; // already up to date
-                // Keep the first backup: it's the file as it was before Framenal touched it.
-                string backup = path + ".bak-framenal";
-                if (!File.Exists(backup) && !File.Exists(path + OldBackupSuffix)) File.Copy(path, backup);
-            }
-            File.WriteAllText(path, updated, new UTF8Encoding(false));
         }
 
         void BuildKey()
@@ -622,7 +430,7 @@ namespace Framenal
             var result = Status();
             var hint = Status();
 
-            Background(() => { string d; return TestLogin(Alias, out d); }, ok =>
+            Background(() => { string d; return Ssh.TestLogin(Alias, out d); }, ok =>
             {
                 if (ok)
                 {
@@ -646,7 +454,7 @@ namespace Framenal
                 try
                 {
                     var psi = new ProcessStartInfo("powershell.exe",
-                        "-NoProfile -ExecutionPolicy Bypass -File " + MainForm.QuoteArg(script) + " -HostName " + Alias);
+                        "-NoProfile -ExecutionPolicy Bypass -File " + Ssh.QuoteArg(script) + " -HostName " + Alias);
                     psi.UseShellExecute = true;
                     p = Process.Start(psi);
                 }
@@ -659,7 +467,7 @@ namespace Framenal
                 {
                     try { p.WaitForExit(); } catch { }
                     string detail;
-                    bool ok = TestLogin(Alias, out detail);
+                    bool ok = Ssh.TestLogin(Alias, out detail);
                     return ok ? null : (detail ?? "");
                 }, failure =>
                 {
@@ -697,57 +505,6 @@ namespace Framenal
                  "- Shell opens a full terminal on the headset.\n\n" +
                  "- Setup, in the top bar, runs this again.", Theme.Muted, 10);
         }
-
-        // ---------- ssh helpers ----------
-
-        internal static bool TestLogin(string host, out string detail)
-        {
-            detail = "";
-            try
-            {
-                string output;
-                int code = RunQuiet(MainForm.SshPath(),
-                    "-T -o BatchMode=yes -o ConnectTimeout=6 -o StrictHostKeyChecking=accept-new " +
-                    "-- " + MainForm.QuoteArg(host) + " " + MainForm.QuoteArg("echo frame-ok"), out output);
-                bool ok = code == 0 && output.Contains("frame-ok");
-                if (!ok)
-                {
-                    var lines = output.Trim().Split('\n');
-                    detail = lines[lines.Length - 1].Trim();
-                }
-                return ok;
-            }
-            catch (Exception ex)
-            {
-                detail = ex.Message;
-                return false;
-            }
-        }
-
-        internal static int RunQuiet(string exe, string args, out string output)
-        {
-            var psi = new ProcessStartInfo(exe, args)
-            {
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                RedirectStandardInput = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true
-            };
-            using (var p = Process.Start(psi))
-            {
-                p.StandardInput.Close();
-                var err = p.StandardError.ReadToEndAsync();
-                string o = p.StandardOutput.ReadToEnd();
-                if (!p.WaitForExit(30000))
-                {
-                    try { p.Kill(); } catch { }
-                    output = "timed out";
-                    return -1;
-                }
-                output = (o + err.Result).Trim();
-                return p.ExitCode;
-            }
-        }
+        // The ssh work itself (finding the headset, keys, ~/.ssh/config, test login) is in Core.cs.
     }
 }
