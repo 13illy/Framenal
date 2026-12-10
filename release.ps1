@@ -32,13 +32,26 @@ if ($LASTEXITCODE) { throw "build failed" }
 $setup = Join-Path $root "dist\FramenalSetup.exe"
 $zip = Join-Path $root "dist\Framenal-$version.zip"
 
+# Linux builds (need the .NET SDK; skipped with a warning without it).
+$linuxAssets = @()
+if (Get-Command dotnet -ErrorAction SilentlyContinue) {
+    & "$root\build-linux.ps1"
+    foreach ($arch in "x86_64", "aarch64") {
+        $linuxAssets += Join-Path $root "dist\framenal-linux-$arch.tar.gz"
+        $linuxAssets += Join-Path $root "dist\framenal-linux-$arch.tar.gz.sha256"
+    }
+    $linuxAssets += Join-Path $root "dist\install.sh"
+} else {
+    Write-Warning "The .NET SDK isn't installed, so this release has no Linux builds."
+}
+
 # Tag the source so each release maps back to the code it came from.
 if (-not (git tag -l $tag)) { git tag -a $tag -m "Framenal $version" }
 git push origin $tag
 
 $notesFile = Join-Path ([IO.Path]::GetTempPath()) "framenal-notes-$version.md"
 Set-Content -Path $notesFile -Value $notes -Encoding UTF8
-$ghArgs = @("release", "create", $tag, $setup, $zip, "-R", $publicRepo, "--title", "Framenal $version", "--notes-file", $notesFile)
+$ghArgs = @("release", "create", $tag, $setup, $zip) + $linuxAssets + @("-R", $publicRepo, "--title", "Framenal $version", "--notes-file", $notesFile)
 if (-not $Publish) { $ghArgs += "--draft" }
 gh @ghArgs
 if ($LASTEXITCODE) { throw "gh release create failed" }

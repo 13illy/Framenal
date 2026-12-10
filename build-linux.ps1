@@ -1,0 +1,35 @@
+# Builds Framenal for Linux on this Windows PC (no Linux machine needed) and packs it for release:
+#   dist\framenal-linux-x86_64.tar.gz   (+ .sha256)
+#   dist\framenal-linux-aarch64.tar.gz  (+ .sha256)
+#   dist\install.sh                     the per-user installer; the public repo serves it from main
+# Needs the .NET SDK 10 or newer (winget install Microsoft.DotNet.SDK.10). The version comes from VERSION.
+# The Windows build (build.ps1) doesn't need any of this.
+$ErrorActionPreference = "Stop"
+$root  = Split-Path -Parent $MyInvocation.MyCommand.Path
+$linux = Join-Path $root "linux"
+$dist  = Join-Path $root "dist"
+$pub   = Join-Path $root "build\linux\publish"
+New-Item -ItemType Directory -Force -Path $dist, $pub | Out-Null
+
+if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) { throw "The .NET SDK isn't installed: winget install Microsoft.DotNet.SDK.10" }
+$version = (Get-Content (Join-Path $root "VERSION") -Raw).Trim()
+Write-Host "Framenal $version for Linux"
+
+$targets = @(@{ Rid = "linux-x64"; Arch = "x86_64" }, @{ Rid = "linux-arm64"; Arch = "aarch64" })
+foreach ($t in $targets) {
+    Write-Host "publish $($t.Rid)"
+    $out = Join-Path $pub $t.Rid
+    if (Test-Path $out) { Remove-Item $out -Recurse -Force }
+    dotnet publish "$linux\Framenal.Linux.csproj" -c Release -r $t.Rid -o $out --nologo -v quiet -p:TreatWarningsAsErrors=false | Where-Object { $_ -match 'error' }
+    if ($LASTEXITCODE -ne 0) { throw "publish $($t.Rid) failed" }
+
+    Write-Host "pack $($t.Arch)"
+    $tar = Join-Path $dist "framenal-linux-$($t.Arch).tar.gz"
+    dotnet run --file "$linux\tools\pack.cs" -- $out $tar "$linux\assets\framenal.png" "$root\LICENSE"
+    if ($LASTEXITCODE -ne 0) { throw "pack $($t.Arch) failed" }
+}
+
+# Unix line endings, whatever git did on checkout.
+$sh = (Get-Content "$linux\install.sh" -Raw) -replace "`r`n", "`n"
+[IO.File]::WriteAllText((Join-Path $dist "install.sh"), $sh, (New-Object Text.UTF8Encoding $false))
+Write-Host "Done: dist\framenal-linux-x86_64.tar.gz, dist\framenal-linux-aarch64.tar.gz, dist\install.sh"

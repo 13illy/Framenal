@@ -1,0 +1,7 @@
+<Project>
+  <!-- Keep the Linux build's output under build\linux (ignored by git), next to the Windows build. -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Framenal.Linux'">
+    <BaseOutputPath>$(MSBuildThisFileDirectory)..\build\linux\bin\</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)..\build\linux\obj\</BaseIntermediateOutputPath>
+  </PropertyGroup>
+</Project>
