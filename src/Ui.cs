@@ -53,8 +53,11 @@ namespace Framenal
         public FlatButton(string text, bool primary)
         {
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
-                     ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
+                     ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
             Text = text;
+            TabStop = true;
+            AccessibleRole = AccessibleRole.PushButton;
+            AccessibleName = text;
             Primary = primary;
             Font = Theme.UiBold;
             Cursor = Cursors.Hand;
@@ -67,7 +70,39 @@ namespace Framenal
         protected override void OnMouseDown(MouseEventArgs e) { down = true; Invalidate(); base.OnMouseDown(e); }
         protected override void OnMouseUp(MouseEventArgs e) { down = false; Invalidate(); base.OnMouseUp(e); }
         protected override void OnEnabledChanged(EventArgs e) { Invalidate(); base.OnEnabledChanged(e); }
-        protected override void OnTextChanged(EventArgs e) { Invalidate(); base.OnTextChanged(e); }
+        protected override void OnTextChanged(EventArgs e) { AccessibleName = Text; Invalidate(); base.OnTextChanged(e); }
+        protected override void OnGotFocus(EventArgs e) { Invalidate(); base.OnGotFocus(e); }
+        protected override void OnLostFocus(EventArgs e) { down = false; Invalidate(); base.OnLostFocus(e); }
+
+        // Keyboard: Space or Enter presses the button, like a standard Button.
+        protected override bool IsInputKey(Keys keyData)
+        {
+            if (keyData == Keys.Enter || keyData == Keys.Space) return true;
+            return base.IsInputKey(keyData);
+        }
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            if ((e.KeyCode == Keys.Space || e.KeyCode == Keys.Enter) && e.Modifiers == Keys.None)
+            {
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+                if (e.KeyCode == Keys.Space) { down = true; Invalidate(); }
+                else if (Enabled) OnClick(EventArgs.Empty);
+                return;
+            }
+            base.OnKeyDown(e);
+        }
+        protected override void OnKeyUp(KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Space && down)
+            {
+                down = false; Invalidate();
+                e.Handled = true;
+                if (Enabled) OnClick(EventArgs.Empty);
+                return;
+            }
+            base.OnKeyUp(e);
+        }
 
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -95,6 +130,8 @@ namespace Framenal
             if (badgeW > 0)
                 TextRenderer.DrawText(g, Badge, Font, new Rectangle(Width - badgeW - 6, 0, badgeW, Height),
                     Enabled ? Theme.Amber : Theme.Disabled, TextFormatFlags.VerticalCenter | TextFormatFlags.Right | TextFormatFlags.SingleLine);
+            if (Focused && ShowFocusCues)
+                using (var p = new Pen(Primary ? Theme.Bg : Theme.Amber)) g.DrawRectangle(p, 2, 2, Width - 5, Height - 5);
         }
     }
 }

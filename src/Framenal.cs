@@ -1,6 +1,7 @@
 // Framenal - send commands to a Steam Frame over SSH.
 // Build with build.ps1 (uses the C# compiler that ships with Windows; C# 5 syntax only).
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -51,6 +52,11 @@ namespace Framenal
 
         // Body
         RichTextBox output;
+
+        // Output arrives on background threads; it's queued and drawn in batches by flushTimer.
+        readonly ConcurrentQueue<KeyValuePair<string, Color>> pending = new ConcurrentQueue<KeyValuePair<string, Color>>();
+        System.Windows.Forms.Timer flushTimer;
+        const int MaxOutputChars = 400000;
         FlowLayoutPanel quickList;
         BufferedPanel bottom;
         Panel cmdInput;
@@ -102,6 +108,11 @@ namespace Framenal
             LoadSettings();
             LoadQuickCommands();
 
+            flushTimer = new System.Windows.Forms.Timer();
+            flushTimer.Interval = 50;
+            flushTimer.Tick += delegate { Flush(); };
+            flushTimer.Start();
+
             Shown += delegate
             {
                 LayoutHeader();
@@ -118,6 +129,7 @@ namespace Framenal
             };
             FormClosing += delegate
             {
+                flushTimer.Stop();
                 StopWatching();
                 SaveSettings();
                 if (proc != null) { try { proc.Kill(); } catch { } }
@@ -351,7 +363,7 @@ namespace Framenal
             stopBtn.Click += delegate { StopCommand(); };
             stopBtn.Enabled = false;
             clearBtn = new FlatButton("Clear", false);
-            clearBtn.Click += delegate { output.Clear(); };
+            clearBtn.Click += delegate { ClearOutput(); };
 
             bottom.Controls.Add(cmdInput);
             bottom.Controls.Add(runBtn);
@@ -620,7 +632,7 @@ namespace Framenal
             SetRunning(false);
             if (stopRequested)
             {
-                Append("[stopped]\n", Theme.Dim);
+                Append("[stopped watching here. It may still be running on the headset; open Shell to check.]\n", Theme.Dim);
                 return;
             }
             Append("[exit " + code + "]\n", Theme.Dim);
@@ -654,6 +666,7 @@ namespace Framenal
             if (lastCommand != null) NotifyIfBackground(lastCommand, code, commandStarted);
         }
 
+        // shortcut: commands run without a terminal (ssh -T), so the headset gets no hang-up signal when we disconnect; a real stop needs ssh -tt, which changes how output looks. Revisit if people rely on Stop.
         void StopCommand()
         {
             if (proc == null) return;
@@ -720,20 +733,57 @@ namespace Framenal
 
         // ---------- output ----------
 
+        void ClearOutput()
+        {
+            KeyValuePair<string, Color> drop;
+            while (pending.TryDequeue(out drop)) { }
+            output.Clear();
+        }
+
+        // Safe from any thread.
         void Append(string text, Color color)
         {
-            if (IsDisposed) return;
-            if (InvokeRequired)
+            pending.Enqueue(new KeyValuePair<string, Color>(text, color));
+        }
+
+        // Runs on the UI thread every 50 ms: draws everything queued since last time in one go.
+        void Flush()
+        {
+            if (IsDisposed || pending.IsEmpty) return;
+            KeyValuePair<string, Color> item;
+            var run = new StringBuilder();
+            Color runColor = Color.Empty;
+            while (pending.TryDequeue(out item))
             {
-                try { BeginInvoke(new Action<string, Color>(Append), text, color); } catch { }
-                return;
+                if (run.Length > 0 && item.Value != runColor) { AppendRun(run.ToString(), runColor); run.Length = 0; }
+                runColor = item.Value;
+                run.Append(item.Key);
             }
+            if (run.Length > 0) AppendRun(run.ToString(), runColor);
+
+            // Keep memory and redraw time bounded on very long sessions: drop the oldest output.
+            if (output.TextLength > MaxOutputChars)
+            {
+                int cut = output.TextLength - MaxOutputChars * 3 / 4;
+                int nl = output.Text.IndexOf('\n', cut);
+                cut = nl < 0 ? cut : nl + 1;
+                output.ReadOnly = false;
+                output.Select(0, cut);
+                output.SelectedText = "";
+                output.ReadOnly = true;
+            }
+            output.SelectionStart = output.TextLength;
+            output.SelectionLength = 0;
+            output.ScrollToCaret();
+        }
+
+        void AppendRun(string text, Color color)
+        {
             output.SelectionStart = output.TextLength;
             output.SelectionLength = 0;
             output.SelectionColor = color;
             output.AppendText(text);
             output.SelectionColor = output.ForeColor;
-            output.ScrollToCaret();
         }
     }
 }

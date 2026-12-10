@@ -7,6 +7,9 @@ and Framenal shows them in its update prompt). The version number lives in VERSI
 
 - Framenal is now open source under the MIT License. The source is now in this repository, next to the website and the releases.
 - The README explains everything Framenal sends over the network (your headset and GitHub's update check, nothing else).
+- Buttons work from the keyboard (Tab to reach them, Space or Enter to press) and screen readers announce them as buttons.
+- Stop now says the command may still be running on the headset, instead of claiming it stopped.
+- Windows: very long output no longer freezes the window; the oldest output is trimmed.
 
 ## 1.1.1
 
