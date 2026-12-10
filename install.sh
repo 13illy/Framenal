@@ -10,6 +10,9 @@
 # app menu. Settings and quick commands live in ~/.config/framenal and are kept on update and removal.
 set -euo pipefail
 
+# Everything runs from main(), called on the last line, so a download cut off part-way runs nothing.
+main() {
+
 REPO="13illy/Framenal"
 APP_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/framenal"
 BIN_DIR="$HOME/.local/bin"
@@ -136,3 +139,6 @@ case ":$PATH:" in
     *":$BIN_DIR:"*) ;;
     *) echo "($BIN_DIR isn't on your PATH, so the 'framenal' command needs the full path: $APP_DIR/framenal)" ;;
 esac
+}
+
+main "$@"
