@@ -1,7 +1,8 @@
 // Generates Framenal.ico and logo.png: a thin frame corner (crimson fading to amber, after FrameDrop)
-// with a squircle lens tucked into the opposite corner and a ">_" prompt cut through it.
-// The background is transparent. At small sizes the frame moves out to the edge and the lens and
-// prompt grow, so the prompt stays readable down to 16 px.
+// with a squircle lens tucked into the opposite corner and a ">_" prompt cut through it, set in
+// Cascadia Mono Bold (SIL Open Font License, ships with Windows 11; falls back to Consolas).
+// The background is transparent. At small sizes the frame moves out to the edge, and the lens and
+// prompt grow and the glyphs get a little heavier, so the prompt stays readable down to 16 px.
 // Usage: make-icon.exe <output folder> [preview.png] [--export <folder>]
 //   --export writes framenal.svg and framenal-<size>.png (16..1024) for the website and Linux.
 using System;
@@ -20,16 +21,53 @@ static class MakeIcon
     const float Squircle = 2.4f;   // lens curve: 2 = circle, higher = squarer
 
     // Layout in a 256 box. a = frame's outer edge, e = lens's outer corner, t = frame thickness,
-    // r = lens radius, ps = prompt scale, pw = prompt stroke.
-    struct Layout { public float a, e, t, r, ps, pw; public bool grid16; }
+    // r = lens radius, tw = prompt width, bold = extra stroke on the glyphs so they hold up when small.
+    struct Layout { public float a, e, t, r, tw, bold; }
 
     static Layout For(int size)
     {
-        if (size <= 16) return new Layout { a = 0, e = 256, t = 32, r = 200, ps = 1.62f, pw = 26, grid16 = true };
-        if (size <= 24) return new Layout { a = 0, e = 256, t = 32, r = 196, ps = 1.48f, pw = 25 };
-        if (size <= 32) return new Layout { a = 8, e = 248, t = 24, r = 184, ps = 1.32f, pw = 21 };
-        if (size <= 48) return new Layout { a = 16, e = 240, t = 24, r = 144, ps = 0.98f, pw = 16 };
-        return new Layout { a = 20, e = 236, t = 22, r = 116, ps = 0.66f, pw = 11 };
+        if (size <= 16) return new Layout { a = 0, e = 256, t = 32, r = 200, tw = 132, bold = 12 };
+        if (size <= 24) return new Layout { a = 0, e = 256, t = 32, r = 196, tw = 124, bold = 9 };
+        if (size <= 32) return new Layout { a = 8, e = 248, t = 24, r = 184, tw = 112, bold = 6 };
+        if (size <= 48) return new Layout { a = 16, e = 240, t = 24, r = 144, tw = 84, bold = 3 };
+        return new Layout { a = 20, e = 236, t = 22, r = 116, tw = 60, bold = 2 };
+    }
+
+    static FontFamily Mono()
+    {
+        foreach (var name in new[] { "Cascadia Mono SemiBold", "Cascadia Mono", "Consolas" })
+            try { return new FontFamily(name); } catch (ArgumentException) { }
+        return FontFamily.GenericMonospace;
+    }
+    static readonly FontFamily Family = Mono();
+    const string PromptText = ">_";
+    const FontStyle Style = FontStyle.Bold;
+
+    // Prompt centre: the lens's visual middle.
+    static PointF PromptCentre(Layout L) { return new PointF(L.e - L.r * 0.45f, L.e - L.r * 0.43f); }
+
+    // ">_" as an outline, scaled to width tw and centred in the lens (256-box units).
+    static GraphicsPath PromptPath(Layout L)
+    {
+        var p = new GraphicsPath();
+        p.AddString(PromptText, Family, (int)Style, 100, PointF.Empty, StringFormat.GenericTypographic);
+        var bb = p.GetBounds();
+        float k = L.tw / bb.Width;
+        var c = PromptCentre(L);
+        var m = new Matrix();
+        m.Translate(c.X, c.Y);
+        m.Scale(k, k);
+        m.Translate(-(bb.X + bb.Width / 2), -(bb.Y + bb.Height / 2));
+        p.Transform(m);
+        using (var pen = new Pen(Color.Black, L.bold))
+        using (var w = (GraphicsPath)p.Clone())
+        {
+            pen.LineJoin = LineJoin.Round;
+            w.Widen(pen);
+            p.AddPath(w, false);
+        }
+        p.FillMode = FillMode.Winding;
+        return p;
     }
 
     static PointF[] LensPoints(Layout L)
@@ -51,23 +89,6 @@ static class MakeIcon
         return new[] { new PointF(a, a), new PointF(b, a), new PointF(b, a + t), new PointF(a + t, a + t), new PointF(a + t, b), new PointF(a, b) };
     }
 
-    // ">" and "_" centred in the lens's visual middle.
-    static void PromptLines(Layout L, out PointF[] chevron, out PointF[] bar)
-    {
-        if (L.grid16)
-        {
-            // Hand-placed on the 16 px grid (1 px = 16 units) so the prompt stays crisp.
-            chevron = new[] { new PointF(6.1f * 16, 6.6f * 16), new PointF(8.6f * 16, 9f * 16), new PointF(6.1f * 16, 11.4f * 16) };
-            bar = new[] { new PointF(10.4f * 16, 11.5f * 16), new PointF(13.1f * 16, 11.5f * 16) };
-            return;
-        }
-        float s = L.ps, w = 70 * s, h = 44 * s;
-        float cx = L.e - L.r * 0.45f, cy = L.e - L.r * 0.42f;
-        float x = cx - w / 2, y = cy - h / 2;
-        chevron = new[] { new PointF(x, y), new PointF(x + 26 * s, y + 22 * s), new PointF(x, y + 44 * s) };
-        bar = new[] { new PointF(x + 38 * s, y + 44 * s), new PointF(x + 70 * s, y + 44 * s) };
-    }
-
     public static Bitmap Render(int size)
     {
         var L = For(size);
@@ -87,24 +108,13 @@ static class MakeIcon
             }
 
             using (var lens = new GraphicsPath())
-            using (var prompt = new GraphicsPath())
-            using (var pen = new Pen(Color.Black, L.pw))
+            using (var rg = new Region())
+            using (var b = new SolidBrush(Amber))
             {
                 lens.AddPolygon(LensPoints(L));
-                PointF[] chevron, bar;
-                PromptLines(L, out chevron, out bar);
-                prompt.AddLines(chevron);
-                prompt.StartFigure();
-                prompt.AddLine(bar[0], bar[1]);
-                pen.StartCap = pen.EndCap = LineCap.Round;
-                pen.LineJoin = LineJoin.Round;
-                prompt.Widen(pen);
-                using (var rg = new Region(lens))
-                using (var b = new SolidBrush(Amber))
-                {
-                    rg.Exclude(prompt);
-                    g.FillRegion(b, rg);
-                }
+                rg.Intersect(lens);
+                using (var prompt = PromptPath(L)) rg.Exclude(prompt);
+                g.FillRegion(b, rg);
             }
         }
         return bmp;
@@ -112,6 +122,25 @@ static class MakeIcon
 
     static string hex(Color c) { return "#" + c.R.ToString("x2") + c.G.ToString("x2") + c.B.ToString("x2"); }
     static string F(float v) { return v.ToString("0.##", CultureInfo.InvariantCulture); }
+    static string PathData(GraphicsPath p)
+    {
+        var sb = new StringBuilder();
+        var pts = p.PathPoints; var types = p.PathTypes;
+        for (int i = 0; i < pts.Length; i++)
+        {
+            int t = types[i] & 0x07;
+            if (t == 0) sb.Append('M').Append(F(pts[i].X)).Append(',').Append(F(pts[i].Y));
+            else if (t == 1) sb.Append('L').Append(F(pts[i].X)).Append(',').Append(F(pts[i].Y));
+            else if (t == 3)
+            {
+                sb.Append('C');
+                for (int j = 0; j < 3; j++, i++) sb.Append(F(pts[i].X)).Append(',').Append(F(pts[i].Y)).Append(j < 2 ? " " : "");
+                i--;
+            }
+            if ((types[i] & 0x80) != 0) sb.Append('Z');
+        }
+        return sb.ToString();
+    }
     static string Pts(PointF[] p)
     {
         var sb = new StringBuilder();
@@ -123,8 +152,6 @@ static class MakeIcon
     static string Svg()
     {
         var L = For(256);
-        PointF[] chevron, bar;
-        PromptLines(L, out chevron, out bar);
         var sb = new StringBuilder();
         sb.AppendLine("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" width=\"256\" height=\"256\">");
         sb.AppendLine("  <title>Framenal</title>");
@@ -134,10 +161,8 @@ static class MakeIcon
         sb.AppendLine("    </linearGradient>");
         sb.AppendLine("    <mask id=\"prompt\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"256\" height=\"256\">");
         sb.AppendLine("      <rect width=\"256\" height=\"256\" fill=\"#fff\"/>");
-        sb.AppendLine("      <g fill=\"none\" stroke=\"#000\" stroke-width=\"" + F(L.pw) + "\" stroke-linecap=\"round\" stroke-linejoin=\"round\">");
-        sb.AppendLine("        <polyline points=\"" + Pts(chevron) + "\"/>");
-        sb.AppendLine("        <line x1=\"" + F(bar[0].X) + "\" y1=\"" + F(bar[0].Y) + "\" x2=\"" + F(bar[1].X) + "\" y2=\"" + F(bar[1].Y) + "\"/>");
-        sb.AppendLine("      </g>");
+        using (var prompt = PromptPath(L))
+            sb.AppendLine("      <path fill=\"#000\" d=\"" + PathData(prompt) + "\"/>");
         sb.AppendLine("    </mask>");
         sb.AppendLine("  </defs>");
         sb.AppendLine("  <polygon fill=\"url(#frame)\" points=\"" + Pts(FramePoints(L)) + "\"/>");
