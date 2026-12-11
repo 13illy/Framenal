@@ -11,6 +11,8 @@ using Avalonia;
 using Avalonia.Android;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Controls.Platform;
+using Avalonia.Interactivity;
 using Avalonia.Controls.Documents;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
@@ -30,7 +32,7 @@ namespace Framenal
     }
 
     [Activity(Label = "Framenal", Theme = "@style/Theme.AppCompat.NoActionBar", Icon = "@drawable/icon", MainLauncher = true,
-        ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.UiMode | ConfigChanges.KeyboardHidden)]
+        ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.UiMode | ConfigChanges.KeyboardHidden)]
     class MainActivity : AvaloniaMainActivity { }
 
     class App : Avalonia.Application
@@ -69,7 +71,7 @@ namespace Framenal
         readonly TextBlock status = Ui.Label("not connected", Ui.Muted);
         readonly FlatButton connectBtn = Big(new FlatButton("CONNECT", true)), runBtn = Big(new FlatButton("RUN", true)),
                             stopBtn = Big(new FlatButton("Stop", false)), setupBtn = Big(new FlatButton("Setup", false)),
-                            commandsBtn = Big(new FlatButton("Commands", false)), pasteBtn = Big(new FlatButton("Paste", false)),
+                            commandsBtn = Big(new FlatButton("Commands", false)),
                             copyBtn = Big(new FlatButton("Copy", false)), clearBtn = Big(new FlatButton("Clear", false));
         static readonly string CommandsPath = Path.Combine(Dir, "commands.txt");
         readonly StackPanel quick = new StackPanel { Spacing = 8 };
@@ -122,10 +124,11 @@ namespace Framenal
             var title = Row(new StackPanel { Orientation = Orientation.Horizontal, Children = {
                 Ui.Label("Framenal", Ui.Amber, true, Ui.HeadingSize), new Border { Width = 16 }, dot, status } },
                 new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { setupBtn, commandsBtn } });
-            var top = new StackPanel { Spacing = 10, Children = { title, Row(hostBox, connectBtn) } };
-            var bottom = new StackPanel { Spacing = 8, Margin = new Thickness(0, 10, 0, 0), Children = {
-                Row(cmdBox, pasteBtn),
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { runBtn, stopBtn, copyBtn, clearBtn } } } };
+            var hostRow = Row(hostBox, connectBtn);
+            var top = new Grid { Children = { title, hostRow } };
+            var runButtons = new WrapPanel { Children = { runBtn, stopBtn, copyBtn, clearBtn } };
+            foreach (Control b in runButtons.Children) b.Margin = new Thickness(0, 0, 8, 0);
+            var bottom = new Grid { Margin = new Thickness(0, 10, 0, 0), Children = { cmdBox, runButtons } };
 
             var root = new DockPanel { Margin = new Thickness(14) };
             DockPanel.SetDock(top, Dock.Top);
@@ -149,16 +152,12 @@ namespace Framenal
             drawer.Pane = new Border { BorderBrush = Ui.B(Ui.LineAccent), BorderThickness = new Thickness(1, 0, 0, 0), Child = pane };
             drawer.Content = root;
             commandsBtn.Click += delegate { drawer.IsPaneOpen = true; };
-            root.GestureRecognizers.Add(new PullGestureRecognizer(PullDirection.RightToLeft));
-            root.PullGesture += delegate(object s, PullGestureEventArgs e) { if (e.Delta.X < -40) drawer.IsPaneOpen = true; };
-            pasteBtn.Click += async delegate
-            {
-                var clip = TopLevel.GetTopLevel(this)?.Clipboard;
-                var text = clip != null ? await clip.TryGetTextAsync() : null;
-                if (string.IsNullOrEmpty(text)) return;
-                cmdBox.Text = (cmdBox.Text ?? "") + text.TrimEnd('\n', '\r');
-                cmdBox.CaretIndex = cmdBox.Text.Length;
-            };
+            EdgeSwipeOpens(drawer);
+            HoldForMenu(cmdBox, new MenuItem[] {
+                Item("Paste", delegate { cmdBox.Paste(); }), Item("Copy", delegate { cmdBox.Copy(); }),
+                Item("Cut", delegate { cmdBox.Cut(); }), Item("Select all", delegate { cmdBox.SelectAll(); }) });
+            HoldForMenu(output, new MenuItem[] {
+                Item("Copy", delegate { output.Copy(); }), Item("Select all", delegate { output.SelectAll(); }) });
             copyBtn.Click += async delegate
             {
                 var clip = TopLevel.GetTopLevel(this)?.Clipboard;
@@ -168,6 +167,20 @@ namespace Framenal
                 Append(string.IsNullOrEmpty(output.SelectedText) ? "\n[copied all output]\n" : "\n[copied the selection]\n", Ui.Dim);
             };
             clearBtn.Click += delegate { output.Inlines.Clear(); };
+            // Portrait stacks the title over the address and the command box over its buttons; landscape puts each pair
+            // side by side to save height; wide screens (tablets) keep the commands drawer open beside the output.
+            SizeChanged += delegate
+            {
+                bool wide = Bounds.Width > Bounds.Height;
+                SideBySide(top, title, hostRow, wide);
+                SideBySide(bottom, cmdBox, runButtons, wide);
+                runButtons.Margin = wide ? new Thickness(8, 0, 0, 0) : new Thickness(0, 8, 0, 0);
+                hostRow.Margin = wide ? new Thickness(16, 0, 0, 0) : new Thickness(0, 10, 0, 0);
+                bool tablet = Bounds.Width >= 900;
+                drawer.DisplayMode = tablet ? SplitViewDisplayMode.Inline : SplitViewDisplayMode.Overlay;
+                drawer.IsPaneOpen = tablet;
+                commandsBtn.IsVisible = !tablet;
+            };
             main = drawer;
             Content = drawer;
 
@@ -176,6 +189,45 @@ namespace Framenal
                    "(On the headset: Settings > Developer, with Developer Mode on.)\n", Ui.Muted);
             if (!settings.SetupDone) OpenSetup(0);
             else if (hostBox.Text.Length > 0) Connect();
+        }
+
+        // Swiping left from the right side of the screen opens the drawer. Starts a little in from the edge, because the
+        // very edge belongs to Android's back gesture.
+        void EdgeSwipeOpens(SplitView view)
+        {
+            Point? start = null;
+            AddHandler(PointerPressedEvent, delegate(object s, PointerPressedEventArgs e)
+            {
+                var p = e.GetPosition(this);
+                start = Content == main && !view.IsPaneOpen && p.X > Bounds.Width * 0.8 ? p : (Point?)null;
+            }, RoutingStrategies.Tunnel, true);
+            AddHandler(PointerMovedEvent, delegate(object s, PointerEventArgs e)
+            {
+                if (start == null) return;
+                var d = e.GetPosition(this) - start.Value;
+                if (d.X < -60 && Math.Abs(d.Y) < Math.Abs(d.X)) { start = null; view.IsPaneOpen = true; }
+            }, RoutingStrategies.Tunnel, true);
+            AddHandler(PointerReleasedEvent, delegate { start = null; }, RoutingStrategies.Tunnel, true);
+        }
+
+        // Press and hold shows Paste / Copy, like other Android apps.
+        static void HoldForMenu(Control target, MenuItem[] items)
+        {
+            var menu = new MenuFlyout();
+            foreach (var i in items) menu.Items.Add(i);
+            target.AddHandler(HoldingEvent, delegate(object s, HoldingRoutedEventArgs e)
+            {
+                if (e.HoldingState != HoldingState.Started) return;
+                e.Handled = true;
+                menu.ShowAt(target, true);
+            }, RoutingStrategies.Bubble, true);
+        }
+
+        static MenuItem Item(string text, Action act)
+        {
+            var m = new MenuItem { Header = text, MinHeight = Touch };
+            m.Click += delegate { act(); };
+            return m;
         }
 
         // commands.txt in the app's own storage, written with the default list the first time.
@@ -229,6 +281,19 @@ namespace Framenal
             editBtn.Text = "Edit list";
         }
 
+        // Keep the command box above the on-screen keyboard: pad the bottom by the part the keyboard covers.
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnAttachedToVisualTree(e);
+            var pane = TopLevel.GetTopLevel(this)?.InputPane;
+            if (pane == null) return;
+            pane.StateChanged += delegate(object s, InputPaneStateEventArgs a)
+            {
+                Padding = new Thickness(0, 0, 0, a.NewState == InputPaneState.Open ? a.EndRect.Height : 0);
+                if (a.NewState == InputPaneState.Open) outputScroll.ScrollToEnd();
+            };
+        }
+
         // Swaps the screen for the setup wizard; it comes back with the headset's address once paired.
         void OpenSetup(int startStep)
         {
@@ -240,6 +305,15 @@ namespace Framenal
                 settings.SetupDone = true;
                 Connect();
             });
+        }
+
+        // Puts a over b (two rows) or a beside b (b on the right, sized to fit).
+        static void SideBySide(Grid g, Control a, Control b, bool beside)
+        {
+            g.RowDefinitions = new RowDefinitions(beside ? "Auto" : "Auto,Auto");
+            g.ColumnDefinitions = new ColumnDefinitions(beside ? (a is TextBox ? "*,Auto" : "Auto,*") : "*");
+            Grid.SetRow(b, beside ? 0 : 1);
+            Grid.SetColumn(b, beside ? 1 : 0);
         }
 
         public static DockPanel Row(Control fill, Control right)

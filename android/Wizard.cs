@@ -41,7 +41,7 @@ namespace Framenal
             nav.Children.Add(back);
             back.HorizontalAlignment = HorizontalAlignment.Left;
 
-            var root = new DockPanel { Margin = new Thickness(18) };
+            var root = new DockPanel { Margin = new Thickness(18), MaxWidth = 720 }; // readable line length on tablets and landscape
             var top = new StackPanel { Spacing = 4, Margin = new Thickness(0, 0, 0, 16),
                 Children = { Ui.Label("Framenal setup", Ui.Amber, true, Ui.HeadingSize), stepLabel } };
             DockPanel.SetDock(top, Dock.Top);
