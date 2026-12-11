@@ -29,6 +29,7 @@ namespace Framenal
         ShellStream shell;
         readonly WrapPanel choices = new WrapPanel { IsVisible = false };
         string shownChoices = "";
+        readonly CommandHistory history = new CommandHistory();
         int lastLength;
         bool ctrl;
 
@@ -48,9 +49,9 @@ namespace Framenal
             input.AddHandler(KeyDownEvent, delegate(object s, KeyEventArgs e)
             {
                 bool empty = string.IsNullOrEmpty(input.Text);
-                string seq = e.Key == Key.Enter ? "\r" : e.Key == Key.Tab ? "\t" : !empty ? null
-                           : e.Key == Key.Back ? "\x7f" : e.Key == Key.Up ? Arrow('A') : e.Key == Key.Down ? Arrow('B')
-                           : e.Key == Key.Right ? Arrow('C') : e.Key == Key.Left ? Arrow('D') : null;
+                Dir dir = e.Key == Key.Up ? Dir.Up : e.Key == Key.Down ? Dir.Down : e.Key == Key.Left ? Dir.Left : e.Key == Key.Right ? Dir.Right : Dir.None;
+                if (dir != Dir.None) { if (!ArrowInBox(dir)) { e.Handled = true; ArrowPressed(dir); } return; }
+                string seq = e.Key == Key.Enter ? "\r" : e.Key == Key.Tab ? "\t" : empty && e.Key == Key.Back ? "\x7f" : null;
                 if (seq == null) return;
                 e.Handled = true;
                 SendLine(seq);
@@ -63,7 +64,7 @@ namespace Framenal
             keys.Children.Add(ExtraKey("Tab", delegate { SendLine("\t"); }));
             keys.Children.Add(ctrlBtn);
             var overlay = new Canvas { Background = Brushes.Transparent, IsVisible = false };
-            keys.Children.Add(new ArrowKey(overlay, delegate(Dir d) { Send(Arrow("?ABCD"[(int)d])); }) { Margin = new Thickness(1, 0) });
+            keys.Children.Add(new ArrowKey(overlay, ArrowPressed) { Margin = new Thickness(1, 0) });
             keys.Children.Add(ExtraKey("^C", delegate { Send("\x03"); }));
             keys.Children.Add(ExtraKey("↵", delegate { SendLine("\r"); }));
             foreach (var k in keys.Children) if (k is FlatButton) { k.Width = double.NaN; k.Margin = new Thickness(1, 0); }
@@ -158,10 +159,35 @@ namespace Framenal
             choices.IsVisible = opts.Count > 0;
         }
 
+        // At the shell prompt, Up/Down bring earlier lines into the box to edit, and Left/Right move in the box's text.
+        // In a full-screen program (top, less, vim: the terminal's alternate screen) arrows always go to the program.
+        void ArrowPressed(Dir d)
+        {
+            if (ArrowInBox(d))
+            {
+                int c = input.CaretIndex + (d == Dir.Right ? 1 : -1);
+                input.CaretIndex = Math.Max(0, Math.Min((input.Text ?? "").Length, c));
+                return;
+            }
+            if (!view.Term.Buffers.IsAlternateBuffer && (d == Dir.Up || d == Dir.Down) && history.Any)
+            {
+                input.Text = d == Dir.Up ? history.Up() : history.Down();
+                input.CaretIndex = input.Text.Length;
+                return;
+            }
+            Send(Arrow("?ABCD"[(int)d]));
+        }
+
+        bool ArrowInBox(Dir d)
+        {
+            return (d == Dir.Left || d == Dir.Right) && !string.IsNullOrEmpty(input.Text) && !view.Term.Buffers.IsAlternateBuffer;
+        }
+
         // Sends the line in the box (if any) followed by key, e.g. Enter or Tab (for completion), and empties the box.
         void SendLine(string key)
         {
             string line = input.Text ?? "";
+            if (line.Trim().Length > 0 && input.PasswordChar == '\0') history.Add(line); // never remember a password
             input.Text = "";
             Send(line.Replace("\n", "\r") + key);
         }
