@@ -3,6 +3,10 @@
 Each release's notes come from its section here (release.ps1 copies them onto the GitHub Release,
 and Framenal shows them in its update prompt). The version number lives in VERSION.
 
+## Unreleased
+
+- Android: a test APK for phones (connect, pair with the headset password once, quick commands, typed commands, Stop). See android/README.md.
+
 ## 1.2.0
 
 - Framenal is now open source under the MIT License. The source is now in this repository, next to the website and the releases.

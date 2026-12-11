@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Self-check for the Android app's SSH code, run on a PC: dotnet run in this folder, optionally with: HOST PASSWORD
+       With a host and password it also pairs with a real SSH server (user steamos) and runs a command. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Remote.cs" Link="Remote.cs" />
+    <Compile Include="..\..\src\Core.cs" Link="Core.cs" />
+    <PackageReference Include="SSH.NET" Version="2026.0.1" />
+  </ItemGroup>
+</Project>

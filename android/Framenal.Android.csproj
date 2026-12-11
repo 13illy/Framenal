@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Framenal for Android: phone UI in Avalonia, SSH in-process with SSH.NET (Android has no ssh program).
+       Shares src/Core.cs, src/Session.cs and linux/Ui.cs. Build: dotnet publish -c Release (see README.md here). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Framenal</RootNamespace>
+    <ApplicationId>io.github.x13illy.framenal</ApplicationId>
+    <ApplicationTitle>Framenal</ApplicationTitle>
+    <FramenalVersion>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\VERSION').Trim())</FramenalVersion>
+    <ApplicationDisplayVersion>$(FramenalVersion)</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <NoWarn>CA1416;SYSLIB0014;CA1422</NoWarn>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="tests\**" />
+    <Compile Include="..\src\Core.cs" Link="Core.cs" />
+    <Compile Include="..\src\Session.cs" Link="Session.cs" />
+    <Compile Include="..\src\Updater.cs" Link="Updater.cs" />
+    <Compile Include="..\linux\Ui.cs" Link="Ui.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Android" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="SSH.NET" Version="2026.0.1" />
+  </ItemGroup>
+  <Target Name="FramenalVersionFile" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <FramenalVersionCs>$(IntermediateOutputPath)Version.g.cs</FramenalVersionCs>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(FramenalVersionCs)" Overwrite="true" WriteOnlyWhenDifferent="true"
+      Lines="// Generated from VERSION. Change VERSION instead.;namespace Framenal { static class AppVersion { public const string Current = &quot;$(FramenalVersion)&quot;%3B } }" />
+    <ItemGroup>
+      <Compile Include="$(FramenalVersionCs)" />
+      <FileWrites Include="$(FramenalVersionCs)" />
+    </ItemGroup>
+  </Target>
+</Project>
