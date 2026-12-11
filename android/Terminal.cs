@@ -62,13 +62,11 @@ namespace Framenal
             keys.Children.Add(ExtraKey("Esc", delegate { Send("\x1b"); }));
             keys.Children.Add(ExtraKey("Tab", delegate { SendLine("\t"); }));
             keys.Children.Add(ctrlBtn);
-            keys.Children.Add(ExtraKey("↑", delegate { Send(Arrow('A')); }));
-            keys.Children.Add(ExtraKey("↓", delegate { Send(Arrow('B')); }));
-            keys.Children.Add(ExtraKey("←", delegate { Send(Arrow('D')); }));
-            keys.Children.Add(ExtraKey("→", delegate { Send(Arrow('C')); }));
+            var overlay = new Canvas { Background = Brushes.Transparent, IsVisible = false };
+            keys.Children.Add(new ArrowKey(overlay, delegate(Dir d) { Send(Arrow("?ABCD"[(int)d])); }) { Margin = new Thickness(1, 0) });
             keys.Children.Add(ExtraKey("^C", delegate { Send("\x03"); }));
             keys.Children.Add(ExtraKey("↵", delegate { SendLine("\r"); }));
-            foreach (FlatButton k in keys.Children) { k.Width = double.NaN; k.Margin = new Thickness(1, 0); }
+            foreach (var k in keys.Children) if (k is FlatButton) { k.Width = double.NaN; k.Margin = new Thickness(1, 0); }
 
             var close = MainView.Big(new FlatButton("Close", false));
             close.Click += delegate { Close(); };
@@ -83,7 +81,7 @@ namespace Framenal
             root.Children.Add(title);
             root.Children.Add(bottom);
             root.Children.Add(new Border { BorderBrush = Ui.B(Ui.LineAccent), BorderThickness = new Thickness(1), Child = view });
-            Content = root;
+            Content = new Panel { Children = { root, overlay } };
 
             view.Resized += delegate(int cols, int rows) { if (shell != null) try { shell.ChangeWindowSize((uint)cols, (uint)rows, 0, 0); } catch { } };
             view.Touched += delegate { input.Focus(); };
