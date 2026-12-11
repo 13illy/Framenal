@@ -123,12 +123,14 @@ namespace Framenal
 
             var title = Row(new StackPanel { Orientation = Orientation.Horizontal, Children = {
                 Ui.Label("Framenal", Ui.Amber, true, Ui.HeadingSize), new Border { Width = 16 }, dot, status } },
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { setupBtn, commandsBtn } });
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { setupBtn } });
             var hostRow = Row(hostBox, connectBtn);
             var top = new Grid { Children = { title, hostRow } };
-            var runButtons = new WrapPanel { Children = { runBtn, stopBtn, copyBtn, clearBtn } };
-            foreach (Control b in runButtons.Children) b.Margin = new Thickness(0, 0, 8, 0);
-            var bottom = new Grid { Margin = new Thickness(0, 10, 0, 0), Children = { cmdBox, runButtons } };
+            // Right-handed: everyday buttons sit bottom right under the thumb, RUN in the corner, Stop next to it.
+            var runButtons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right,
+                                              Children = { clearBtn, copyBtn, commandsBtn, stopBtn } };
+            runBtn.Width = 88;
+            var bottom = new Grid { Margin = new Thickness(0, 10, 0, 0), ColumnSpacing = 8, RowSpacing = 8, Children = { runButtons, cmdBox, runBtn } };
 
             var root = new DockPanel { Margin = new Thickness(14) };
             DockPanel.SetDock(top, Dock.Top);
@@ -173,8 +175,12 @@ namespace Framenal
             {
                 bool wide = Bounds.Width > Bounds.Height;
                 SideBySide(top, title, hostRow, wide);
-                SideBySide(bottom, cmdBox, runButtons, wide);
-                runButtons.Margin = wide ? new Thickness(8, 0, 0, 0) : new Thickness(0, 8, 0, 0);
+                // Portrait: buttons in a row over the command box, RUN beside the box. Landscape: one row, RUN last.
+                bottom.RowDefinitions = new RowDefinitions(wide ? "Auto" : "Auto,Auto");
+                bottom.ColumnDefinitions = new ColumnDefinitions(wide ? "*,Auto,Auto" : "*,Auto");
+                Grid.SetRow(runButtons, 0); Grid.SetColumn(runButtons, wide ? 1 : 0); Grid.SetColumnSpan(runButtons, wide ? 1 : 2);
+                Grid.SetRow(cmdBox, wide ? 0 : 1); Grid.SetColumn(cmdBox, 0);
+                Grid.SetRow(runBtn, wide ? 0 : 1); Grid.SetColumn(runBtn, wide ? 2 : 1);
                 hostRow.Margin = wide ? new Thickness(16, 0, 0, 0) : new Thickness(0, 10, 0, 0);
                 bool tablet = Bounds.Width >= 900;
                 drawer.DisplayMode = tablet ? SplitViewDisplayMode.Inline : SplitViewDisplayMode.Overlay;
