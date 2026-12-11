@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
+using Avalonia.Input.TextInput;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -19,7 +20,6 @@ namespace Framenal
 {
     class TerminalScreen : UserControl
     {
-        const string Sentinel = "  "; // the input box always holds this, so a backspace on an "empty" box is still seen
         readonly Remote remote;
         readonly string host, command;
         readonly Action closed;
@@ -27,7 +27,8 @@ namespace Framenal
         readonly TextBox input = MainView.Input("Type here (sent as you type)");
         readonly FlatButton ctrlBtn;
         ShellStream shell;
-        bool ctrl, resetting;
+        int lastLength;
+        bool ctrl;
 
         public TerminalScreen(Remote remote, string host, string command, Action closed)
         {
@@ -37,29 +38,34 @@ namespace Framenal
             this.closed = closed;
             Background = Ui.B(Ui.Bg);
 
-            input.Text = Sentinel;
+            // Line editing: the line stays in the box, where it can be fixed like any text, and Enter sends it.
+            // With the box empty, keys go straight to the headset (Enter, Backspace, arrows), for prompts and programs like top.
+            input.PlaceholderText = "Type a line, Enter sends it";
+            TextInputOptions.SetReturnKeyType(input, TextInputReturnKeyType.Send);
             input.TextChanged += delegate { OnTyped(); };
             input.AddHandler(KeyDownEvent, delegate(object s, KeyEventArgs e)
             {
-                string seq = e.Key == Key.Enter ? "\r" : e.Key == Key.Up ? Arrow('A') : e.Key == Key.Down ? Arrow('B')
-                           : e.Key == Key.Right ? Arrow('C') : e.Key == Key.Left ? Arrow('D') : e.Key == Key.Tab ? "\t" : null;
+                bool empty = string.IsNullOrEmpty(input.Text);
+                string seq = e.Key == Key.Enter ? "\r" : e.Key == Key.Tab ? "\t" : !empty ? null
+                           : e.Key == Key.Back ? "\x7f" : e.Key == Key.Up ? Arrow('A') : e.Key == Key.Down ? Arrow('B')
+                           : e.Key == Key.Right ? Arrow('C') : e.Key == Key.Left ? Arrow('D') : null;
                 if (seq == null) return;
                 e.Handled = true;
-                Send(seq);
+                SendLine(seq);
             }, RoutingStrategies.Tunnel);
 
             // Keys a phone keyboard doesn't have, like Termux's extra-keys row.
             var keys = new WrapPanel();
             ctrlBtn = ExtraKey("Ctrl", delegate { ctrl = !ctrl; ctrlBtn.Primary = ctrl; ctrlBtn.InvalidateVisual(); });
             keys.Children.Add(ExtraKey("Esc", delegate { Send("\x1b"); }));
-            keys.Children.Add(ExtraKey("Tab", delegate { Send("\t"); }));
+            keys.Children.Add(ExtraKey("Tab", delegate { SendLine("\t"); }));
             keys.Children.Add(ctrlBtn);
             keys.Children.Add(ExtraKey("↑", delegate { Send(Arrow('A')); }));
             keys.Children.Add(ExtraKey("↓", delegate { Send(Arrow('B')); }));
             keys.Children.Add(ExtraKey("←", delegate { Send(Arrow('D')); }));
             keys.Children.Add(ExtraKey("→", delegate { Send(Arrow('C')); }));
             keys.Children.Add(ExtraKey("Ctrl+C", delegate { Send("\x03"); }));
-            keys.Children.Add(ExtraKey("Enter", delegate { Send("\r"); }));
+            keys.Children.Add(ExtraKey("Enter", delegate { SendLine("\r"); }));
 
             var close = MainView.Big(new FlatButton("Close", false));
             close.Click += delegate { Close(); };
@@ -106,26 +112,30 @@ namespace Framenal
             input.Focus();
         }
 
+        // Ctrl armed: the next letter typed becomes Ctrl+letter, sent straight away instead of going in the box.
         void OnTyped()
         {
-            if (resetting) return;
             string t = input.Text ?? "";
-            string sent;
-            if (t.Length < Sentinel.Length) sent = new string('\x7f', Sentinel.Length - t.Length); // backspace(s)
-            else sent = t.StartsWith(Sentinel) ? t.Substring(Sentinel.Length) : t.Trim();
-            sent = sent.Replace("\n", "\r");
-            if (ctrl && sent.Length == 1 && char.IsLetter(sent[0]))
-            {
-                sent = ((char)(char.ToUpperInvariant(sent[0]) - 64)).ToString(); // Ctrl+letter
-                ctrl = false;
-                ctrlBtn.Primary = false;
-                ctrlBtn.InvalidateVisual();
-            }
-            resetting = true;
-            input.Text = Sentinel;
-            input.CaretIndex = Sentinel.Length;
-            resetting = false;
-            Send(sent);
+            if (t.Contains('\n')) { input.Text = t.Replace("\r", "").Replace("\n", ""); SendLine("\r"); return; } // some keyboards type Enter as text
+            int caret = input.CaretIndex;
+            bool added = t.Length == lastLength + 1 && caret > 0 && caret <= t.Length;
+            lastLength = t.Length;
+            if (!ctrl || !added || !char.IsLetter(t[caret - 1])) return;
+            char letter = t[caret - 1];
+            ctrl = false;
+            ctrlBtn.Primary = false;
+            ctrlBtn.InvalidateVisual();
+            input.Text = t.Remove(caret - 1, 1);
+            input.CaretIndex = caret - 1;
+            Send(((char)(char.ToUpperInvariant(letter) - 64)).ToString());
+        }
+
+        // Sends the line in the box (if any) followed by key, e.g. Enter or Tab (for completion), and empties the box.
+        void SendLine(string key)
+        {
+            string line = input.Text ?? "";
+            input.Text = "";
+            Send(line.Replace("\n", "\r") + key);
         }
 
         void Send(string text)
