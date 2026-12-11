@@ -397,17 +397,33 @@ namespace Framenal
             editBtn.Text = "Edit list";
         }
 
-        // Keep the command box above the on-screen keyboard: pad the bottom by the part the keyboard covers.
+        // Fit between the phone's own bars and above its keyboard, whatever their size: Android draws apps edge to edge
+        // (under the status bar, the navigation bar and the keyboard), so pad by what each phone reports.
+        // MainView holds every screen (terminal, setup), so this covers them all.
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
         {
             base.OnAttachedToVisualTree(e);
-            var pane = TopLevel.GetTopLevel(this)?.InputPane;
-            if (pane == null) return;
-            pane.StateChanged += delegate(object s, InputPaneStateEventArgs a)
+            var top = TopLevel.GetTopLevel(this);
+            if (top == null) return;
+            var insets = top.InsetsManager;
+            var pane = top.InputPane;
+            Rect keyboard = default(Rect);
+            Action fit = delegate
             {
-                Padding = new Thickness(0, 0, 0, a.NewState == InputPaneState.Open ? a.EndRect.Height : 0);
-                if (a.NewState == InputPaneState.Open) outputScroll.ScrollToEnd();
+                var safe = insets != null ? insets.SafeAreaPadding : default(Thickness);
+                // The keyboard's top edge, measured from the bottom of the window; the nav bar sits under the keyboard.
+                double kb = keyboard.Height > 0 ? Math.Max(0, top.Bounds.Height - keyboard.Y) : 0;
+                Padding = new Thickness(safe.Left, safe.Top, safe.Right, Math.Max(safe.Bottom, kb));
             };
+            if (insets != null) insets.SafeAreaChanged += delegate { fit(); };
+            if (pane != null)
+                pane.StateChanged += delegate(object s, InputPaneStateEventArgs a)
+                {
+                    keyboard = a.NewState == InputPaneState.Open ? a.EndRect : default(Rect);
+                    fit();
+                    if (a.NewState == InputPaneState.Open) outputScroll.ScrollToEnd();
+                };
+            fit();
         }
 
         // A real terminal on the headset, optionally running a command in it first. Close comes back here.
