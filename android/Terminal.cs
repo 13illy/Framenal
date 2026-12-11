@@ -29,7 +29,8 @@ namespace Framenal
         ShellStream shell;
         readonly WrapPanel choices = new WrapPanel { IsVisible = false };
         string shownChoices = "";
-        readonly CommandHistory history = new CommandHistory();
+        CommandHistory history = new CommandHistory();
+        readonly System.Collections.Generic.List<string> sentHere = new System.Collections.Generic.List<string>();
         int lastLength;
         bool ctrl;
 
@@ -112,6 +113,7 @@ namespace Framenal
             shell.Closed += delegate { view.Feed("\r\n[the terminal closed. Tap Close to go back.]\r\n"); };
             view.Responder = Send; // replies the terminal must make, like cursor position reports
             if (command != null) shell.WriteLine(command);
+            LoadHistory();
             input.Focus();
         }
 
@@ -169,13 +171,26 @@ namespace Framenal
                 input.CaretIndex = Math.Max(0, Math.Min((input.Text ?? "").Length, c));
                 return;
             }
-            if (!view.Term.Buffers.IsAlternateBuffer && (d == Dir.Up || d == Dir.Down) && history.Any)
+            if (!view.Term.Buffers.IsAlternateBuffer && (d == Dir.Up || d == Dir.Down))
             {
+                if (!history.Any) return; // nothing to bring back yet; don't let the shell type its own copy into the terminal
                 input.Text = d == Dir.Up ? history.Up() : history.Down();
                 input.CaretIndex = input.Text.Length;
                 return;
             }
             Send(Arrow("?ABCD"[(int)d]));
+        }
+
+        // Starts Up/Down history with the headset's saved shell history (bash writes it when a shell exits).
+        async void LoadHistory()
+        {
+            var lines = new System.Collections.Generic.List<string>();
+            try { await remote.Run("tail -n 200 ~/.bash_history 2>/dev/null", delegate(string t, bool err) { if (!err) lines.Add(t.TrimEnd('\n')); }, System.Threading.CancellationToken.None); }
+            catch { return; }
+            var h = new CommandHistory(); // saved lines first, then anything sent while they loaded
+            foreach (var l in lines) if (l.Trim().Length > 0) h.Add(l);
+            foreach (var l in sentHere) h.Add(l);
+            history = h;
         }
 
         bool ArrowInBox(Dir d)
@@ -187,7 +202,7 @@ namespace Framenal
         void SendLine(string key)
         {
             string line = input.Text ?? "";
-            if (line.Trim().Length > 0 && input.PasswordChar == '\0') history.Add(line); // never remember a password
+            if (line.Trim().Length > 0 && input.PasswordChar == '\0') { history.Add(line); sentHere.Add(line); } // never remember a password
             input.Text = "";
             Send(line.Replace("\n", "\r") + key);
         }
