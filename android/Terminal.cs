@@ -57,7 +57,7 @@ namespace Framenal
             }, RoutingStrategies.Tunnel);
 
             // Keys a phone keyboard doesn't have, like Termux's extra-keys row.
-            var keys = new WrapPanel();
+            var keys = new Avalonia.Controls.Primitives.UniformGrid { Rows = 1 }; // one row of equal keys across the width
             ctrlBtn = ExtraKey("Ctrl", delegate { ctrl = !ctrl; ctrlBtn.Primary = ctrl; ctrlBtn.InvalidateVisual(); });
             keys.Children.Add(ExtraKey("Esc", delegate { Send("\x1b"); }));
             keys.Children.Add(ExtraKey("Tab", delegate { SendLine("\t"); }));
@@ -66,8 +66,9 @@ namespace Framenal
             keys.Children.Add(ExtraKey("↓", delegate { Send(Arrow('B')); }));
             keys.Children.Add(ExtraKey("←", delegate { Send(Arrow('D')); }));
             keys.Children.Add(ExtraKey("→", delegate { Send(Arrow('C')); }));
-            keys.Children.Add(ExtraKey("Ctrl+C", delegate { Send("\x03"); }));
-            keys.Children.Add(ExtraKey("Enter", delegate { SendLine("\r"); }));
+            keys.Children.Add(ExtraKey("^C", delegate { Send("\x03"); }));
+            keys.Children.Add(ExtraKey("↵", delegate { SendLine("\r"); }));
+            foreach (FlatButton k in keys.Children) { k.Width = double.NaN; k.Margin = new Thickness(1, 0); }
 
             var close = MainView.Big(new FlatButton("Close", false));
             close.Click += delegate { Close(); };
