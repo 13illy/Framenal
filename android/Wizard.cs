@@ -4,6 +4,7 @@ using System;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -22,6 +23,8 @@ namespace Framenal
         readonly StackPanel content = new StackPanel { Spacing = 12 };
         readonly TextBlock stepLabel = Ui.Label("", Ui.Muted);
         readonly FlatButton back = MainView.Big(new FlatButton("Back", false)), next = MainView.Big(new FlatButton("NEXT", true));
+        const double TextSize = 16; // phone-readable body text
+        readonly UniformGrid progress = new UniformGrid { Rows = 1, Height = 4 };
         int step, seq; // seq: bumped on every step change, so late network replies for an old step are dropped
         string host;
         bool devModeDone, found, paired;
@@ -35,15 +38,17 @@ namespace Framenal
 
             back.Click += delegate { if (step == 0) finished(null); else Go(step - 1); };
             next.Click += delegate { if (step == StepNames.Length - 1) finished(this.host); else Go(step + 1); };
-            var nav = new DockPanel { Margin = new Thickness(0, 12, 0, 0) };
-            DockPanel.SetDock(next, Dock.Right);
-            nav.Children.Add(next);
+            // Phone layout: two big buttons sharing the bottom row, NEXT on the right under the thumb.
+            var nav = new Grid { ColumnDefinitions = new ColumnDefinitions("*,2*"), ColumnSpacing = 10, Margin = new Thickness(0, 12, 0, 0) };
+            foreach (var b in new[] { back, next }) { b.Width = double.NaN; b.Height = 52; b.HorizontalAlignment = HorizontalAlignment.Stretch; }
+            Grid.SetColumn(next, 1);
             nav.Children.Add(back);
-            back.HorizontalAlignment = HorizontalAlignment.Left;
+            nav.Children.Add(next);
 
-            var root = new DockPanel { Margin = new Thickness(18), MaxWidth = 720 }; // readable line length on tablets and landscape
-            var top = new StackPanel { Spacing = 4, Margin = new Thickness(0, 0, 0, 16),
-                Children = { Ui.Label("Framenal setup", Ui.Amber, true, Ui.HeadingSize), stepLabel } };
+            var root = new DockPanel { Margin = new Thickness(16, 12), MaxWidth = 720 }; // readable line length on tablets and landscape
+            stepLabel.FontSize = TextSize - 2;
+            var top = new StackPanel { Spacing = 6, Margin = new Thickness(0, 0, 0, 14),
+                Children = { Ui.Label("Framenal setup", Ui.Amber, true, 22), progress, stepLabel } };
             DockPanel.SetDock(top, Dock.Top);
             DockPanel.SetDock(nav, Dock.Bottom);
             root.Children.Add(top);
@@ -59,6 +64,9 @@ namespace Framenal
             seq++;
             content.Children.Clear();
             stepLabel.Text = "Step " + (s + 1) + " of " + StepNames.Length + ": " + StepNames[s];
+            progress.Children.Clear();
+            for (int i = 0; i < StepNames.Length; i++)
+                progress.Children.Add(new Border { Background = Ui.B(i <= s ? Ui.Amber : Ui.Line), Margin = new Thickness(0, 0, i < StepNames.Length - 1 ? 4 : 0, 0) });
             back.Text = s == 0 ? "Close" : "Back";
             next.Text = s == 0 ? "START" : s == StepNames.Length - 1 ? "FINISH" : "NEXT";
             if (s == 0) BuildWelcome();
@@ -77,8 +85,9 @@ namespace Framenal
 
         TextBlock Para(string text, Color color)
         {
-            var t = Ui.Label(text, color);
+            var t = Ui.Label(text, color, false, TextSize);
             t.TextWrapping = TextWrapping.Wrap;
+            t.LineHeight = TextSize * 1.4;
             content.Children.Add(t);
             return t;
         }
@@ -121,7 +130,8 @@ namespace Framenal
             var link = Para("Valve's guide: Steam Frame developer setup", Ui.Amber);
             link.TextDecorations = TextDecorations.Underline;
             link.PointerReleased += delegate { var l = TopLevel.GetTopLevel(this); if (l != null) l.Launcher.LaunchUriAsync(new Uri(DevGuide)); };
-            var cb = new CheckBox { Content = "I've turned on Developer Mode and set a password", Foreground = Ui.B(Ui.Text),
+            var cb = new CheckBox { Content = new TextBlock { Text = "I've turned on Developer Mode and set a password", TextWrapping = TextWrapping.Wrap,
+                                                              FontSize = TextSize, Foreground = Ui.B(Ui.Text) },
                                     IsChecked = devModeDone, MinHeight = MainView.Touch };
             cb.IsCheckedChanged += delegate { devModeDone = cb.IsChecked == true; UpdateNav(); };
             content.Children.Add(cb);
