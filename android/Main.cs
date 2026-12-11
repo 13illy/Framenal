@@ -74,7 +74,7 @@ namespace Framenal
                             stopBtn = Big(new FlatButton("Stop", false)), setupBtn = Big(new FlatButton("Setup", false)),
                             shellBtn = Big(new FlatButton("Shell", false)),
                             commandsBtn = Big(new FlatButton("Commands", false)),
-                            copyBtn = Big(new FlatButton("Copy", false)), clearBtn = Big(new FlatButton("Clear", false));
+                            copyBtn = Big(new FlatButton("COPY", true)), clearBtn = Big(new FlatButton("Clear", false));
         static readonly string CommandsPath = Path.Combine(Dir, "commands.txt");
         readonly StackPanel quick = new StackPanel { Spacing = 8 };
         readonly TextBox listEditor = new TextBox
@@ -128,7 +128,18 @@ namespace Framenal
 
             outputScroll.Content = output;
             outputScroll.Padding = new Thickness(10);
-            var outputBox = new Border { BorderBrush = Ui.B(Ui.LineAccent), BorderThickness = new Thickness(1), Child = outputScroll };
+            // Selecting output shows a COPY button over it, like Android's own text selection.
+            copyBtn.IsVisible = false;
+            copyBtn.HorizontalAlignment = HorizontalAlignment.Right;
+            copyBtn.VerticalAlignment = VerticalAlignment.Top;
+            copyBtn.Margin = new Thickness(0, 6, 6, 0);
+            output.PropertyChanged += delegate(object s, AvaloniaPropertyChangedEventArgs e)
+            {
+                if (e.Property == SelectableTextBlock.SelectionEndProperty || e.Property == SelectableTextBlock.SelectionStartProperty)
+                    copyBtn.IsVisible = !string.IsNullOrEmpty(output.SelectedText);
+            };
+            var outputBox = new Border { BorderBrush = Ui.B(Ui.LineAccent), BorderThickness = new Thickness(1),
+                                         Child = new Panel { Children = { outputScroll, copyBtn } } };
 
             var title = Row(new StackPanel { Orientation = Orientation.Horizontal, Children = {
                 Ui.Label("Framenal", Ui.Amber, true, Ui.HeadingSize), new Border { Width = 16 }, dot, status } },
@@ -139,7 +150,7 @@ namespace Framenal
             foreach (var b in new[] { runBtn, stopBtn, copyBtn, clearBtn, commandsBtn }) KeepsKeyboard(b);
             TextInputOptions.SetReturnKeyType(cmdBox, TextInputReturnKeyType.Go);
             var runButtons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right,
-                                              Children = { clearBtn, copyBtn, commandsBtn, stopBtn } };
+                                              Children = { clearBtn, commandsBtn, stopBtn } };
             runBtn.Width = 88;
             var bottom = new Grid { Margin = new Thickness(0, 10, 0, 0), ColumnSpacing = 8, RowSpacing = 8, Children = { runButtons, cmdBox, runBtn } };
 
@@ -171,13 +182,11 @@ namespace Framenal
                 Item("Cut", delegate { cmdBox.Cut(); }), Item("Select all", delegate { cmdBox.SelectAll(); }) });
             HoldForMenu(output, new MenuItem[] {
                 Item("Copy", delegate { output.Copy(); }), Item("Select all", delegate { output.SelectAll(); }) });
-            copyBtn.Click += async delegate
+            copyBtn.Click += delegate
             {
-                var clip = TopLevel.GetTopLevel(this)?.Clipboard;
-                string text = string.IsNullOrEmpty(output.SelectedText) ? output.Inlines.Text : output.SelectedText;
-                if (clip == null || string.IsNullOrEmpty(text)) return;
-                await clip.SetTextAsync(text);
-                Append(string.IsNullOrEmpty(output.SelectedText) ? "\n[copied all output]\n" : "\n[copied the selection]\n", Ui.Dim);
+                output.Copy();
+                output.ClearSelection();
+                copyBtn.IsVisible = false;
             };
             clearBtn.Click += delegate { output.Inlines.Clear(); };
             // Portrait stacks the title over the address and the command box over its buttons; landscape puts each pair
