@@ -13,6 +13,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Documents;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -67,8 +68,21 @@ namespace Framenal
         readonly Dot dot = new Dot { Margin = new Thickness(0, 0, 8, 0) };
         readonly TextBlock status = Ui.Label("not connected", Ui.Muted);
         readonly FlatButton connectBtn = Big(new FlatButton("CONNECT", true)), runBtn = Big(new FlatButton("RUN", true)),
-                            stopBtn = Big(new FlatButton("Stop", false)), setupBtn = Big(new FlatButton("Setup", false));
-        readonly WrapPanel quick = new WrapPanel();
+                            stopBtn = Big(new FlatButton("Stop", false)), setupBtn = Big(new FlatButton("Setup", false)),
+                            commandsBtn = Big(new FlatButton("Commands", false)), pasteBtn = Big(new FlatButton("Paste", false)),
+                            copyBtn = Big(new FlatButton("Copy", false)), clearBtn = Big(new FlatButton("Clear", false));
+        static readonly string CommandsPath = Path.Combine(Dir, "commands.txt");
+        readonly StackPanel quick = new StackPanel { Spacing = 8 };
+        readonly TextBox listEditor = new TextBox
+        {
+            FontFamily = Ui.Font, FontSize = Ui.UiSize, AcceptsReturn = true, TextWrapping = TextWrapping.NoWrap, IsVisible = false
+        };
+        readonly FlatButton editBtn = Big(new FlatButton("Edit list", false)), cancelEditBtn = Big(new FlatButton("Cancel", false));
+        readonly SplitView drawer = new SplitView
+        {
+            DisplayMode = SplitViewDisplayMode.Overlay, PanePlacement = SplitViewPanePlacement.Right, OpenPaneLength = 300,
+            PaneBackground = Ui.B(Ui.Bg), UseLightDismissOverlayMode = true
+        };
         CancellationTokenSource running;
         bool busy;
 
@@ -97,25 +111,21 @@ namespace Framenal
             cmdBox.KeyDown += delegate(object s, KeyEventArgs e) { if (e.Key == Key.Enter) { e.Handled = true; RunTyped(); } };
             hostBox.KeyDown += delegate(object s, KeyEventArgs e) { if (e.Key == Key.Enter) { e.Handled = true; Connect(); } };
 
-            foreach (var raw in QuickCommands.Default.Split('\n'))
-            {
-                var qc = QuickCommands.Parse(raw);
-                if (qc == null || qc.InWindow) continue; // shortcut: no terminal window on Android, so > commands are left out until there's a built-in terminal
-                var b = Big(new FlatButton(qc.Label, false) { Margin = new Thickness(0, 0, 8, 8) });
-                b.Click += delegate { RunCommand(qc.Command); };
-                quick.Children.Add(b);
-            }
+            editBtn.Click += delegate { if (listEditor.IsVisible) SaveList(); else EditList(); };
+            cancelEditBtn.Click += delegate { ShowList(); };
+            LoadQuickCommands();
 
             outputScroll.Content = output;
             outputScroll.Padding = new Thickness(10);
             var outputBox = new Border { BorderBrush = Ui.B(Ui.LineAccent), BorderThickness = new Thickness(1), Child = outputScroll };
 
             var title = Row(new StackPanel { Orientation = Orientation.Horizontal, Children = {
-                Ui.Label("Framenal", Ui.Amber, true, Ui.HeadingSize), new Border { Width = 16 }, dot, status } }, setupBtn);
-            var top = new StackPanel { Spacing = 10, Children = { title, Row(hostBox, connectBtn),
-                new ScrollViewer { Content = quick, MaxHeight = 2 * (Touch + 8) } } };
-            var bottom = Row(cmdBox, new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { runBtn, stopBtn } });
-            bottom.Margin = new Thickness(0, 10, 0, 0);
+                Ui.Label("Framenal", Ui.Amber, true, Ui.HeadingSize), new Border { Width = 16 }, dot, status } },
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { setupBtn, commandsBtn } });
+            var top = new StackPanel { Spacing = 10, Children = { title, Row(hostBox, connectBtn) } };
+            var bottom = new StackPanel { Spacing = 8, Margin = new Thickness(0, 10, 0, 0), Children = {
+                Row(cmdBox, pasteBtn),
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { runBtn, stopBtn, copyBtn, clearBtn } } } };
 
             var root = new DockPanel { Margin = new Thickness(14) };
             DockPanel.SetDock(top, Dock.Top);
@@ -124,14 +134,99 @@ namespace Framenal
             root.Children.Add(top);
             root.Children.Add(bottom);
             root.Children.Add(outputBox);
-            main = root;
-            Content = root;
+            // The quick commands live in a drawer on the right: swipe in from the right edge, or tap Commands.
+            var paneButtons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { editBtn, cancelEditBtn } };
+            cancelEditBtn.IsVisible = false;
+            var pane = new DockPanel { Margin = new Thickness(14) };
+            var paneTitle = Ui.Label("Quick commands", Ui.Amber, true, Ui.TitleSize);
+            paneTitle.Margin = new Thickness(0, 0, 0, 12);
+            DockPanel.SetDock(paneTitle, Dock.Top);
+            DockPanel.SetDock(paneButtons, Dock.Bottom);
+            paneButtons.Margin = new Thickness(0, 12, 0, 0);
+            pane.Children.Add(paneTitle);
+            pane.Children.Add(paneButtons);
+            pane.Children.Add(new Panel { Children = { new ScrollViewer { Content = quick }, listEditor } });
+            drawer.Pane = new Border { BorderBrush = Ui.B(Ui.LineAccent), BorderThickness = new Thickness(1, 0, 0, 0), Child = pane };
+            drawer.Content = root;
+            commandsBtn.Click += delegate { drawer.IsPaneOpen = true; };
+            root.GestureRecognizers.Add(new PullGestureRecognizer(PullDirection.RightToLeft));
+            root.PullGesture += delegate(object s, PullGestureEventArgs e) { if (e.Delta.X < -40) drawer.IsPaneOpen = true; };
+            pasteBtn.Click += async delegate
+            {
+                var clip = TopLevel.GetTopLevel(this)?.Clipboard;
+                var text = clip != null ? await clip.TryGetTextAsync() : null;
+                if (string.IsNullOrEmpty(text)) return;
+                cmdBox.Text = (cmdBox.Text ?? "") + text.TrimEnd('\n', '\r');
+                cmdBox.CaretIndex = cmdBox.Text.Length;
+            };
+            copyBtn.Click += async delegate
+            {
+                var clip = TopLevel.GetTopLevel(this)?.Clipboard;
+                string text = string.IsNullOrEmpty(output.SelectedText) ? output.Inlines.Text : output.SelectedText;
+                if (clip == null || string.IsNullOrEmpty(text)) return;
+                await clip.SetTextAsync(text);
+                Append(string.IsNullOrEmpty(output.SelectedText) ? "\n[copied all output]\n" : "\n[copied the selection]\n", Ui.Dim);
+            };
+            clearBtn.Click += delegate { output.Inlines.Clear(); };
+            main = drawer;
+            Content = drawer;
 
             Append("Framenal " + AppVersion.Current + " - runs commands on your Steam Frame over SSH.\n" +
                    "Put the phone on the same Wi-Fi as the headset, type the headset's IP address and tap Connect.\n" +
                    "(On the headset: Settings > Developer, with Developer Mode on.)\n", Ui.Muted);
             if (!settings.SetupDone) OpenSetup(0);
             else if (hostBox.Text.Length > 0) Connect();
+        }
+
+        // commands.txt in the app's own storage, written with the default list the first time.
+        void LoadQuickCommands()
+        {
+            quick.Children.Clear();
+            List<QuickCommand> list;
+            try { list = QuickCommands.Load(CommandsPath); }
+            catch (Exception ex) { Append("Couldn't read the quick commands: " + ex.Message + "\n", Ui.ErrText); return; }
+            foreach (var qc in list)
+            {
+                var b = Big(new FlatButton(qc.Label, false) { AlignLeft = true, HorizontalAlignment = HorizontalAlignment.Stretch });
+                b.Width = double.NaN;
+                var item = qc;
+                IDisposable confirmTimer = null;
+                b.Click += delegate
+                {
+                    // ! commands ask first: the first tap arms the button for 3 seconds, the second runs it.
+                    if (item.Confirm && confirmTimer == null)
+                    {
+                        b.Text = "Tap again: " + item.Label;
+                        confirmTimer = DispatcherTimer.RunOnce(delegate { b.Text = item.Label; confirmTimer = null; }, TimeSpan.FromSeconds(3));
+                        return;
+                    }
+                    if (confirmTimer != null) { confirmTimer.Dispose(); confirmTimer = null; b.Text = item.Label; }
+                    drawer.IsPaneOpen = false;
+                    RunCommand(item.Command);
+                };
+                quick.Children.Add(b);
+            }
+        }
+
+        void EditList()
+        {
+            try { listEditor.Text = File.ReadAllText(CommandsPath); } catch { listEditor.Text = QuickCommands.DefaultFileText(); }
+            listEditor.IsVisible = cancelEditBtn.IsVisible = true;
+            editBtn.Text = "Save";
+        }
+
+        void SaveList()
+        {
+            try { File.WriteAllText(CommandsPath, listEditor.Text ?? ""); }
+            catch (Exception ex) { Append("Couldn't save the quick commands: " + ex.Message + "\n", Ui.ErrText); return; }
+            LoadQuickCommands();
+            ShowList();
+        }
+
+        void ShowList()
+        {
+            listEditor.IsVisible = cancelEditBtn.IsVisible = false;
+            editBtn.Text = "Edit list";
         }
 
         // Swaps the screen for the setup wizard; it comes back with the headset's address once paired.
