@@ -16,6 +16,7 @@ using Avalonia.Interactivity;
 using Avalonia.Controls.Documents;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
+using Avalonia.Input.TextInput;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -98,8 +99,14 @@ namespace Framenal
             var box = Ui.MakeInput(Ui.CmdSize);
             box.Height = box.MinHeight = Touch;
             box.PlaceholderText = placeholder;
+            // Commands, not prose: no auto-capitals or autocorrect from the phone keyboard.
+            TextInputOptions.SetAutoCapitalization(box, false);
+            TextInputOptions.SetShowSuggestions(box, false);
             return box;
         }
+
+        // A button that leaves focus (and so the phone keyboard) where it is, for buttons used while typing.
+        public static FlatButton KeepsKeyboard(FlatButton b) { b.Focusable = false; return b; }
 
         public MainView()
         {
@@ -129,6 +136,8 @@ namespace Framenal
             var hostRow = Row(hostBox, connectBtn);
             var top = new Grid { Children = { title, hostRow } };
             // Right-handed: everyday buttons sit bottom right under the thumb, RUN in the corner, Stop next to it.
+            foreach (var b in new[] { runBtn, stopBtn, copyBtn, clearBtn, commandsBtn }) KeepsKeyboard(b);
+            TextInputOptions.SetReturnKeyType(cmdBox, TextInputReturnKeyType.Go);
             var runButtons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right,
                                               Children = { clearBtn, copyBtn, commandsBtn, stopBtn } };
             runBtn.Width = 88;

@@ -86,7 +86,7 @@ namespace Framenal
 
         static FlatButton ExtraKey(string text, Action act)
         {
-            var b = MainView.Big(new FlatButton(text, false) { Margin = new Thickness(0, 0, 6, 6) });
+            var b = MainView.KeepsKeyboard(MainView.Big(new FlatButton(text, false) { Margin = new Thickness(0, 0, 6, 6) }));
             b.Click += delegate { act(); };
             return b;
         }
