@@ -1,0 +1,220 @@
+// Framenal for Android: the first-run setup wizard, the phone version of the PC apps' wizard
+// (no "set up this computer" step: the app makes its own key and needs no ssh settings).
+using System;
+using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Threading;
+using Renci.SshNet.Common;
+
+namespace Framenal
+{
+    class Wizard : UserControl
+    {
+        static readonly string[] StepNames = { "Welcome", "Developer Mode", "Find the headset", "Pair this phone", "Done" };
+        public const string DevGuide = "https://partner.steamgames.com/doc/steamhardware/steamframe/setup";
+
+        readonly Remote remote;
+        readonly Action<string> finished; // called with the host, or null if the user closed setup
+        readonly StackPanel content = new StackPanel { Spacing = 12 };
+        readonly TextBlock stepLabel = Ui.Label("", Ui.Muted);
+        readonly FlatButton back = MainView.Big(new FlatButton("Back", false)), next = MainView.Big(new FlatButton("NEXT", true));
+        int step, seq; // seq: bumped on every step change, so late network replies for an old step are dropped
+        string host;
+        bool devModeDone, found, paired;
+
+        public Wizard(Remote remote, string host, int startStep, Action<string> finished)
+        {
+            this.remote = remote;
+            this.host = host.Length > 0 ? host : "frame.local";
+            this.finished = finished;
+            Background = Ui.B(Ui.Bg);
+
+            back.Click += delegate { if (step == 0) finished(null); else Go(step - 1); };
+            next.Click += delegate { if (step == StepNames.Length - 1) finished(this.host); else Go(step + 1); };
+            var nav = new DockPanel { Margin = new Thickness(0, 12, 0, 0) };
+            DockPanel.SetDock(next, Dock.Right);
+            nav.Children.Add(next);
+            nav.Children.Add(back);
+            back.HorizontalAlignment = HorizontalAlignment.Left;
+
+            var root = new DockPanel { Margin = new Thickness(18) };
+            var top = new StackPanel { Spacing = 4, Margin = new Thickness(0, 0, 0, 16),
+                Children = { Ui.Label("Framenal setup", Ui.Amber, true, Ui.HeadingSize), stepLabel } };
+            DockPanel.SetDock(top, Dock.Top);
+            DockPanel.SetDock(nav, Dock.Bottom);
+            root.Children.Add(top);
+            root.Children.Add(nav);
+            root.Children.Add(new ScrollViewer { Content = content });
+            Content = root;
+            Go(startStep);
+        }
+
+        void Go(int s)
+        {
+            step = s;
+            seq++;
+            content.Children.Clear();
+            stepLabel.Text = "Step " + (s + 1) + " of " + StepNames.Length + ": " + StepNames[s];
+            back.Text = s == 0 ? "Close" : "Back";
+            next.Text = s == 0 ? "START" : s == StepNames.Length - 1 ? "FINISH" : "NEXT";
+            if (s == 0) BuildWelcome();
+            if (s == 1) BuildDevMode();
+            if (s == 2) BuildFind();
+            if (s == 3) BuildPair();
+            if (s == 4) Para("All set. This phone logs in to the headset at " + host + " without a password.\n\n" +
+                             "Tap a quick command or type your own. You can run setup again from the Setup button.", Ui.Text);
+            UpdateNav();
+        }
+
+        void UpdateNav()
+        {
+            next.IsEnabled = step == 1 ? devModeDone : step == 2 ? found : step == 3 ? paired : true;
+        }
+
+        TextBlock Para(string text, Color color)
+        {
+            var t = Ui.Label(text, color);
+            t.TextWrapping = TextWrapping.Wrap;
+            content.Children.Add(t);
+            return t;
+        }
+
+        static void Set(TextBlock t, Color color, string text)
+        {
+            t.Text = text;
+            t.Foreground = Ui.B(color);
+            t.IsVisible = true;
+        }
+
+        // Runs network work off the UI thread; done runs on the UI thread unless the step changed meanwhile.
+        void OffThread<T>(Func<T> work, Action<T, Exception> done)
+        {
+            int mine = seq;
+            Task.Run(delegate
+            {
+                T result = default(T);
+                Exception error = null;
+                try { result = work(); } catch (Exception ex) { error = ex; }
+                Dispatcher.UIThread.Post(delegate { if (mine == seq) done(result, error); });
+            });
+        }
+
+        void BuildWelcome()
+        {
+            Para("Framenal sends commands to your Steam Frame's Linux terminal over SSH, a secure remote login. " +
+                 "This connects this phone to the headset. It takes a couple of minutes:", Ui.Text);
+            Para("1. Turn on Developer Mode on the headset\n2. Find the headset on your Wi-Fi\n3. Pair this phone with the headset password",
+                 Ui.Muted);
+        }
+
+        void BuildDevMode()
+        {
+            Para("On the headset, do this once:", Ui.Text);
+            Para("1. Open Steam Settings > System.\n\n" +
+                 "2. Turn on Developer Mode. This allows SSH, adb and remote desktop.\n\n" +
+                 "3. In the list on the left, scroll down to Developer. Near the bottom of that page, choose Set User Password.\n\n" +
+                 "4. Pick a password and remember it. You'll type it once in a later step.", Ui.Text);
+            var link = Para("Valve's guide: Steam Frame developer setup", Ui.Amber);
+            link.TextDecorations = TextDecorations.Underline;
+            link.PointerReleased += delegate { var l = TopLevel.GetTopLevel(this); if (l != null) l.Launcher.LaunchUriAsync(new Uri(DevGuide)); };
+            var cb = new CheckBox { Content = "I've turned on Developer Mode and set a password", Foreground = Ui.B(Ui.Text),
+                                    IsChecked = devModeDone, MinHeight = MainView.Touch };
+            cb.IsCheckedChanged += delegate { devModeDone = cb.IsChecked == true; UpdateNav(); };
+            content.Children.Add(cb);
+        }
+
+        void BuildFind()
+        {
+            Para("Make sure the headset is on and on the same Wi-Fi as this phone. Its network name is \"frame\" " +
+                 "unless you changed it in Steam Settings > System > Hostname.", Ui.Text);
+            var box = MainView.Input("Name or IP address");
+            box.Text = host;
+            var search = MainView.Big(new FlatButton("Search", false));
+            content.Children.Add(MainView.Row(box, search));
+            var s1 = Para("", Ui.Muted);
+            var hint = Para("", Ui.Muted);
+            Action go = delegate
+            {
+                string input = (box.Text ?? "").Trim();
+                found = false;
+                UpdateNav();
+                hint.IsVisible = false;
+                if (!Ssh.IsSafeHost(input) || input.Contains("@"))
+                {
+                    Set(s1, Ui.ErrText, "\"" + input + "\" doesn't look like a host name or IP address, like frame.local or 192.168.1.50.");
+                    return;
+                }
+                Set(s1, Ui.Amber, "Looking for " + input + " ...");
+                seq++; // a newer search wins over an older one still running
+                OffThread(() => Ssh.FindHost(Ssh.SearchNames(input)), (r, error) =>
+                {
+                    if (r == null || r.Ip == null)
+                    {
+                        Set(s1, Ui.ErrText, "Couldn't find \"" + input + "\" on the network.");
+                        Set(hint, Ui.Muted, "Check the headset is awake and on the same Wi-Fi, then tap Search. If it still isn't found, " +
+                            "type its IP address instead: it's in the headset's Wi-Fi settings, or your router's list of devices.");
+                    }
+                    else if (!r.PortOpen)
+                    {
+                        Set(s1, Ui.ErrText, "Found " + r.Name + " at " + r.Ip + ", but it isn't accepting SSH connections.");
+                        Set(hint, Ui.Muted, "Check Developer Mode is on (previous step), then tap Search again.");
+                    }
+                    else
+                    {
+                        Set(s1, Ui.Green, "Found " + r.Name + " at " + r.Ip + ". SSH is answering.");
+                        host = r.Ip; // the IP, since a phone may not resolve the name again later (e.g. .local on older Android)
+                        found = true;
+                        UpdateNav();
+                    }
+                });
+            };
+            search.Click += delegate { go(); };
+            box.KeyDown += delegate(object s, KeyEventArgs e) { if (e.Key == Key.Enter) { e.Handled = true; go(); } };
+            go();
+        }
+
+        void BuildPair()
+        {
+            var st = Para("Checking whether this phone can already log in...", Ui.Amber);
+            var info = Para("Type the headset password you set in step 2 and tap Pair. It's used once to add this phone's own key " +
+                            "to the headset, and it's never stored. After that, the phone logs in with the key.", Ui.Text);
+            var pass = MainView.Input("Headset password");
+            pass.PasswordChar = '•';
+            var pair = MainView.Big(new FlatButton("PAIR", true));
+            var row = MainView.Row(pass, pair);
+            content.Children.Add(row);
+            var result = Para("", Ui.Muted);
+            info.IsVisible = row.IsVisible = result.IsVisible = false;
+
+            OffThread(() => { remote.Connect(host); return true; }, (ok, error) =>
+            {
+                if (error == null) { Set(st, Ui.Green, "Already paired: this phone logs in to the headset without a password."); paired = true; UpdateNav(); return; }
+                st.IsVisible = false;
+                info.IsVisible = row.IsVisible = true;
+                pass.Focus();
+            });
+
+            Action go = delegate
+            {
+                string password = pass.Text ?? "";
+                if (password.Length == 0) return;
+                pass.Text = "";
+                pair.IsEnabled = false;
+                Set(result, Ui.Amber, "Pairing...");
+                OffThread(() => { remote.InstallKey(host, password); remote.Connect(host); return true; }, (ok, error) =>
+                {
+                    pair.IsEnabled = true;
+                    if (error == null) { Set(result, Ui.Green, "Done: this phone now logs in without a password."); paired = true; UpdateNav(); }
+                    else if (error is SshAuthenticationException) Set(result, Ui.ErrText, "The headset said the password is wrong. Check it on the headset (Developer > Set User Password) and try again.");
+                    else Set(result, Ui.ErrText, "That didn't work: " + error.Message);
+                });
+            };
+            pair.Click += delegate { go(); };
+            pass.KeyDown += delegate(object s, KeyEventArgs e) { if (e.Key == Key.Enter) { e.Handled = true; go(); } };
+        }
+    }
+}

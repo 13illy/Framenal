@@ -51,14 +51,14 @@ namespace Framenal
 
     class MainView : UserControl
     {
-        const double Touch = 44; // Android's minimum comfortable touch height, in dp
+        public const double Touch = 44; // Android's minimum comfortable touch height, in dp
 
         static readonly string Dir = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         static readonly string SettingsPath = Path.Combine(Dir, "settings.txt");
 
         readonly Remote remote = new Remote(Dir);
         readonly Settings settings = Settings.Load(SettingsPath);
-        readonly TextBox hostBox = Ui.MakeInput(Ui.CmdSize), cmdBox = Ui.MakeInput(Ui.CmdSize), passBox = Ui.MakeInput(Ui.CmdSize);
+        readonly TextBox hostBox = Input("Headset IP address, e.g. 192.168.1.50"), cmdBox = Input("Type a command");
         readonly SelectableTextBlock output = new SelectableTextBlock
         {
             FontFamily = Ui.Font, FontSize = Ui.MonoSize, Foreground = Ui.B(Ui.Text), TextWrapping = TextWrapping.Wrap
@@ -67,27 +67,31 @@ namespace Framenal
         readonly Dot dot = new Dot { Margin = new Thickness(0, 0, 8, 0) };
         readonly TextBlock status = Ui.Label("not connected", Ui.Muted);
         readonly FlatButton connectBtn = Big(new FlatButton("CONNECT", true)), runBtn = Big(new FlatButton("RUN", true)),
-                            stopBtn = Big(new FlatButton("Stop", false)), pairBtn = Big(new FlatButton("PAIR", true));
-        readonly StackPanel pairRow = new StackPanel { Spacing = 8, IsVisible = false };
+                            stopBtn = Big(new FlatButton("Stop", false)), setupBtn = Big(new FlatButton("Setup", false));
         readonly WrapPanel quick = new WrapPanel();
         CancellationTokenSource running;
         bool busy;
 
-        static FlatButton Big(FlatButton b) { b.Height = Touch; return b; }
+        readonly Control main;
+
+        public static FlatButton Big(FlatButton b) { b.Height = Touch; return b; }
+
+        public static TextBox Input(string placeholder)
+        {
+            var box = Ui.MakeInput(Ui.CmdSize);
+            box.Height = box.MinHeight = Touch;
+            box.PlaceholderText = placeholder;
+            return box;
+        }
 
         public MainView()
         {
             Background = Ui.B(Ui.Bg);
-            foreach (var box in new[] { hostBox, cmdBox, passBox }) box.Height = box.MinHeight = Touch;
-            hostBox.PlaceholderText = "Headset IP address, e.g. 192.168.1.50";
             hostBox.Text = settings.Host == "frame" ? "" : settings.Host; // "frame" is the PC apps' ssh shortcut; no shortcut here
-            cmdBox.PlaceholderText = "Type a command";
-            passBox.PlaceholderText = "Headset password";
-            passBox.PasswordChar = '•';
             stopBtn.IsEnabled = false;
 
             connectBtn.Click += delegate { Connect(); };
-            pairBtn.Click += delegate { Pair(); };
+            setupBtn.Click += delegate { OpenSetup(0); };
             runBtn.Click += delegate { RunTyped(); };
             stopBtn.Click += delegate { if (running != null) running.Cancel(); };
             cmdBox.KeyDown += delegate(object s, KeyEventArgs e) { if (e.Key == Key.Enter) { e.Handled = true; RunTyped(); } };
@@ -102,18 +106,13 @@ namespace Framenal
                 quick.Children.Add(b);
             }
 
-            pairRow.Children.Add(Ui.Label("The headset doesn't know this phone yet. Type the password you set on the headset " +
-                "(Settings > Developer > Set User Password). It's used once to add this phone's key, and never stored.", Ui.Amber));
-            ((TextBlock)pairRow.Children[0]).TextWrapping = TextWrapping.Wrap;
-            pairRow.Children.Add(Row(passBox, pairBtn));
-
             outputScroll.Content = output;
             outputScroll.Padding = new Thickness(10);
             var outputBox = new Border { BorderBrush = Ui.B(Ui.LineAccent), BorderThickness = new Thickness(1), Child = outputScroll };
 
-            var title = new StackPanel { Orientation = Orientation.Horizontal, Children = {
-                Ui.Label("Framenal", Ui.Amber, true, Ui.HeadingSize), new Border { Width = 16 }, dot, status } };
-            var top = new StackPanel { Spacing = 10, Children = { title, Row(hostBox, connectBtn), pairRow,
+            var title = Row(new StackPanel { Orientation = Orientation.Horizontal, Children = {
+                Ui.Label("Framenal", Ui.Amber, true, Ui.HeadingSize), new Border { Width = 16 }, dot, status } }, setupBtn);
+            var top = new StackPanel { Spacing = 10, Children = { title, Row(hostBox, connectBtn),
                 new ScrollViewer { Content = quick, MaxHeight = 2 * (Touch + 8) } } };
             var bottom = Row(cmdBox, new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { runBtn, stopBtn } });
             bottom.Margin = new Thickness(0, 10, 0, 0);
@@ -125,15 +124,30 @@ namespace Framenal
             root.Children.Add(top);
             root.Children.Add(bottom);
             root.Children.Add(outputBox);
+            main = root;
             Content = root;
 
             Append("Framenal " + AppVersion.Current + " - runs commands on your Steam Frame over SSH.\n" +
                    "Put the phone on the same Wi-Fi as the headset, type the headset's IP address and tap Connect.\n" +
                    "(On the headset: Settings > Developer, with Developer Mode on.)\n", Ui.Muted);
-            if (hostBox.Text.Length > 0) Connect();
+            if (!settings.SetupDone) OpenSetup(0);
+            else if (hostBox.Text.Length > 0) Connect();
         }
 
-        static DockPanel Row(Control fill, Control right)
+        // Swaps the screen for the setup wizard; it comes back with the headset's address once paired.
+        void OpenSetup(int startStep)
+        {
+            Content = new Wizard(remote, Host, startStep, delegate(string host)
+            {
+                Content = main;
+                if (host == null) return;
+                hostBox.Text = host;
+                settings.SetupDone = true;
+                Connect();
+            });
+        }
+
+        public static DockPanel Row(Control fill, Control right)
         {
             var row = new DockPanel();
             DockPanel.SetDock(right, Dock.Right);
@@ -165,8 +179,7 @@ namespace Framenal
             catch (SshAuthenticationException)
             {
                 SetStatus("needs pairing", Ui.Red);
-                pairRow.IsVisible = true;
-                passBox.Focus();
+                OpenSetup(3);
             }
             catch (Exception ex)
             {
@@ -186,21 +199,7 @@ namespace Framenal
             if (await Work("connecting...", delegate { remote.Connect(host); }))
             {
                 SetStatus("connected", Ui.Green);
-                pairRow.IsVisible = false;
                 RunCommand(SshRun.TestCommand);
-            }
-        }
-
-        async void Pair()
-        {
-            string host = Host, password = passBox.Text ?? "";
-            if (password.Length == 0) return;
-            passBox.Text = "";
-            if (await Work("pairing...", delegate { remote.InstallKey(host, password); }))
-            {
-                Append("This phone is paired: it logs in to the headset without a password now.\n", Ui.Green);
-                pairRow.IsVisible = false;
-                Connect();
             }
         }
 
