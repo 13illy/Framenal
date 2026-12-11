@@ -74,7 +74,8 @@ namespace Framenal
                             stopBtn = Big(new FlatButton("Stop", false)), setupBtn = Big(new FlatButton("Setup", false)),
                             shellBtn = Big(new FlatButton("Shell", false)),
                             commandsBtn = Big(new FlatButton("Commands", false)),
-                            copyBtn = Big(new FlatButton("COPY", true)), clearBtn = Big(new FlatButton("Clear", false));
+                            copyBtn = Big(new FlatButton("COPY", true)), clearBtn = Big(new FlatButton("Clear", false)),
+                            updateBtn = Big(new FlatButton("Update", true) { IsVisible = false });
         static readonly string CommandsPath = Path.Combine(Dir, "commands.txt");
         readonly StackPanel quick = new StackPanel { Spacing = 8 };
         readonly TextBox listEditor = new TextBox
@@ -156,7 +157,7 @@ namespace Framenal
 
             var title = Row(new StackPanel { Orientation = Orientation.Horizontal, Children = {
                 Ui.Label("Framenal", Ui.Amber, true, Ui.HeadingSize), new Border { Width = 16 }, dot, status } },
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { shellBtn, setupBtn } });
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { updateBtn, shellBtn, setupBtn } });
             var hostRow = Row(hostBox, connectBtn);
             var top = new Grid { Children = { title, hostRow } };
             // Right-handed: everyday buttons sit bottom right under the thumb, RUN in the corner, Stop next to it.
@@ -226,8 +227,39 @@ namespace Framenal
             Append("Framenal " + AppVersion.Current + " - runs commands on your Steam Frame over SSH.\n" +
                    "Put the phone on the same Wi-Fi as the headset, type the headset's IP address and tap Connect.\n" +
                    "(On the headset: Settings > Developer, with Developer Mode on.)\n", Ui.Muted);
+            if (settings.AutoUpdateCheck) CheckForUpdate();
             if (!settings.SetupDone) OpenSetup(0);
             else if (hostBox.Text.Length > 0) Connect();
+        }
+
+        // Asks GitHub for the newest Android release (tag android-vX.Y.Z, pre-releases too). If it's newer, an Update button
+        // opens its page, where the APK downloads; Android itself installs it over this one.
+        async void CheckForUpdate()
+        {
+            try
+            {
+                string json;
+                using (var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(15) })
+                {
+                    http.DefaultRequestHeaders.UserAgent.ParseAdd("Framenal-Android/" + AppVersion.Current);
+                    json = await http.GetStringAsync("https://api.github.com/repos/" + Updater.Repo + "/releases?per_page=30");
+                }
+                foreach (var r in (List<object>)MiniJson.Parse(json))
+                {
+                    var rel = (Dictionary<string, object>)r;
+                    string tag = rel["tag_name"] as string ?? "";
+                    if (!tag.StartsWith("android-v")) continue; // the newest Android release comes first
+                    string version = tag.Substring(9);
+                    if (Updater.Compare(version, AppVersion.Current) <= 0) return;
+                    string page = rel["html_url"] as string;
+                    updateBtn.Text = "Update " + version;
+                    updateBtn.Click += delegate { var t = TopLevel.GetTopLevel(this); if (t != null) t.Launcher.LaunchUriAsync(new Uri(page)); };
+                    updateBtn.IsVisible = true;
+                    Append("Framenal for Android " + version + " is out. Tap Update to download it.\n", Ui.Amber);
+                    return;
+                }
+            }
+            catch { } // shortcut: no network or GitHub down means no hint this time; it checks again next launch
         }
 
         // Swipe left from the right side of the screen to open the drawer, swipe right to close it. The open swipe starts

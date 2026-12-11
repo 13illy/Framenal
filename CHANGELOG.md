@@ -5,7 +5,7 @@ and Framenal shows them in its update prompt). The version number lives in VERSI
 
 ## Unreleased
 
-- Android: a test APK for phones (connect, pair with the headset password once, quick commands, typed commands, Stop). See android/README.md.
+- Android preview: Framenal for phones. Setup wizard, pairing with the headset password once, quick commands in a swipe-in drawer, typed commands with Stop, and a real terminal with a key bar and an up/down scroll wheel. See android/README.md.
 
 ## 1.2.0
 

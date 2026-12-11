@@ -10,9 +10,10 @@
     <RootNamespace>Framenal</RootNamespace>
     <ApplicationId>io.github.x13illy.framenal</ApplicationId>
     <ApplicationTitle>Framenal</ApplicationTitle>
-    <FramenalVersion>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\VERSION').Trim())</FramenalVersion>
+    <FramenalVersion>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)VERSION').Trim())</FramenalVersion>
     <ApplicationDisplayVersion>$(FramenalVersion)</ApplicationDisplayVersion>
-    <ApplicationVersion>1</ApplicationVersion>
+    <!-- Android's own version (android/VERSION, released as tag android-vX.Y.Z); versionCode must grow with every release -->
+    <ApplicationVersion>$([MSBuild]::Add($([MSBuild]::Add($([MSBuild]::Multiply($([System.Version]::Parse($(FramenalVersion)).Major), 10000)), $([MSBuild]::Multiply($([System.Version]::Parse($(FramenalVersion)).Minor), 100)))), $([System.Version]::Parse($(FramenalVersion)).Build)))</ApplicationVersion>
     <NoWarn>CA1416;SYSLIB0014;CA1422</NoWarn>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
