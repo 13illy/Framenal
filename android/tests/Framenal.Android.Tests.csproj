@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\Remote.cs" Link="Remote.cs" />
+    <Compile Include="..\Prompts.cs" Link="Prompts.cs" />
     <Compile Include="..\..\src\Core.cs" Link="Core.cs" />
     <PackageReference Include="SSH.NET" Version="2026.0.1" />
     <PackageReference Include="XtermSharp" Version="1.0.0-alpha.10" />

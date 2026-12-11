@@ -24,6 +24,15 @@ namespace Framenal
             Assert(Remote.TrustHostKey(known, "h", "A"), "same key trusted");
             Assert(!Remote.TrustHostKey(known, "h", "B"), "changed key refused");
 
+            Assert(Prompts.IsPassword("[sudo] password for steamos: "), "sudo prompt");
+            Assert(Prompts.IsPassword("Enter passphrase for key '/x':"), "passphrase");
+            Assert(!Prompts.IsPassword("steamos@frame:~$ echo password"), "not a prompt");
+            Assert(string.Join(",", Prompts.Choices("Do you want to continue? [Y/n] ")) == "y,n", "Y/n");
+            Assert(string.Join(",", Prompts.Choices("Are you sure you want to continue connecting (yes/no/[fingerprint])? ")) == "yes,no,fingerprint", "yes/no/fp");
+            Assert(string.Join(",", Prompts.Choices("Proceed (y/N)?")) == "y,n", "y/N");
+            Assert(Prompts.Choices("steamos@frame:~$ ls a/b").Count == 0, "path isn't a choice");
+            Assert(Prompts.Choices("[sudo] password for steamos:").Count == 0, "no slash, no choice");
+
             if (args.Length == 2)
             {
                 remote.InstallKey(args[0], args[1]);

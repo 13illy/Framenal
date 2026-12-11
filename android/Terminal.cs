@@ -27,6 +27,8 @@ namespace Framenal
         readonly TextBox input = MainView.Input("Type here (sent as you type)");
         readonly FlatButton ctrlBtn;
         ShellStream shell;
+        readonly WrapPanel choices = new WrapPanel { IsVisible = false };
+        string shownChoices = "";
         int lastLength;
         bool ctrl;
 
@@ -71,7 +73,8 @@ namespace Framenal
             close.Click += delegate { Close(); };
             var title = MainView.Row(Ui.Label(command == null ? host + ": shell" : host + " $ " + command, Ui.Amber, true), close);
 
-            var bottom = new StackPanel { Spacing = 6, Margin = new Thickness(0, 8, 0, 0), Children = { keys, input } };
+            var bottom = new StackPanel { Spacing = 6, Margin = new Thickness(0, 8, 0, 0), Children = { choices, keys, input } };
+            view.Changed += OnScreenChanged;
             var root = new DockPanel { Margin = new Thickness(8) };
             DockPanel.SetDock(title, Dock.Top);
             DockPanel.SetDock(bottom, Dock.Bottom);
@@ -116,6 +119,7 @@ namespace Framenal
         void OnTyped()
         {
             string t = input.Text ?? "";
+            view.Preview = input.PasswordChar != '\0' ? new string('•', t.Length) : t; // what you type shows at the cursor too
             if (t.Contains('\n')) { input.Text = t.Replace("\r", "").Replace("\n", ""); SendLine("\r"); return; } // some keyboards type Enter as text
             int caret = input.CaretIndex;
             bool added = t.Length == lastLength + 1 && caret > 0 && caret <= t.Length;
@@ -128,6 +132,31 @@ namespace Framenal
             input.Text = t.Remove(caret - 1, 1);
             input.CaretIndex = caret - 1;
             Send(((char)(char.ToUpperInvariant(letter) - 64)).ToString());
+        }
+
+        // After each screen update: hide typing at a password prompt, and offer buttons for a choice like [Y/n].
+        void OnScreenChanged()
+        {
+            string line = view.CursorLine();
+            bool secret = Prompts.IsPassword(line);
+            if (secret != (input.PasswordChar != '\0'))
+            {
+                input.PasswordChar = secret ? '•' : '\0';
+                TextInputOptions.SetIsSensitive(input, secret);
+                OnTyped();
+            }
+            var opts = Prompts.Choices(line);
+            string key = string.Join("/", opts);
+            if (key == shownChoices) return;
+            shownChoices = key;
+            choices.Children.Clear();
+            foreach (var o in opts)
+            {
+                var answer = o;
+                choices.Children.Add(ExtraKey(answer, delegate { input.Text = ""; Send(answer + "\r"); }));
+                ((FlatButton)choices.Children[choices.Children.Count - 1]).Primary = true;
+            }
+            choices.IsVisible = opts.Count > 0;
         }
 
         // Sends the line in the box (if any) followed by key, e.g. Enter or Tab (for completion), and empties the box.
@@ -184,7 +213,23 @@ namespace Framenal
             ch = Math.Ceiling(ft.Height);
         }
 
-        public void Feed(byte[] data) { Dispatcher.UIThread.Post(delegate { Term.Feed(data, data.Length); Redraw(); }); }
+        public event Action Changed;
+        string preview = "";
+
+        // Text typed in the box but not sent yet, drawn at the cursor so it reads like typing in the terminal.
+        public string Preview { get { return preview; } set { preview = value ?? ""; Redraw(); } }
+
+        public void Feed(byte[] data)
+        {
+            Dispatcher.UIThread.Post(delegate { Term.Feed(data, data.Length); Redraw(); if (Changed != null) Changed(); });
+        }
+
+        // The cursor's line, up to the cursor: where a prompt like "Password:" or "[Y/n]" would be.
+        public string CursorLine()
+        {
+            var buf = Term.Buffer;
+            return buf.Lines[buf.YBase + buf.Y].TranslateToString(true, 0, buf.X).ToString();
+        }
         public void Feed(string text) { Feed(Encoding.UTF8.GetBytes(text)); }
 
         void Redraw()
@@ -344,8 +389,16 @@ namespace Framenal
                     g.DrawText(ft, rect.TopLeft);
                 }
             }
-            if (!Term.CursorHidden && buf.YBase == buf.YDisp)
-                g.FillRectangle(new SolidColorBrush(Ui.Amber, 0.6), new Rect(4 + buf.X * cw, 4 + buf.Y * ch, cw, ch));
+            if (buf.YBase != buf.YDisp) return;
+            double px = 4 + buf.X * cw, py = 4 + buf.Y * ch;
+            if (preview.Length > 0)
+            {
+                var ft = new FormattedText(preview, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, face, size, Ui.B(Ui.Amber));
+                g.FillRectangle(Ui.B(Ui.Bg), new Rect(px, py, Math.Max(ft.Width, cw), ch));
+                g.DrawText(ft, new Point(px, py));
+                px += preview.Length * cw;
+            }
+            if (!Term.CursorHidden) g.FillRectangle(new SolidColorBrush(Ui.Amber, 0.6), new Rect(px, py, cw, ch));
         }
 
         public string ScreenText()
