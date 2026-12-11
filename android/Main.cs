@@ -301,7 +301,7 @@ namespace Framenal
                         return;
                     }
                     if (confirmTimer != null) { confirmTimer.Dispose(); confirmTimer = null; b.Text = item.Label; }
-                    drawer.IsPaneOpen = false;
+                    if (drawer.DisplayMode == SplitViewDisplayMode.Overlay) drawer.IsPaneOpen = false; // tablets keep it open
                     if (item.InWindow) OpenTerminal(item.Command); else RunCommand(item.Command);
                 };
                 quick.Children.Add(b);
@@ -466,14 +466,22 @@ namespace Framenal
         void RunTyped()
         {
             var command = (cmdBox.Text ?? "").Trim();
-            if (command.Length == 0) return;
+            if (command.Length == 0 || !Ready()) return; // keep the text if it can't run yet
             cmdBox.Text = "";
             RunCommand(command);
         }
 
+        // Says why a command can't start yet, instead of dropping it.
+        bool Ready()
+        {
+            if (running == null && !busy) return true;
+            Append(busy ? "Still connecting. Try again in a moment.\n" : "A command is still running. Tap Stop first, or wait.\n", Ui.Muted);
+            return false;
+        }
+
         async void RunCommand(string command)
         {
-            if (running != null) return;
+            if (!Ready()) return;
             string why = TtyDetect.Reason(command);
             if (why != null)
             {
@@ -507,16 +515,32 @@ namespace Framenal
             }
         }
 
-        // Safe from any thread.
+        // Safe from any thread. Lines queue up and land in one UI update, so a flood of output doesn't freeze the screen.
+        readonly List<(string, Color)> pending = new List<(string, Color)>();
+
         void Append(string text, Color color)
         {
+            lock (pending)
+            {
+                pending.Add((text, color));
+                if (pending.Count > 1) return; // an update is already on its way
+            }
             Dispatcher.UIThread.Post(delegate
             {
-                output.Inlines.Add(new Run(text) { Foreground = Ui.B(color) });
-                // shortcut: drops the oldest output past 2000 runs; the PC apps trim by characters, which matters only for huge logs
+                List<(string, Color)> batch;
+                lock (pending) { batch = new List<(string, Color)>(pending); pending.Clear(); }
+                // Same-colour lines go in one run: fewer runs to lay out.
+                for (int i = 0; i < batch.Count; )
+                {
+                    var sb = new System.Text.StringBuilder();
+                    var c = batch[i].Item2;
+                    for (; i < batch.Count && batch[i].Item2 == c; i++) sb.Append(batch[i].Item1);
+                    output.Inlines.Add(new Run(sb.ToString()) { Foreground = Ui.B(c) });
+                }
+                // shortcut: drops the oldest output past 2000 runs; one run can hold many lines after a flood
                 while (output.Inlines.Count > 2000) output.Inlines.RemoveAt(0);
                 outputScroll.ScrollToEnd();
-            });
+            }, DispatcherPriority.Background);
         }
     }
 }

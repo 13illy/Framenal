@@ -32,7 +32,7 @@ namespace Framenal
         CommandHistory history = new CommandHistory();
         readonly System.Collections.Generic.List<string> sentHere = new System.Collections.Generic.List<string>();
         int lastLength;
-        bool ctrl;
+        bool ctrl, closing;
 
         public TerminalScreen(Remote remote, string host, string command, Action closed)
         {
@@ -87,7 +87,7 @@ namespace Framenal
             view.Resized += delegate(int cols, int rows) { if (shell != null) try { shell.ChangeWindowSize((uint)cols, (uint)rows, 0, 0); } catch { } };
             view.Touched += delegate { input.Focus(); };
             MainView.HoldForMenu(view, new[] {
-                MainView.Item("Paste", async delegate { var c = Clipboard(); var t = c != null ? await c.TryGetTextAsync() : null; if (!string.IsNullOrEmpty(t)) Send(t); }),
+                MainView.Item("Paste", async delegate { var c = Clipboard(); var t = c != null ? await c.TryGetTextAsync() : null; if (!string.IsNullOrEmpty(t)) Paste(t); }),
                 MainView.Item("Copy screen", async delegate { var c = Clipboard(); if (c != null) await c.SetTextAsync(view.ScreenText()); }) });
             Start();
         }
@@ -108,6 +108,8 @@ namespace Framenal
             int cols = view.Term.Cols, rows = view.Term.Rows;
             try { shell = await System.Threading.Tasks.Task.Run(() => remote.OpenShell(host, cols, rows)); }
             catch (Exception ex) { view.Feed("Couldn't open a terminal: " + ex.Message + "\r\n"); return; }
+            if (closing) { shell.Dispose(); shell = null; return; } // Close was tapped while connecting: don't run the command
+            try { shell.ChangeWindowSize((uint)view.Term.Cols, (uint)view.Term.Rows, 0, 0); } catch { } // layout may have resized it meanwhile
             shell.DataReceived += delegate(object s, Renci.SshNet.Common.ShellDataEventArgs e) { view.Feed(e.Data); };
             shell.Closed += delegate { view.Feed("\r\n[the terminal closed. Tap Close to go back.]\r\n"); };
             view.Responder = Send; // replies the terminal must make, like cursor position reports
@@ -125,7 +127,7 @@ namespace Framenal
             int caret = input.CaretIndex;
             bool added = t.Length == lastLength + 1 && caret > 0 && caret <= t.Length;
             lastLength = t.Length;
-            if (!ctrl || !added || !char.IsLetter(t[caret - 1])) return;
+            if (!ctrl || !added || !char.IsAsciiLetter(t[caret - 1])) return;
             char letter = t[caret - 1];
             ctrl = false;
             ctrlBtn.Primary = false;
@@ -161,7 +163,7 @@ namespace Framenal
         }
 
         // At the shell prompt, Up/Down bring earlier lines into the box to edit, and Left/Right move in the box's text.
-        // In a full-screen program (top, less, vim: the terminal's alternate screen) arrows always go to the program.
+        // Anywhere else (a menu, a REPL, top, less, vim) arrows go to the program.
         void ArrowPressed(Dir d)
         {
             if (ArrowInBox(d))
@@ -170,9 +172,9 @@ namespace Framenal
                 input.CaretIndex = Math.Max(0, Math.Min((input.Text ?? "").Length, c));
                 return;
             }
-            if (!view.Term.Buffers.IsAlternateBuffer && (d == Dir.Up || d == Dir.Down))
+            if (!view.Term.Buffers.IsAlternateBuffer && (d == Dir.Up || d == Dir.Down) && Prompts.IsShellPrompt(view.CursorLine()))
             {
-                if (!history.Any) return; // nothing to bring back yet; don't let the shell type its own copy into the terminal
+                if (!history.Any) return; // nothing to bring back yet; don't let bash type its own copy into the terminal
                 input.Text = d == Dir.Up ? history.Up() : history.Down();
                 input.CaretIndex = input.Text.Length;
                 return;
@@ -206,6 +208,12 @@ namespace Framenal
             Send(line.Replace("\n", "\r") + key);
         }
 
+        // Bash turns on bracketed paste, so a pasted block lands at the prompt to check, instead of running line by line.
+        void Paste(string text)
+        {
+            Send(view.Term.BracketedPasteMode ? "\x1b[200~" + text + "\x1b[201~" : text);
+        }
+
         void Send(string text)
         {
             if (shell == null || text.Length == 0) return;
@@ -215,6 +223,7 @@ namespace Framenal
 
         void Close()
         {
+            closing = true;
             if (shell != null) shell.Dispose();
             closed();
         }
@@ -417,13 +426,11 @@ namespace Framenal
                     if (bg != Ui.Bg) g.FillRectangle(Ui.B(bg), rect);
                     if ((flags & 16) != 0) continue; // invisible
                     // One character per cell, so the grid lines up even if the phone's "monospace" font isn't quite.
-                    var brush = Ui.B(fg);
                     for (int i = start; i < c; i++)
                     {
                         var cd = line[i];
                         if (cd.Width == 0 || cd.Code <= 32) continue;
-                        var ft = new FormattedText(char.ConvertFromUtf32(cd.Code), System.Globalization.CultureInfo.InvariantCulture,
-                                                   FlowDirection.LeftToRight, (flags & 1) != 0 ? bold : face, size, brush);
+                        var ft = Glyph(cd.Code, (flags & 1) != 0, fg, size);
                         g.DrawText(ft, new Point(4 + i * cw + (cw * cd.Width - ft.Width) / 2, rect.Y));
                     }
                 }
@@ -435,12 +442,27 @@ namespace Framenal
                 g.FillRectangle(Ui.B(Ui.Bg), new Rect(px, py, preview.Length * cw, ch));
                 foreach (char pc in preview)
                 {
-                    var ft = new FormattedText(pc.ToString(), System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, face, size, Ui.B(Ui.Amber));
+                    var ft = Glyph(pc, false, Ui.Amber, size);
                     g.DrawText(ft, new Point(px + (cw - ft.Width) / 2, py));
                     px += cw;
                 }
             }
             if (!Term.CursorHidden) g.FillRectangle(new SolidColorBrush(Ui.Amber, 0.6), new Rect(px, py, cw, ch));
+        }
+
+        // Shaped characters, kept between frames: shaping every cell on every redraw is slow on a phone.
+        readonly System.Collections.Generic.Dictionary<(int, bool, Color), FormattedText> glyphs = new System.Collections.Generic.Dictionary<(int, bool, Color), FormattedText>();
+        double glyphSize;
+
+        FormattedText Glyph(int code, bool isBold, Color fg, double size)
+        {
+            if (size != glyphSize || glyphs.Count > 4000) { glyphs.Clear(); glyphSize = size; }
+            FormattedText ft;
+            if (glyphs.TryGetValue((code, isBold, fg), out ft)) return ft;
+            string s = code > 0x10FFFF || (code >= 0xD800 && code <= 0xDFFF) ? "\uFFFD" : char.ConvertFromUtf32(code); // bad bytes in output
+            ft = new FormattedText(s, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, isBold ? bold : face, size, Ui.B(fg));
+            glyphs[(code, isBold, fg)] = ft;
+            return ft;
         }
 
         public string ScreenText()

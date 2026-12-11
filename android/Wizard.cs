@@ -153,13 +153,13 @@ namespace Framenal
                 found = false;
                 UpdateNav();
                 hint.IsVisible = false;
+                seq++; // a newer search (or a bad address) wins over an older search still running
                 if (!Ssh.IsSafeHost(input) || input.Contains("@"))
                 {
                     Set(s1, Ui.ErrText, "\"" + input + "\" doesn't look like a host name or IP address, like frame.local or 192.168.1.50.");
                     return;
                 }
                 Set(s1, Ui.Amber, "Looking for " + input + " ...");
-                seq++; // a newer search wins over an older one still running
                 OffThread(() => Ssh.FindHost(Ssh.SearchNames(input)), (r, error) =>
                 {
                     if (r == null || r.Ip == null)
@@ -182,6 +182,7 @@ namespace Framenal
                     }
                 });
             };
+            box.TextChanged += delegate { if (found) { found = false; UpdateNav(); } }; // the found address no longer matches the box
             search.Click += delegate { go(); };
             box.KeyDown += delegate(object s, KeyEventArgs e) { if (e.Key == Key.Enter) { e.Handled = true; go(); } };
             go();
@@ -194,6 +195,7 @@ namespace Framenal
                             "to the headset, and it's never stored. After that, the phone logs in with the key.", Ui.Text);
             var pass = MainView.Input("Headset password");
             pass.PasswordChar = '•';
+            Avalonia.Input.TextInput.TextInputOptions.SetIsSensitive(pass, true); // keeps it out of the keyboard's learning and clipboard suggestions
             var pair = MainView.Big(new FlatButton("PAIR", true));
             var row = MainView.Row(pass, pair);
             content.Children.Add(row);

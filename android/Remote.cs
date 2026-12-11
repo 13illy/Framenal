@@ -29,7 +29,11 @@ namespace Framenal
         public string PrivateKeyPem()
         {
             if (!File.Exists(KeyPath))
-                using (var rsa = RSA.Create(3072)) File.WriteAllText(KeyPath, rsa.ExportRSAPrivateKeyPem());
+                using (var rsa = RSA.Create(3072))
+                {
+                    File.WriteAllText(KeyPath + ".tmp", rsa.ExportRSAPrivateKeyPem());
+                    File.Move(KeyPath + ".tmp", KeyPath, true); // whole or not at all, if the app is killed mid-write
+                }
             return File.ReadAllText(KeyPath);
         }
 

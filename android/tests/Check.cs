@@ -32,6 +32,9 @@ namespace Framenal
             Assert(string.Join(",", Prompts.Choices("Proceed (y/N)?")) == "y,n", "y/N");
             Assert(Prompts.Choices("steamos@frame:~$ ls a/b").Count == 0, "path isn't a choice");
             Assert(Prompts.Choices("[sudo] password for steamos:").Count == 0, "no slash, no choice");
+            Assert(!Prompts.IsPassword("Enter the mapping for spin:"), "spin: isn't a PIN");
+            Assert(Prompts.IsShellPrompt("(1)(steamos@frame ~)$ ") && Prompts.IsShellPrompt("frame:~ # "), "shell prompts");
+            Assert(!Prompts.IsShellPrompt("? Pick one (use arrow keys)"), "a menu isn't a prompt");
 
             if (args.Length == 2)
             {

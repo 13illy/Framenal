@@ -8,9 +8,12 @@ namespace Framenal
 {
     static class Prompts
     {
-        static readonly Regex Password = new Regex(@"(password|passphrase|passcode|pin)( for [^:]*)?:\s*$", RegexOptions.IgnoreCase);
+        static readonly Regex Password = new Regex(@"\b(password|passphrase|passcode|pin)( for [^:]*)?:\s*$", RegexOptions.IgnoreCase);
         // The last bracketed group with a slash in it: [Y/n], (y/N), [yes/no], (yes/no/[fingerprint]).
         static readonly Regex Choice = new Regex(@"[\[(]([^\[\]()]*/[^()]*?)[\])][^\[\]()]*$");
+
+        // shortcut: a line ending in $, # or > is taken as a shell prompt; a custom prompt ending otherwise gets raw arrows
+        public static bool IsShellPrompt(string line) { var t = (line ?? "").TrimEnd(); return t.EndsWith("$") || t.EndsWith("#") || t.EndsWith(">"); }
 
         public static bool IsPassword(string line) { return Password.IsMatch(line ?? ""); }
 
