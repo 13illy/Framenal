@@ -209,7 +209,7 @@ namespace Framenal
 
         void MeasureCell()
         {
-            var ft = new FormattedText("MMMMMMMMMM", System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, face, fontSize, Brushes.White);
+            var ft = new FormattedText("0123456789", System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, face, fontSize, Brushes.White);
             cw = ft.Width / 10;
             ch = Math.Ceiling(ft.Height);
         }
@@ -370,34 +370,37 @@ namespace Framenal
                 while (c < Term.Cols)
                 {
                     int attr = line[c].Attribute, start = c;
-                    var sb = new StringBuilder();
-                    for (; c < Term.Cols && line[c].Attribute == attr; c++)
-                    {
-                        var cd = line[c];
-                        if (cd.Width == 0) continue;
-                        sb.Append(cd.Code == 0 ? " " : char.ConvertFromUtf32(cd.Code));
-                    }
+                    while (c < Term.Cols && line[c].Attribute == attr) c++;
                     int flags = attr >> 18, fgi = (attr >> 9) & 0x1ff, bgi = attr & 0x1ff;
                     Color fg = ColorOf(fgi, Ui.Text), bg = ColorOf(bgi, Ui.Bg);
                     if ((flags & 1) != 0 && fgi < 8) fg = Basic[fgi + 8];  // bold brightens the classic colours
                     if ((flags & 8) != 0) { var t = fg; fg = bg; bg = t; } // inverse
                     var rect = new Rect(4 + start * cw, 4 + r * ch, (c - start) * cw, ch);
                     if (bg != Ui.Bg) g.FillRectangle(Ui.B(bg), rect);
-                    string text = sb.ToString();
-                    if (text.Trim().Length == 0 || (flags & 16) != 0) continue; // blank, or invisible
-                    var ft = new FormattedText(text, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-                                               (flags & 1) != 0 ? bold : face, size, Ui.B(fg));
-                    g.DrawText(ft, rect.TopLeft);
+                    if ((flags & 16) != 0) continue; // invisible
+                    // One character per cell, so the grid lines up even if the phone's "monospace" font isn't quite.
+                    var brush = Ui.B(fg);
+                    for (int i = start; i < c; i++)
+                    {
+                        var cd = line[i];
+                        if (cd.Width == 0 || cd.Code <= 32) continue;
+                        var ft = new FormattedText(char.ConvertFromUtf32(cd.Code), System.Globalization.CultureInfo.InvariantCulture,
+                                                   FlowDirection.LeftToRight, (flags & 1) != 0 ? bold : face, size, brush);
+                        g.DrawText(ft, new Point(4 + i * cw + (cw * cd.Width - ft.Width) / 2, rect.Y));
+                    }
                 }
             }
             if (buf.YBase != buf.YDisp) return;
             double px = 4 + buf.X * cw, py = 4 + buf.Y * ch;
             if (preview.Length > 0)
             {
-                var ft = new FormattedText(preview, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, face, size, Ui.B(Ui.Amber));
-                g.FillRectangle(Ui.B(Ui.Bg), new Rect(px, py, Math.Max(ft.Width, cw), ch));
-                g.DrawText(ft, new Point(px, py));
-                px += preview.Length * cw;
+                g.FillRectangle(Ui.B(Ui.Bg), new Rect(px, py, preview.Length * cw, ch));
+                foreach (char pc in preview)
+                {
+                    var ft = new FormattedText(pc.ToString(), System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, face, size, Ui.B(Ui.Amber));
+                    g.DrawText(ft, new Point(px + (cw - ft.Width) / 2, py));
+                    px += cw;
+                }
             }
             if (!Term.CursorHidden) g.FillRectangle(new SolidColorBrush(Ui.Amber, 0.6), new Rect(px, py, cw, ch));
         }
