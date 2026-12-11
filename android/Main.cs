@@ -81,7 +81,14 @@ namespace Framenal
         {
             FontFamily = Ui.Font, FontSize = Ui.UiSize, AcceptsReturn = true, TextWrapping = TextWrapping.NoWrap, IsVisible = false
         };
-        readonly FlatButton editBtn = Big(new FlatButton("Edit list", false)), cancelEditBtn = Big(new FlatButton("Cancel", false));
+        readonly FlatButton editBtn = Big(new FlatButton("Edit list", false)), cancelEditBtn = Big(new FlatButton("Cancel", false)),
+                            addBtn = Big(new FlatButton("Add", true));
+        // Add one quick command: a name, a command (paste it in), and the two options the list file's ! and > stand for.
+        readonly TextBox addName = Input("Name, e.g. Restart Steam"), addCommand = Input("Command (hold to paste)");
+        readonly CheckBox addTerminal = new CheckBox { Content = "Run in the terminal (sudo, top)", Foreground = Ui.B(Ui.Text) },
+                          addConfirm = new CheckBox { Content = "Ask before running", Foreground = Ui.B(Ui.Text) };
+        readonly TextBlock addError = Ui.Label("", Ui.ErrText);
+        StackPanel addForm;
         readonly SplitView drawer = new SplitView
         {
             DisplayMode = SplitViewDisplayMode.Overlay, PanePlacement = SplitViewPanePlacement.Right, OpenPaneLength = 300,
@@ -122,7 +129,13 @@ namespace Framenal
             cmdBox.KeyDown += delegate(object s, KeyEventArgs e) { if (e.Key == Key.Enter) { e.Handled = true; RunTyped(); } };
             hostBox.KeyDown += delegate(object s, KeyEventArgs e) { if (e.Key == Key.Enter) { e.Handled = true; Connect(); } };
 
-            editBtn.Click += delegate { if (listEditor.IsVisible) SaveList(); else EditList(); };
+            editBtn.Click += delegate { if (listEditor.IsVisible) SaveList(); else if (addForm.IsVisible) SaveAdd(); else EditList(); };
+            addBtn.Click += delegate { StartAdd(); };
+            addError.TextWrapping = TextWrapping.Wrap;
+            addForm = new StackPanel { Spacing = 10, IsVisible = false, Children = {
+                Ui.Label("Name", Ui.Muted, true), addName, Ui.Label("Command", Ui.Muted, true), addCommand, addTerminal, addConfirm, addError } };
+            HoldForMenu(addCommand, new MenuItem[] { Item("Paste", delegate { addCommand.Paste(); }), Item("Select all", delegate { addCommand.SelectAll(); }) });
+            HoldForMenu(addName, new MenuItem[] { Item("Paste", delegate { addName.Paste(); }) });
             cancelEditBtn.Click += delegate { ShowList(); };
             LoadQuickCommands();
 
@@ -162,7 +175,7 @@ namespace Framenal
             root.Children.Add(bottom);
             root.Children.Add(outputBox);
             // The quick commands live in a drawer on the right: swipe in from the right edge, or tap Commands.
-            var paneButtons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { editBtn, cancelEditBtn } };
+            var paneButtons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { addBtn, editBtn, cancelEditBtn } };
             cancelEditBtn.IsVisible = false;
             var pane = new DockPanel { Margin = new Thickness(14) };
             var paneTitle = Ui.Label("Quick commands", Ui.Amber, true, Ui.TitleSize);
@@ -172,7 +185,7 @@ namespace Framenal
             paneButtons.Margin = new Thickness(0, 12, 0, 0);
             pane.Children.Add(paneTitle);
             pane.Children.Add(paneButtons);
-            pane.Children.Add(new Panel { Children = { new ScrollViewer { Content = quick }, listEditor } });
+            pane.Children.Add(new Panel { Children = { new ScrollViewer { Content = quick }, listEditor, new ScrollViewer { Content = addForm, Background = Ui.B(Ui.Bg), [!IsVisibleProperty] = addForm[!IsVisibleProperty] } } });
             drawer.Pane = new Border { BorderBrush = Ui.B(Ui.LineAccent), BorderThickness = new Thickness(1, 0, 0, 0), Child = pane };
             drawer.Content = root;
             commandsBtn.Click += delegate { drawer.IsPaneOpen = true; };
@@ -299,7 +312,42 @@ namespace Framenal
         {
             try { listEditor.Text = File.ReadAllText(CommandsPath); } catch { listEditor.Text = QuickCommands.DefaultFileText(); }
             listEditor.IsVisible = cancelEditBtn.IsVisible = true;
+            addBtn.IsVisible = false;
             editBtn.Text = "Save";
+        }
+
+        // Opens the Add form, with whatever's in the command box already filled in.
+        void StartAdd()
+        {
+            addName.Text = "";
+            addCommand.Text = (cmdBox.Text ?? "").Trim();
+            addTerminal.IsChecked = addConfirm.IsChecked = false;
+            addError.IsVisible = false;
+            addForm.IsVisible = cancelEditBtn.IsVisible = true;
+            addBtn.IsVisible = false;
+            editBtn.Text = "Save";
+            addName.Focus();
+        }
+
+        void SaveAdd()
+        {
+            string name = (addName.Text ?? "").Replace("|", "/").Trim().TrimStart('!', '>', '#', ' ');
+            string command = (addCommand.Text ?? "").Replace("\r", " ").Replace("\n", " ").Trim();
+            if (name.Length == 0 || command.Length == 0)
+            {
+                addError.Text = name.Length == 0 ? "Give it a name." : "Paste or type the command.";
+                addError.IsVisible = true;
+                return;
+            }
+            string line = (addConfirm.IsChecked == true ? "!" : "") + (addTerminal.IsChecked == true ? ">" : "") + name + " | " + command;
+            try
+            {
+                string existing = File.Exists(CommandsPath) ? File.ReadAllText(CommandsPath) : QuickCommands.DefaultFileText();
+                File.WriteAllText(CommandsPath, existing.TrimEnd('\n') + "\n" + line + "\n");
+            }
+            catch (Exception ex) { addError.Text = "Couldn't save it: " + ex.Message; addError.IsVisible = true; return; }
+            LoadQuickCommands();
+            ShowList();
         }
 
         void SaveList()
@@ -312,7 +360,8 @@ namespace Framenal
 
         void ShowList()
         {
-            listEditor.IsVisible = cancelEditBtn.IsVisible = false;
+            listEditor.IsVisible = cancelEditBtn.IsVisible = addForm.IsVisible = false;
+            addBtn.IsVisible = true;
             editBtn.Text = "Edit list";
         }
 
