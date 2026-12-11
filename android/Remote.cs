@@ -146,6 +146,13 @@ namespace Framenal
             }
         }
 
+        // An interactive shell with a terminal (pty), for sudo, top and anything else that asks questions.
+        public ShellStream OpenShell(string host, int cols, int rows)
+        {
+            Connect(host);
+            return client.CreateShellStream("xterm-256color", (uint)cols, (uint)rows, 0, 0, 64 * 1024);
+        }
+
         static async Task Pump(Stream s, bool isError, Action<string, bool> line)
         {
             using (var r = new StreamReader(s, Encoding.UTF8))

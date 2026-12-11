@@ -5,7 +5,8 @@ Runs commands on a Steam Frame from an Android phone. Same idea as the PC apps, 
 
 - First connect: type the headset's IP address, tap Connect, then type the headset password once.
   Framenal adds its own key to the headset and logs in with that key from then on. The password isn't stored.
-- Quick commands are the default list. Commands that need a real terminal (sudo, top) aren't supported yet.
+- Quick commands live in a drawer on the right (swipe in, or tap Commands), with Edit list.
+- Shell opens a real terminal (XtermSharp for the xterm emulation). Commands that need one (sudo, top, `>` quick commands) open there by themselves.
 - No update check, notifications or reconnect watcher yet.
 
 ## Build

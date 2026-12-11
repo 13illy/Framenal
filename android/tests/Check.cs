@@ -33,6 +33,21 @@ namespace Framenal
                 Assert(code == 3 && outText.ToString().Contains("O:hi") && outText.ToString().Contains("E:oops"), "run over ssh: " + code + " " + outText);
                 var cts = new CancellationTokenSource(1000);
                 Assert(remote.Run("sleep 30", (t, e) => { }, cts.Token).Result == null, "stop");
+
+                // The terminal: a pty with the size we asked for, its output read through the xterm emulator.
+                var term = new XtermSharp.Terminal(new XtermSharp.SimpleTerminalDelegate(), new XtermSharp.TerminalOptions { Cols = 50, Rows = 10 });
+                using (var shell = remote.OpenShell(args[0], 50, 10))
+                {
+                    shell.DataReceived += (s, e) => { lock (term) term.Feed(e.Data, e.Data.Length); };
+                    shell.WriteLine("echo T=$TERM C=$(tput cols)");
+                    string screen = "";
+                    for (int i = 0; i < 50 && !screen.Contains("T=xterm-256color C=50"); i++)
+                    {
+                        Thread.Sleep(100);
+                        lock (term) { var sb = new StringBuilder(); for (int r = 0; r < term.Buffer.Lines.Length; r++) sb.AppendLine(term.Buffer.Lines[r].TranslateToString(true, 0, -1).ToString()); screen = sb.ToString(); }
+                    }
+                    Assert(screen.Contains("T=xterm-256color C=50"), "terminal: " + screen);
+                }
             }
             Console.WriteLine("All checks passed.");
             return 0;

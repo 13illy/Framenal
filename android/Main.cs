@@ -71,6 +71,7 @@ namespace Framenal
         readonly TextBlock status = Ui.Label("not connected", Ui.Muted);
         readonly FlatButton connectBtn = Big(new FlatButton("CONNECT", true)), runBtn = Big(new FlatButton("RUN", true)),
                             stopBtn = Big(new FlatButton("Stop", false)), setupBtn = Big(new FlatButton("Setup", false)),
+                            shellBtn = Big(new FlatButton("Shell", false)),
                             commandsBtn = Big(new FlatButton("Commands", false)),
                             copyBtn = Big(new FlatButton("Copy", false)), clearBtn = Big(new FlatButton("Clear", false));
         static readonly string CommandsPath = Path.Combine(Dir, "commands.txt");
@@ -108,6 +109,7 @@ namespace Framenal
 
             connectBtn.Click += delegate { Connect(); };
             setupBtn.Click += delegate { OpenSetup(0); };
+            shellBtn.Click += delegate { OpenTerminal(null); };
             runBtn.Click += delegate { RunTyped(); };
             stopBtn.Click += delegate { if (running != null) running.Cancel(); };
             cmdBox.KeyDown += delegate(object s, KeyEventArgs e) { if (e.Key == Key.Enter) { e.Handled = true; RunTyped(); } };
@@ -123,7 +125,7 @@ namespace Framenal
 
             var title = Row(new StackPanel { Orientation = Orientation.Horizontal, Children = {
                 Ui.Label("Framenal", Ui.Amber, true, Ui.HeadingSize), new Border { Width = 16 }, dot, status } },
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { setupBtn } });
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { shellBtn, setupBtn } });
             var hostRow = Row(hostBox, connectBtn);
             var top = new Grid { Children = { title, hostRow } };
             // Right-handed: everyday buttons sit bottom right under the thumb, RUN in the corner, Stop next to it.
@@ -226,7 +228,7 @@ namespace Framenal
         }
 
         // Press and hold shows Paste / Copy, like other Android apps.
-        static void HoldForMenu(Control target, MenuItem[] items)
+        public static void HoldForMenu(Control target, MenuItem[] items)
         {
             var menu = new MenuFlyout();
             foreach (var i in items) menu.Items.Add(i);
@@ -238,7 +240,7 @@ namespace Framenal
             }, RoutingStrategies.Bubble, true);
         }
 
-        static MenuItem Item(string text, Action act)
+        public static MenuItem Item(string text, Action act)
         {
             var m = new MenuItem { Header = text, MinHeight = Touch };
             m.Click += delegate { act(); };
@@ -269,7 +271,7 @@ namespace Framenal
                     }
                     if (confirmTimer != null) { confirmTimer.Dispose(); confirmTimer = null; b.Text = item.Label; }
                     drawer.IsPaneOpen = false;
-                    RunCommand(item.Command);
+                    if (item.InWindow) OpenTerminal(item.Command); else RunCommand(item.Command);
                 };
                 quick.Children.Add(b);
             }
@@ -307,6 +309,13 @@ namespace Framenal
                 Padding = new Thickness(0, 0, 0, a.NewState == InputPaneState.Open ? a.EndRect.Height : 0);
                 if (a.NewState == InputPaneState.Open) outputScroll.ScrollToEnd();
             };
+        }
+
+        // A real terminal on the headset, optionally running a command in it first. Close comes back here.
+        void OpenTerminal(string command)
+        {
+            if (!Ssh.IsSafeHost(Host)) { Append(SshRun.InvalidHost(Host), Ui.ErrText); return; }
+            Content = new TerminalScreen(remote, Host, command, delegate { Content = main; });
         }
 
         // Swaps the screen for the setup wizard; it comes back with the headset's address once paired.
@@ -401,7 +410,8 @@ namespace Framenal
             string why = TtyDetect.Reason(command);
             if (why != null)
             {
-                Append("\n$ " + command + "\nThat one needs a real terminal (" + why + "), which the Android app doesn't have yet. Run it from the PC app.\n", Ui.ErrText);
+                Append("\n$ " + command + "\n(" + why + ", so it's opening in the terminal.)\n", Ui.Muted);
+                OpenTerminal(command);
                 return;
             }
             string host = Host;
