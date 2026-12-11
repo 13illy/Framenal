@@ -13,6 +13,7 @@ using Avalonia.Threading;
 using Renci.SshNet;
 using XtermSharp;
 using Color = Avalonia.Media.Color;
+using Point = Avalonia.Point;
 
 namespace Framenal
 {
@@ -130,6 +131,7 @@ namespace Framenal
         void Send(string text)
         {
             if (shell == null || text.Length == 0) return;
+            view.ScrollToBottom(); // typing jumps back to the live screen, like other terminals
             try { var b = Encoding.UTF8.GetBytes(text); shell.Write(b, 0, b.Length); shell.Flush(); } catch { }
         }
 
@@ -148,18 +150,28 @@ namespace Framenal
         public event Action Touched;
         public Action<string> Responder;
         readonly Typeface face = new Typeface(Ui.Font), bold = new Typeface(Ui.Font, FontStyle.Normal, FontWeight.Bold);
-        const double FontSize = 12;
-        readonly double cw, ch;
+        double fontSize = 12, cw, ch;    // the font the grid is laid out for, and its cell size
+        double zoom = 1, panX, panY;     // pinch zoom on top of that (no re-layout while zoomed in), and where we've panned to
         bool redrawQueued;
+
+        // Touch: one finger scrolls back through output (or pans when zoomed in), two fingers pinch to zoom, a tap brings up the keyboard.
+        readonly System.Collections.Generic.Dictionary<int, Point> touches = new System.Collections.Generic.Dictionary<int, Point>();
+        double pinchStartDist, pinchStartZoom, scrollAccum, travel;
+        bool pinched;
 
         public TerminalView()
         {
             Term = new Terminal(this, new TerminalOptions { Cols = 80, Rows = 24, Scrollback = 1000, TermName = "xterm-256color" });
-            var ft = new FormattedText("MMMMMMMMMM", System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, face, FontSize, Brushes.White);
-            cw = ft.Width / 10;
-            ch = Math.Ceiling(ft.Height);
+            MeasureCell();
             ClipToBounds = true;
             Focusable = true;
+        }
+
+        void MeasureCell()
+        {
+            var ft = new FormattedText("MMMMMMMMMM", System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, face, fontSize, Brushes.White);
+            cw = ft.Width / 10;
+            ch = Math.Ceiling(ft.Height);
         }
 
         public void Feed(byte[] data) { Dispatcher.UIThread.Post(delegate { Term.Feed(data, data.Length); Redraw(); }); }
@@ -175,17 +187,99 @@ namespace Framenal
         protected override void OnSizeChanged(SizeChangedEventArgs e)
         {
             base.OnSizeChanged(e);
-            int cols = Math.Max(20, (int)((e.NewSize.Width - 8) / cw)), rows = Math.Max(5, (int)((e.NewSize.Height - 8) / ch));
-            if (cols == Term.Cols && rows == Term.Rows) return;
+            Fit();
+        }
+
+        // Sizes the terminal (columns x rows) to fill the view at the current font size.
+        void Fit()
+        {
+            int cols = Math.Max(20, (int)((Bounds.Width - 8) / cw)), rows = Math.Max(5, (int)((Bounds.Height - 8) / ch));
+            Pan(0, 0);
+            if (cols == Term.Cols && rows == Term.Rows) { Redraw(); return; }
             Term.Resize(cols, rows);
             if (Resized != null) Resized(cols, rows);
             Redraw();
         }
 
+        void Pan(double dx, double dy)
+        {
+            panX = Math.Max(0, Math.Min(panX + dx, 8 + Term.Cols * cw * zoom - Bounds.Width));
+            panY = Math.Max(0, Math.Min(panY + dy, 8 + Term.Rows * ch * zoom - Bounds.Height));
+            Redraw();
+        }
+
+        public void ScrollToBottom()
+        {
+            if (Term.Buffer.YDisp == Term.Buffer.YBase) return;
+            Term.ScrollLines(Term.Buffer.YBase - Term.Buffer.YDisp, false);
+            Redraw();
+        }
+
+        static double Dist(Point a, Point b) { var d = a - b; return Math.Sqrt(d.X * d.X + d.Y * d.Y); }
+
+        protected override void OnPointerPressed(PointerPressedEventArgs e)
+        {
+            base.OnPointerPressed(e);
+            touches[e.Pointer.Id] = e.GetPosition(this);
+            e.Pointer.Capture(this);
+            if (touches.Count == 1) { travel = 0; pinched = false; scrollAccum = 0; }
+            if (touches.Count == 2)
+            {
+                var p = new System.Collections.Generic.List<Point>(touches.Values);
+                pinchStartDist = Math.Max(1, Dist(p[0], p[1]));
+                pinchStartZoom = zoom;
+                pinched = true;
+            }
+        }
+
+        protected override void OnPointerMoved(PointerEventArgs e)
+        {
+            base.OnPointerMoved(e);
+            Point last;
+            if (!touches.TryGetValue(e.Pointer.Id, out last)) return;
+            var now = e.GetPosition(this);
+            touches[e.Pointer.Id] = now;
+            var d = now - last;
+            travel += Math.Abs(d.X) + Math.Abs(d.Y);
+            if (touches.Count >= 2)
+            {
+                var p = new System.Collections.Generic.List<Point>(touches.Values);
+                zoom = Math.Max(0.5, Math.Min(4, pinchStartZoom * Dist(p[0], p[1]) / pinchStartDist));
+                Pan(0, 0);
+            }
+            else if (!pinched && zoom > 1.01) Pan(-d.X, -d.Y);
+            else if (!pinched)
+            {
+                // Finger down shows older output.
+                scrollAccum += d.Y;
+                int lines = (int)(scrollAccum / (ch * zoom));
+                if (lines != 0) { scrollAccum -= lines * ch * zoom; Term.ScrollLines(-lines, false); Redraw(); }
+            }
+        }
+
         protected override void OnPointerReleased(PointerReleasedEventArgs e)
         {
             base.OnPointerReleased(e);
-            if (Touched != null) Touched();
+            touches.Remove(e.Pointer.Id);
+            if (touches.Count > 0) return;
+            if (pinched)
+            {
+                // Zoomed out: lay the terminal out again at the smaller font, so more columns fit. Zoomed in: keep it, to pan around.
+                if (zoom < 0.97 || Math.Abs(zoom - 1) < 0.05)
+                {
+                    fontSize = Math.Max(6, Math.Min(24, fontSize * zoom));
+                    zoom = 1;
+                    MeasureCell();
+                    Fit();
+                }
+            }
+            else if (travel < 12 && Touched != null) Touched();
+        }
+
+        protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+        {
+            base.OnPointerCaptureLost(e);
+            touches.Remove(e.Pointer.Id);
         }
 
         // xterm colours: 0-15 the classic palette, 16-231 a 6x6x6 cube, 232-255 greys. 256 is the default.
@@ -210,6 +304,8 @@ namespace Framenal
         public override void Render(DrawingContext g)
         {
             g.FillRectangle(Ui.B(Ui.Bg), new Rect(Bounds.Size));
+            using var _ = g.PushTransform(Matrix.CreateTranslation(-panX, -panY));
+            double cw = this.cw * zoom, ch = this.ch * zoom, size = fontSize * zoom;
             var buf = Term.Buffer;
             for (int r = 0; r < Term.Rows; r++)
             {
@@ -234,7 +330,7 @@ namespace Framenal
                     string text = sb.ToString();
                     if (text.Trim().Length == 0 || (flags & 16) != 0) continue; // blank, or invisible
                     var ft = new FormattedText(text, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-                                               (flags & 1) != 0 ? bold : face, FontSize, Ui.B(fg));
+                                               (flags & 1) != 0 ? bold : face, size, Ui.B(fg));
                     g.DrawText(ft, rect.TopLeft);
                 }
             }
