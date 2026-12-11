@@ -197,23 +197,32 @@ namespace Framenal
             else if (hostBox.Text.Length > 0) Connect();
         }
 
-        // Swiping left from the right side of the screen opens the drawer. Starts a little in from the edge, because the
-        // very edge belongs to Android's back gesture.
+        // Swipe left from the right side of the screen to open the drawer, swipe right to close it. The open swipe starts
+        // a little in from the edge, because the very edge belongs to Android's back gesture.
         void EdgeSwipeOpens(SplitView view)
         {
             Point? start = null;
+            bool swiped = false;
             AddHandler(PointerPressedEvent, delegate(object s, PointerPressedEventArgs e)
             {
                 var p = e.GetPosition(this);
-                start = Content == main && !view.IsPaneOpen && p.X > Bounds.Width * 0.8 ? p : (Point?)null;
+                swiped = false;
+                start = Content == main && (view.IsPaneOpen || p.X > Bounds.Width * 0.8) ? p : (Point?)null;
             }, RoutingStrategies.Tunnel, true);
             AddHandler(PointerMovedEvent, delegate(object s, PointerEventArgs e)
             {
-                if (start == null) return;
+                if (start == null || view.DisplayMode == SplitViewDisplayMode.Inline) return;
                 var d = e.GetPosition(this) - start.Value;
-                if (d.X < -60 && Math.Abs(d.Y) < Math.Abs(d.X)) { start = null; view.IsPaneOpen = true; }
+                if (Math.Abs(d.X) < 60 || Math.Abs(d.Y) > Math.Abs(d.X)) return;
+                if (d.X < 0 != view.IsPaneOpen) { view.IsPaneOpen = d.X < 0; swiped = true; }
+                start = null;
             }, RoutingStrategies.Tunnel, true);
-            AddHandler(PointerReleasedEvent, delegate { start = null; }, RoutingStrategies.Tunnel, true);
+            // The finger lifting after a swipe isn't a tap: don't let it close the drawer it just opened, or tap a button.
+            AddHandler(PointerReleasedEvent, delegate(object s, PointerReleasedEventArgs e)
+            {
+                start = null;
+                if (swiped) { swiped = false; e.Handled = true; }
+            }, RoutingStrategies.Tunnel, true);
         }
 
         // Press and hold shows Paste / Copy, like other Android apps.
