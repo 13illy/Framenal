@@ -8,8 +8,8 @@ namespace Framenal
     static class Prefs
     {
         static readonly string FilePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "android-settings.txt");
-        public static bool ShowPasswords;      // show-passwords: a password prompt shows what you type instead of dots
-        public static bool HideSecrets = true; // show-secrets turns it off: a line that looks like it holds a secret shows as blocks in the box
+        public static bool ShowPasswords;      // show-passwords: password prompts show what you type (not dots), and password=... in a line shows (not blocks)
+        public static bool HideSecrets = true; // show-secrets turns it off: a token, key or other secret in a line shows as blocks in the box
         public static bool HideIps;             // hide-ips: IP addresses count as secrets too (for screen recording or streaming)
         public static bool WheelBuzz = true;    // no-wheel-buzz: a light tick for each step of the scroll wheel
         public static bool KeyBuzz = true;      // no-key-buzz: a light tap for the key bar's buttons
@@ -50,10 +50,12 @@ namespace Framenal
             catch { }
         }
 
-        // The secret part of password=..., token ..., sshpass -p ..., curl -u user:..., scheme://user:...@ (the value only).
-        static readonly Regex Secret = new Regex(
-            @"\b(?:pass(?:word|wd)?|pwd|token|secret|api[_-]?key|bearer)\b\s*[=: ]\s*(?<v>[^\s'""]+)|\bsshpass\s+-p\s*(?<v>\S+)|\s-u\s*[^\s:]+:(?<v>\S+)|://[^/\s:@]+:(?<v>[^@\s]+)@",
+        // Passwords in a line (Show passwords): password=..., sshpass -p ..., curl -u user:..., scheme://user:...@ (the value only).
+        static readonly Regex Password = new Regex(
+            @"\b(?:pass(?:word|wd)?|pwd)\b\s*[=: ]\s*(?<v>[^\s'""]+)|\bsshpass\s+-p\s*(?<v>\S+)|\s-u\s*[^\s:]+:(?<v>\S+)|://[^/\s:@]+:(?<v>[^@\s]+)@",
             RegexOptions.IgnoreCase);
+        // Other secrets in a line (Hide secrets): token ..., secret=..., api_key=..., bearer ... (the value only).
+        static readonly Regex Secret = new Regex(@"\b(?:token|secret|api[_-]?key|bearer)\b\s*[=: ]\s*(?<v>[^\s'""]+)", RegexOptions.IgnoreCase);
         static readonly Regex Ip = new Regex(@"(?<v>\b\d{1,3}(?:\.\d{1,3}){3}\b|\b[0-9a-f]{1,4}(?::[0-9a-f]{0,4}){2,7}\b)", RegexOptions.IgnoreCase);
 
         // The line as it should show: each character of a secret (and of an IP address, if asked) as a block. Same length.
@@ -67,6 +69,7 @@ namespace Framenal
                     foreach (Capture v in m.Groups["v"].Captures)
                         for (int i = v.Index; i < v.Index + v.Length; i++) c[i] = '\u2588';
             };
+            if (!ShowPasswords) hide(Password);
             if (HideSecrets) hide(Secret);
             if (HideIps) hide(Ip);
             return new string(c);

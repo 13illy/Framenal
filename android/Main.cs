@@ -497,8 +497,8 @@ namespace Framenal
                                           Children = { back, Ui.Label("Settings", Ui.Amber, true, Ui.HeadingSize) } };
             page.Children.Add(header);
             page.Children.Add(Group("Privacy"));
-            page.Children.Add(Row("Show passwords", "Show what you type at prompts like sudo's Password:", Prefs.ShowPasswords, v => Prefs.ShowPasswords = v));
-            page.Children.Add(Row("Hide secrets", "Lines with a password or token show as \u2588\u2588\u2588 in the typing box. Copy still gives the real text.",
+            page.Children.Add(Row("Show passwords", "Off: prompts like sudo's Password: show dots, and password=\u2026 in a line shows \u2588\u2588\u2588.", Prefs.ShowPasswords, v => Prefs.ShowPasswords = v));
+            page.Children.Add(Row("Hide secrets", "Tokens and keys in a line (token=\u2026, api_key=\u2026) show as \u2588\u2588\u2588. Copy still gives the real text.",
                                   Prefs.HideSecrets, v => Prefs.HideSecrets = v));
             page.Children.Add(Row("Hide IP addresses", "For screen recording or streaming: in the typing box and the address box.",
                                   Prefs.HideIps, v => { Prefs.HideIps = v; MaskHost(); }));
