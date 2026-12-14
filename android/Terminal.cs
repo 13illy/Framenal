@@ -100,7 +100,9 @@ namespace Framenal
         {
             Dispatcher.UIThread.Post(delegate
             {
-                view.Feed("\x1b[38;2;" + c.R + ";" + c.G + ";" + c.B + "m" + text.Replace("\r", "").Replace("\n", "\r\n") + "\x1b[0m");
+                // 256-colour code (38;5): XtermSharp throws on 24-bit colour (38;2).
+                int code = 16 + 36 * (c.R * 5 / 255) + 6 * (c.G * 5 / 255) + c.B * 5 / 255;
+                view.Feed("\x1b[38;5;" + code + "m" + text.Replace("\r", "").Replace("\n", "\r\n") + "\x1b[0m");
             });
         }
 
@@ -320,7 +322,13 @@ namespace Framenal
 
         public void Feed(byte[] data)
         {
-            Dispatcher.UIThread.Post(delegate { Term.Feed(data, data.Length); Redraw(); if (Changed != null) Changed(); });
+            Dispatcher.UIThread.Post(delegate
+            {
+                // XtermSharp throws on a few codes it doesn't know (24-bit colour, 38;2): skip the rest of that piece, don't crash.
+                try { Term.Feed(data, data.Length); } catch (NotImplementedException) { }
+                Redraw();
+                if (Changed != null) Changed();
+            });
         }
 
         // The cursor's line, up to the cursor: where a prompt like "Password:" or "[Y/n]" would be.
