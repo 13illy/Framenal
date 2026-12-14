@@ -125,10 +125,23 @@ namespace Framenal
         void UpdateMask(string t)
         {
             bool dots = atPassword && !Prefs.ShowPasswords;
-            if (MainView.IsSecret(input) != atPassword || (input.PasswordChar != '\0') != dots) MainView.Secret(input, atPassword, dots);
             shown = dots ? new string('\u2588', t.Length) : atPassword ? t : Prefs.Mask(t);
             bool partial = !dots && shown != t;
-            overlay.Text = shown;
+            // A secret in the line also gets the password keyboard: no suggestions strip, nothing learned.
+            bool password = atPassword || partial;
+            if (MainView.IsSecret(input) != password || (input.PasswordChar != '\0') != dots) MainView.Secret(input, password, dots);
+            // The real characters, with the secret ones drawn as solid amber blocks of exactly their own width.
+            overlay.Inlines.Clear();
+            for (int i = 0; i < t.Length && partial; )
+            {
+                bool hidden = shown[i] != t[i];
+                int j = i;
+                while (j < t.Length && (shown[j] != t[j]) == hidden) j++;
+                var run = new Avalonia.Controls.Documents.Run(t.Substring(i, j - i));
+                if (hidden) { run.Foreground = Ui.B(Ui.Amber); run.Background = Ui.B(Ui.Amber); }
+                overlay.Inlines.Add(run);
+                i = j;
+            }
             overlay.IsVisible = partial;
             input.Foreground = partial ? Brushes.Transparent : Ui.B(Ui.Text);
             if (partial) PlaceOverlay();
@@ -143,6 +156,8 @@ namespace Framenal
             if (at == null) return;
             overlay.FontFamily = p.FontFamily;
             overlay.FontSize = p.FontSize;
+            overlay.FontWeight = p.FontWeight;
+            overlay.LetterSpacing = p.LetterSpacing;
             overlay.Margin = new Thickness(at.Value.X, at.Value.Y, 0, 0);
             overlay.Height = p.Bounds.Height;
         }
