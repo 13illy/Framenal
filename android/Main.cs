@@ -23,6 +23,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Renci.SshNet.Common;
 
 namespace Framenal
@@ -125,10 +126,10 @@ namespace Framenal
 
         // Hides what's typed in a box, on screen and from the phone keyboard: a password keyboard shows no suggestions
         // strip and learns nothing.
-        // A password box: a password keyboard (no suggestions strip, learns nothing) and, if dots, dots on screen.
+        // A password box: a password keyboard (no suggestions strip, learns nothing) and, if dots, blocks on screen.
         public static void Secret(TextBox box, bool password, bool dots)
         {
-            box.PasswordChar = dots ? '\u2022' : '\0';
+            box.PasswordChar = dots ? '\u2588' : '\0';
             if (IsSecret(box) == password) return;
             TextInputOptions.SetContentType(box, password ? TextInputContentType.Password : TextInputContentType.Normal);
             TextInputOptions.SetIsSensitive(box, password);
@@ -161,6 +162,7 @@ namespace Framenal
             connectBtn.Click += delegate { Connect(); };
             setupBtn.Click += delegate { OpenSetup(0); };
             settingsBtn.Click += delegate { OpenSettings(); };
+            MaskHost();
             hostBox.KeyDown += delegate(object s, KeyEventArgs e) { if (e.Key == Key.Enter) { e.Handled = true; Connect(); } };
 
             editBtn.Click += delegate { if (listEditor.IsVisible) SaveList(); else if (addForm.IsVisible) SaveAdd(); else EditList(); };
@@ -416,6 +418,8 @@ namespace Framenal
             base.OnAttachedToVisualTree(e);
             var top = TopLevel.GetTopLevel(this);
             if (top == null) return;
+            // Android's back gesture leaves Settings.
+            top.BackRequested += delegate(object s, RoutedEventArgs a) { if (Content == settingsPage && settingsPage != null) { Content = main; a.Handled = true; } };
             var insets = top.InsetsManager;
             var pane = top.InputPane;
             Action fit = delegate
@@ -458,30 +462,64 @@ namespace Framenal
             });
         }
 
-        // The cog: how typing secrets looks. Saved straight away.
+        void MaskHost() { hostBox.PasswordChar = Prefs.HideIps ? '\u2588' : '\0'; }
+
+        // The cog: settings as phone-style rows (a short title, a line under it, a switch on the right; tap anywhere on the
+        // row), in two groups. Saved straight away.
         void OpenSettings()
         {
-            CheckBox Option(string text, bool on, Action<bool> set)
+            var page = new StackPanel { Margin = new Thickness(16, 8, 16, 24) };
+            Control Row(string title, string sub, bool on, Action<bool> set)
             {
-                var c = new CheckBox { IsChecked = on, Foreground = Ui.B(Ui.Text), MinHeight = Touch,
-                                       Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap } };
-                c.IsCheckedChanged += delegate { set(c.IsChecked == true); Prefs.Save(); terminal.PrefsChanged(); };
-                return c;
+                var sw = new ToggleSwitch { IsChecked = on, OnContent = "", OffContent = "", VerticalAlignment = VerticalAlignment.Center };
+                sw.IsCheckedChanged += delegate { set(sw.IsChecked == true); Prefs.Save(); terminal.PrefsChanged(); };
+                var subText = Ui.Label(sub, Ui.Muted, false, 12);
+                subText.TextWrapping = TextWrapping.Wrap;
+                var text = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center,
+                                            Children = { Ui.Label(title, Ui.Text, true, Ui.TitleSize), subText } };
+                var row = new DockPanel { MinHeight = 64, Background = Brushes.Transparent };
+                DockPanel.SetDock(sw, Dock.Right);
+                sw.Margin = new Thickness(12, 0, 0, 0);
+                row.Children.Add(sw);
+                row.Children.Add(text);
+                row.Tapped += delegate(object s, TappedEventArgs e) { if (!(e.Source is Visual v && sw.IsVisualAncestorOf(v)) && e.Source != sw) sw.IsChecked = sw.IsChecked != true; };
+                return new Border { BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(0, 8), Child = row };
             }
-            var done = Big(new FlatButton("DONE", true));
-            done.Click += delegate { Content = main; };
-            var page = new StackPanel { Spacing = 14, Margin = new Thickness(18), Children = {
-                Ui.Label("Settings", Ui.Amber, true, Ui.HeadingSize),
-                Option("Show passwords as you type them (at prompts like sudo's \"Password:\")", Prefs.ShowPasswords, v => Prefs.ShowPasswords = v),
-                Option("Hide secrets in the typing box: a line that looks like it holds a password or token (password=..., " +
-                       "token ..., user:pass@) shows as dots, also when the wheel brings it back. Copy still copies the real text.",
-                       Prefs.HideSecrets, v => Prefs.HideSecrets = v),
-                Option("Show where you are in the history (like 3/12) on the scroll wheel", Prefs.WheelCounter, v => Prefs.WheelCounter = v),
-                Option("Buzz on each step of the scroll wheel", Prefs.WheelBuzz, v => Prefs.WheelBuzz = v),
-                Option("Buzz when you tap a key-bar button", Prefs.KeyBuzz, v => Prefs.KeyBuzz = v),
-                done } };
-            Content = new ScrollViewer { Content = page, Background = Ui.B(Ui.Bg) };
+            TextBlock Group(string name)
+            {
+                var g = Ui.Label(name.ToUpperInvariant(), Ui.Amber, true, 12);
+                g.Margin = new Thickness(0, 22, 0, 4);
+                return g;
+            }
+            var back = Big(new FlatButton("\u2039 Back", false));
+            back.Click += delegate { Content = main; };
+            var header = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14,
+                                          Children = { back, Ui.Label("Settings", Ui.Amber, true, Ui.HeadingSize) } };
+            page.Children.Add(header);
+            page.Children.Add(Group("Privacy"));
+            page.Children.Add(Row("Show passwords", "Show what you type at prompts like sudo's Password:", Prefs.ShowPasswords, v => Prefs.ShowPasswords = v));
+            page.Children.Add(Row("Hide secrets", "Lines with a password or token show as \u2588\u2588\u2588 in the typing box. Copy still gives the real text.",
+                                  Prefs.HideSecrets, v => Prefs.HideSecrets = v));
+            page.Children.Add(Row("Hide IP addresses", "For screen recording or streaming: in the typing box and the address box.",
+                                  Prefs.HideIps, v => { Prefs.HideIps = v; MaskHost(); }));
+            page.Children.Add(Group("Scroll wheel and keys"));
+            page.Children.Add(Row("History counter", "Shows where you are, like 3/12, on the wheel.", Prefs.WheelCounter, v => Prefs.WheelCounter = v));
+            page.Children.Add(Row("Wheel buzz", "A light tick for each step of the wheel.", Prefs.WheelBuzz, v => Prefs.WheelBuzz = v));
+            page.Children.Add(Row("Key buzz", "A light tap when you press Esc, Tab, Ctrl, Stop or Enter.", Prefs.KeyBuzz, v => Prefs.KeyBuzz = v));
+            var ver = Ui.Label("Framenal for Android " + AppVersion.Current, Ui.Dim, false, 12);
+            ver.Margin = new Thickness(0, 24, 0, 0);
+            page.Children.Add(ver);
+            page.Resources["ToggleSwitchFillOn"] = Ui.B(Ui.Amber);
+            page.Resources["ToggleSwitchFillOnPointerOver"] = Ui.B(Ui.AmberHover);
+            page.Resources["ToggleSwitchFillOnPressed"] = Ui.B(Ui.AmberDown);
+            page.Resources["ToggleSwitchKnobFillOn"] = Ui.B(Ui.Bg);
+            page.Resources["ToggleSwitchKnobFillOnPointerOver"] = Ui.B(Ui.Bg);
+            page.Resources["ToggleSwitchKnobFillOnPressed"] = Ui.B(Ui.Bg);
+            settingsPage = new ScrollViewer { Content = page, Background = Ui.B(Ui.Bg) };
+            Content = settingsPage;
         }
+
+        Control settingsPage;
 
         // Puts a over b (two rows) or a beside b (b on the right, sized to fit).
         static void SideBySide(Grid g, Control a, Control b, bool beside)

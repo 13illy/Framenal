@@ -90,7 +90,7 @@ namespace Framenal
             view.Touched += delegate { input.Focus(); };
             MainView.HoldForMenu(input, new[] {
                 MainView.Item("Paste", async delegate { var c = Clipboard(); var t = c != null ? await c.TryGetTextAsync() : null; if (!string.IsNullOrEmpty(t)) { input.Text = (input.Text ?? "") + t; input.CaretIndex = input.Text.Length; } }),
-                MainView.Item("Copy", async delegate { var c = Clipboard(); if (c != null && !string.IsNullOrEmpty(input.Text)) await c.SetTextAsync(input.Text); }) }); // the real text, even when it shows as dots
+                MainView.Item("Copy", async delegate { var c = Clipboard(); if (c != null && !string.IsNullOrEmpty(input.Text)) await c.SetTextAsync(input.Text); }) }); // the real text, even when it shows as blocks
             MainView.HoldForMenu(view, new[] {
                 MainView.Item("Paste", async delegate { var c = Clipboard(); var t = c != null ? await c.TryGetTextAsync() : null; if (!string.IsNullOrEmpty(t)) Paste(t); }),
                 MainView.Item("Copy screen", async delegate { var c = Clipboard(); if (c != null) await c.SetTextAsync(view.ScreenText()); }) });
@@ -214,7 +214,7 @@ namespace Framenal
         {
             string t = input.Text ?? "";
             UpdateMask(t);
-            view.Preview = input.PasswordChar != '\0' ? new string('•', t.Length) : t; // what you type shows at the cursor too
+            view.Preview = input.PasswordChar != '\0' ? new string('\u2588', t.Length) : t; // what you type shows at the cursor too
             if (t.Contains('\n')) { input.Text = t.Replace("\r", "").Replace("\n", ""); SendLine("\r"); return; } // some keyboards type Enter as text
             int caret = input.CaretIndex;
             bool added = t.Length == lastLength + 1 && caret > 0 && caret <= t.Length;
