@@ -6,6 +6,7 @@ and Framenal shows them in its update prompt). The version number lives in VERSI
 ## Unreleased
 
 - Android: the main screen is now the shell, with the key bar (Esc, Tab, Ctrl, Stop, Enter, wheel). Quick commands slide in from a Commands tab on the right and run in the shell. Clear, Run and the separate Shell screen are gone.
+- Android: settings (the cog): show passwords as you type, hide secrets in the typing box, a history counter on the wheel, haptics for the wheel and keys.
 - Android: the shell stays open while you're in another app, and reconnects by itself when the headset wakes up.
 - Android: the phone keyboard no longer shows your password in its suggestions.
 - Android: the screen no longer starts pushed up as if the keyboard were open.

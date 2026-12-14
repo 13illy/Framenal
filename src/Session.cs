@@ -56,6 +56,8 @@ namespace Framenal
         int index;
 
         public bool Any { get { return items.Count > 0; } }
+        public int Count { get { return items.Count; } }
+        public int Back { get { return items.Count - index; } } // 0 on the live (empty) line, 1 on the newest
 
         public void Add(string cmd)
         {

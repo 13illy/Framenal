@@ -194,7 +194,7 @@ namespace Framenal
             var info = Para("Type the headset password you set in step 2 and tap Pair. It's used once to add this phone's own key " +
                             "to the headset, and it's never stored. After that, the phone logs in with the key.", Ui.Text);
             var pass = MainView.Input("Headset password");
-            MainView.Secret(pass, true);
+            MainView.Secret(pass, true, !Prefs.ShowPasswords);
             var pair = MainView.Big(new FlatButton("PAIR", true));
             var row = MainView.Row(pass, pair);
             content.Children.Add(row);

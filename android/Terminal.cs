@@ -62,7 +62,8 @@ namespace Framenal
             keys.Children.Add(ctrlBtn);
             keys.Children.Add(ExtraKey("Stop", "Stop: sends Ctrl+C, which cancels the command that's running", AskStop));
             keys.Children.Add(ExtraKey("Enter", "Enter: sends the line", delegate { SendLine("\r"); }));
-            keys.Children.Add(new Wheel(ArrowPressed) { Margin = new Thickness(1, 0) }); // on the right, under the thumb
+            // On the right, under the thumb, with where you are in the history ("3/12") over it while going back.
+            keys.Children.Add(new Panel { Margin = new Thickness(1, 0), Children = { new Wheel(d => { Prefs.Buzz(true); ArrowPressed(d); }), counter } });
             foreach (var k in keys.Children) if (k is FlatButton) { k.Width = double.NaN; k.Margin = new Thickness(1, 0); }
 
             // Stop explains itself the first time, until you've said yes once.
@@ -87,12 +88,39 @@ namespace Framenal
 
             view.Resized += delegate(int cols, int rows) { if (shell != null) try { shell.ChangeWindowSize((uint)cols, (uint)rows, 0, 0); } catch { } };
             view.Touched += delegate { input.Focus(); };
+            MainView.HoldForMenu(input, new[] {
+                MainView.Item("Paste", async delegate { var c = Clipboard(); var t = c != null ? await c.TryGetTextAsync() : null; if (!string.IsNullOrEmpty(t)) { input.Text = (input.Text ?? "") + t; input.CaretIndex = input.Text.Length; } }),
+                MainView.Item("Copy", async delegate { var c = Clipboard(); if (c != null && !string.IsNullOrEmpty(input.Text)) await c.SetTextAsync(input.Text); }) }); // the real text, even when it shows as dots
             MainView.HoldForMenu(view, new[] {
                 MainView.Item("Paste", async delegate { var c = Clipboard(); var t = c != null ? await c.TryGetTextAsync() : null; if (!string.IsNullOrEmpty(t)) Paste(t); }),
                 MainView.Item("Copy screen", async delegate { var c = Clipboard(); if (c != null) await c.SetTextAsync(view.ScreenText()); }) });
         }
 
         public readonly Panel Screen = new Panel(); // the terminal's screen, without the keys under it, for things laid over it
+
+        bool atPassword;
+        readonly TextBlock counter = new TextBlock
+        {
+            FontFamily = Ui.Font, FontSize = 10, Foreground = Ui.B(Ui.Bg), Background = Ui.B(Ui.Amber), Padding = new Thickness(3, 0),
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false, IsVisible = false
+        };
+
+        void ShowCounter()
+        {
+            counter.IsVisible = Prefs.WheelCounter && history.Back > 0;
+            counter.Text = history.Back + "/" + history.Count;
+        }
+
+        // Dots instead of the text: at a password prompt (unless Settings says show it), or for a line that looks like it
+        // holds a secret, like one the wheel brought back (unless Settings says show those). Copy still copies the real text.
+        void UpdateMask(string t)
+        {
+            bool m = (atPassword && !Prefs.ShowPasswords) || (!atPassword && Prefs.HideSecrets && Prefs.LooksSecret(t));
+            if (MainView.IsSecret(input) == atPassword && (input.PasswordChar != '\0') == m) return;
+            MainView.Secret(input, atPassword, m);
+        }
+
+        public void PrefsChanged() { OnTyped(); if (counter.IsVisible) ShowCounter(); }
 
         public bool IsOpen { get { return shell != null; } }
         public string Typed { get { return input.Text ?? ""; } }
@@ -135,7 +163,7 @@ namespace Framenal
             var b = MainView.KeepsKeyboard(MainView.Big(new FlatButton(text, false) { Margin = new Thickness(0, 0, 6, 6) }));
             bool held = false;
             IDisposable timer = null;
-            b.Click += delegate { if (held) held = false; else act(); }; // a hold shows the help instead of pressing the key
+            b.Click += delegate { if (held) held = false; else { Prefs.Buzz(false); act(); } }; // a hold shows the help instead of pressing the key
             if (help == null) return b;
             var tip = new Flyout { Content = new TextBlock { Text = help, TextWrapping = TextWrapping.Wrap, MaxWidth = 280, Foreground = Ui.B(Ui.Text) } };
             b.AddHandler(PointerPressedEvent, delegate
@@ -185,6 +213,7 @@ namespace Framenal
         void OnTyped()
         {
             string t = input.Text ?? "";
+            UpdateMask(t);
             view.Preview = input.PasswordChar != '\0' ? new string('•', t.Length) : t; // what you type shows at the cursor too
             if (t.Contains('\n')) { input.Text = t.Replace("\r", "").Replace("\n", ""); SendLine("\r"); return; } // some keyboards type Enter as text
             int caret = input.CaretIndex;
@@ -205,9 +234,9 @@ namespace Framenal
         {
             string line = view.CursorLine();
             bool secret = Prompts.IsPassword(line);
-            if (secret != (input.PasswordChar != '\0'))
+            if (secret != atPassword)
             {
-                MainView.Secret(input, secret);
+                atPassword = secret;
                 OnTyped();
             }
             var opts = Prompts.Choices(line);
@@ -239,6 +268,7 @@ namespace Framenal
                 if (!history.Any) return; // nothing to bring back yet; don't let bash type its own copy into the terminal
                 input.Text = d == Dir.Up ? history.Up() : history.Down();
                 input.CaretIndex = input.Text.Length;
+                ShowCounter();
                 return;
             }
             Send(Arrow("?ABCD"[(int)d]));
@@ -265,8 +295,9 @@ namespace Framenal
         void SendLine(string key)
         {
             string line = input.Text ?? "";
-            if (line.Trim().Length > 0 && input.PasswordChar == '\0') { history.Add(line); sentHere.Add(line); } // never remember a password
+            if (line.Trim().Length > 0 && !atPassword) { history.Add(line); sentHere.Add(line); } // never remember a password
             input.Text = "";
+            counter.IsVisible = false; // back on the live line
             Send(line.Replace("\n", "\r") + key);
         }
 

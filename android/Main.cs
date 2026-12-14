@@ -85,6 +85,7 @@ namespace Framenal
         readonly Dot dot = new Dot { Margin = new Thickness(0, 0, 8, 0) };
         readonly TextBlock status = Ui.Label("not connected", Ui.Muted);
         readonly FlatButton connectBtn = Big(new FlatButton("CONNECT", true)), setupBtn = Big(new FlatButton("Setup", false)),
+                            settingsBtn = Big(new FlatButton("\u2699", false)),
                             updateBtn = Big(new FlatButton("Update", true) { IsVisible = false });
         static readonly string FoundPath = Path.Combine(Dir, "commands-found"); // the Commands tab has been opened once
         static readonly string CommandsPath = Path.Combine(Dir, "commands.txt");
@@ -124,11 +125,13 @@ namespace Framenal
 
         // Hides what's typed in a box, on screen and from the phone keyboard: a password keyboard shows no suggestions
         // strip and learns nothing.
-        public static void Secret(TextBox box, bool on)
+        // A password box: a password keyboard (no suggestions strip, learns nothing) and, if dots, dots on screen.
+        public static void Secret(TextBox box, bool password, bool dots)
         {
-            box.PasswordChar = on ? '\u2022' : '\0';
-            TextInputOptions.SetContentType(box, on ? TextInputContentType.Password : TextInputContentType.Normal);
-            TextInputOptions.SetIsSensitive(box, on);
+            box.PasswordChar = dots ? '\u2022' : '\0';
+            if (IsSecret(box) == password) return;
+            TextInputOptions.SetContentType(box, password ? TextInputContentType.Password : TextInputContentType.Normal);
+            TextInputOptions.SetIsSensitive(box, password);
             // The keyboard only reads these when a box gains focus, so make it take a fresh look at a box that already has it.
             if (box.IsFocused)
             {
@@ -137,12 +140,15 @@ namespace Framenal
             }
         }
 
+        public static bool IsSecret(TextBox box) { return TextInputOptions.GetContentType(box) == TextInputContentType.Password; }
+
         // A button that leaves focus (and so the phone keyboard) where it is, for buttons used while typing.
         public static FlatButton KeepsKeyboard(FlatButton b) { b.Focusable = false; return b; }
 
         public MainView()
         {
             Background = Ui.B(Ui.Bg);
+            Prefs.Load();
             hostBox.Text = settings.Host == "frame" ? "" : settings.Host; // "frame" is the PC apps' ssh shortcut; no shortcut here
             terminal = new TerminalScreen(remote);
             terminal.Ended += delegate
@@ -154,6 +160,7 @@ namespace Framenal
 
             connectBtn.Click += delegate { Connect(); };
             setupBtn.Click += delegate { OpenSetup(0); };
+            settingsBtn.Click += delegate { OpenSettings(); };
             hostBox.KeyDown += delegate(object s, KeyEventArgs e) { if (e.Key == Key.Enter) { e.Handled = true; Connect(); } };
 
             editBtn.Click += delegate { if (listEditor.IsVisible) SaveList(); else if (addForm.IsVisible) SaveAdd(); else EditList(); };
@@ -168,7 +175,7 @@ namespace Framenal
 
             var title = Row(new StackPanel { Orientation = Orientation.Horizontal, Children = {
                 Ui.Label("Framenal", Ui.Amber, true, Ui.HeadingSize), new Border { Width = 16 }, dot, status } },
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { updateBtn, setupBtn } });
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { updateBtn, setupBtn, settingsBtn } });
             var hostRow = Row(hostBox, connectBtn);
             var top = new Grid { Children = { title, hostRow } };
 
@@ -449,6 +456,31 @@ namespace Framenal
                 settings.SetupDone = true;
                 Connect();
             });
+        }
+
+        // The cog: how typing secrets looks. Saved straight away.
+        void OpenSettings()
+        {
+            CheckBox Option(string text, bool on, Action<bool> set)
+            {
+                var c = new CheckBox { IsChecked = on, Foreground = Ui.B(Ui.Text), MinHeight = Touch,
+                                       Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap } };
+                c.IsCheckedChanged += delegate { set(c.IsChecked == true); Prefs.Save(); terminal.PrefsChanged(); };
+                return c;
+            }
+            var done = Big(new FlatButton("DONE", true));
+            done.Click += delegate { Content = main; };
+            var page = new StackPanel { Spacing = 14, Margin = new Thickness(18), Children = {
+                Ui.Label("Settings", Ui.Amber, true, Ui.HeadingSize),
+                Option("Show passwords as you type them (at prompts like sudo's \"Password:\")", Prefs.ShowPasswords, v => Prefs.ShowPasswords = v),
+                Option("Hide secrets in the typing box: a line that looks like it holds a password or token (password=..., " +
+                       "token ..., user:pass@) shows as dots, also when the wheel brings it back. Copy still copies the real text.",
+                       Prefs.HideSecrets, v => Prefs.HideSecrets = v),
+                Option("Show where you are in the history (like 3/12) on the scroll wheel", Prefs.WheelCounter, v => Prefs.WheelCounter = v),
+                Option("Buzz on each step of the scroll wheel", Prefs.WheelBuzz, v => Prefs.WheelBuzz = v),
+                Option("Buzz when you tap a key-bar button", Prefs.KeyBuzz, v => Prefs.KeyBuzz = v),
+                done } };
+            Content = new ScrollViewer { Content = page, Background = Ui.B(Ui.Bg) };
         }
 
         // Puts a over b (two rows) or a beside b (b on the right, sized to fit).

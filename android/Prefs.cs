@@ -1,0 +1,58 @@
+// Framenal for Android: the settings behind the cog. Kept in their own file next to settings.txt (which the PC apps share).
+using System;
+using System.IO;
+using System.Text.RegularExpressions;
+
+namespace Framenal
+{
+    static class Prefs
+    {
+        static readonly string FilePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "android-settings.txt");
+        public static bool ShowPasswords;      // show-passwords: a password prompt shows what you type instead of dots
+        public static bool HideSecrets = true; // show-secrets turns it off: a line that looks like it holds a secret shows as dots in the box
+        public static bool WheelBuzz = true;    // no-wheel-buzz: a light tick for each step of the scroll wheel
+        public static bool KeyBuzz = true;      // no-key-buzz: a light tap for the key bar's buttons
+        public static bool WheelCounter = true; // no-wheel-counter turns it off: "3/12" by the wheel while going back through history
+
+        public static void Load()
+        {
+            try
+            {
+                foreach (var line in File.ReadAllLines(FilePath))
+                {
+                    if (line.Trim() == "show-passwords") ShowPasswords = true;
+                    if (line.Trim() == "show-secrets") HideSecrets = false;
+                    if (line.Trim() == "no-wheel-counter") WheelCounter = false;
+                    if (line.Trim() == "no-wheel-buzz") WheelBuzz = false;
+                    if (line.Trim() == "no-key-buzz") KeyBuzz = false;
+                }
+            }
+            catch { } // no file yet: the defaults
+        }
+
+        public static void Save()
+        {
+            try { File.WriteAllText(FilePath, (ShowPasswords ? "show-passwords\n" : "") + (HideSecrets ? "" : "show-secrets\n") +
+                (WheelCounter ? "" : "no-wheel-counter\n") + (WheelBuzz ? "" : "no-wheel-buzz\n") + (KeyBuzz ? "" : "no-key-buzz\n")); } catch { }
+        }
+
+        // A light buzz: a tick for the wheel, a tap for a key. Follows the phone's own touch-vibration setting.
+        public static void Buzz(bool wheel)
+        {
+            if (!(wheel ? WheelBuzz : KeyBuzz) || OffScreen.Activity == null) return;
+            try
+            {
+                OffScreen.Activity.Window.DecorView.PerformHapticFeedback(
+                    wheel ? Android.Views.FeedbackConstants.ClockTick : Android.Views.FeedbackConstants.KeyboardTap);
+            }
+            catch { }
+        }
+
+        // password=..., token: ..., --password x, sshpass, user:pass@host, curl -u user:pass.
+        static readonly Regex Secret = new Regex(
+            @"\b(pass(word|wd)?|pwd|token|secret|api[_-]?key|bearer)\b\s*[=: ]\s*\S|\bsshpass\b|\s-u\s*\S+:\S+|://[^/\s:@]+:[^@\s]+@",
+            RegexOptions.IgnoreCase);
+
+        public static bool LooksSecret(string line) { return !string.IsNullOrEmpty(line) && Secret.IsMatch(line); }
+    }
+}
