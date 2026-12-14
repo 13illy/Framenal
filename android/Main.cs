@@ -86,8 +86,9 @@ namespace Framenal
         readonly Dot dot = new Dot { Margin = new Thickness(0, 0, 8, 0) };
         readonly TextBlock status = Ui.Label("not connected", Ui.Muted);
         readonly FlatButton connectBtn = Big(new FlatButton("CONNECT", true)), setupBtn = Big(new FlatButton("Setup", false)),
-                            settingsBtn = Big(new FlatButton("\u2699", false)),
+                            settingsBtn = Big(new FlatButton("\u2699", false)), pickBtn = Big(new FlatButton("\u25BE", false)),
                             updateBtn = Big(new FlatButton("Update", true) { IsVisible = false });
+        static readonly string HeadsetsPath = Path.Combine(Dir, "headsets.txt"); // headsets that connected: address, tab, name
         static readonly string FoundPath = Path.Combine(Dir, "commands-found"); // the Commands tab has been opened once
         static readonly string CommandsPath = Path.Combine(Dir, "commands.txt");
         readonly StackPanel quick = new StackPanel { Spacing = 8 };
@@ -160,8 +161,10 @@ namespace Framenal
             };
 
             connectBtn.Click += delegate { Connect(); };
-            setupBtn.Click += delegate { OpenSetup(0); };
+            setupBtn.Click += delegate { OpenSetup(0, Host); };
             settingsBtn.Click += delegate { OpenSettings(); };
+            pickBtn.Click += delegate { PickHeadset(); };
+            pickBtn.IsVisible = Headsets().Count > 0;
             MaskHost();
             hostBox.KeyDown += delegate(object s, KeyEventArgs e) { if (e.Key == Key.Enter) { e.Handled = true; Connect(); } };
 
@@ -178,7 +181,7 @@ namespace Framenal
             var title = Row(new StackPanel { Orientation = Orientation.Horizontal, Children = {
                 Ui.Label("Framenal", Ui.Amber, true, Ui.HeadingSize), new Border { Width = 16 }, dot, status } },
                 new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { updateBtn, setupBtn, settingsBtn } });
-            var hostRow = Row(hostBox, connectBtn);
+            var hostRow = Row(hostBox, new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { pickBtn, connectBtn } });
             var top = new Grid { Children = { title, hostRow } };
 
             // The main screen is the shell: the terminal with its key bar and typing box under it.
@@ -254,7 +257,7 @@ namespace Framenal
                   "Swipe in from the right for quick commands.\n", Ui.Muted);
             if (settings.AutoUpdateCheck) CheckForUpdate();
             StartWatching();
-            if (!settings.SetupDone) OpenSetup(0);
+            if (!settings.SetupDone) OpenSetup(0, Host);
             else if (hostBox.Text.Length > 0) Connect();
         }
 
@@ -450,9 +453,9 @@ namespace Framenal
         }
 
         // Swaps the screen for the setup wizard; it comes back with the headset's address once paired.
-        void OpenSetup(int startStep)
+        void OpenSetup(int startStep, string startHost)
         {
-            Content = new Wizard(remote, Host, startStep, delegate(string host)
+            Content = new Wizard(remote, startHost, startStep, delegate(string host)
             {
                 Content = main;
                 if (host == null) return;
@@ -460,6 +463,75 @@ namespace Framenal
                 settings.SetupDone = true;
                 Connect();
             });
+        }
+
+        // More than one Frame: every headset that connects is remembered, newest first, named by its hostname. The \u25BE
+        // beside Connect lists them, and adds or forgets one.
+        List<string[]> Headsets()
+        {
+            var list = new List<string[]>();
+            try
+            {
+                if (File.Exists(HeadsetsPath))
+                    foreach (var line in File.ReadAllLines(HeadsetsPath))
+                    {
+                        var p = line.Split('\t');
+                        if (p[0].Length > 0) list.Add(new[] { p[0], p.Length > 1 && p[1].Length > 0 ? p[1] : p[0] });
+                    }
+            }
+            catch (IOException) { }
+            return list;
+        }
+
+        void SaveHeadsets(List<string[]> list)
+        {
+            try { File.WriteAllLines(HeadsetsPath, list.Select(h => h[0] + "\t" + h[1])); } catch (IOException) { }
+            pickBtn.IsVisible = list.Count > 0;
+        }
+
+        async void RememberHeadset(string host)
+        {
+            string name = null;
+            try
+            {
+                using (var stop = new CancellationTokenSource(5000))
+                    await remote.Run("hostname", delegate(string line, bool err)
+                    {
+                        if (!err && name == null && line.Trim().Length > 0) name = line.Trim();
+                    }, stop.Token);
+            }
+            catch (Exception) { }
+            var list = Headsets();
+            var old = list.FirstOrDefault(h => h[0] == host);
+            list.RemoveAll(h => h[0] == host);
+            list.Insert(0, new[] { host, name ?? (old != null ? old[1] : host) });
+            SaveHeadsets(list);
+        }
+
+        void PickHeadset()
+        {
+            var menu = new MenuFlyout();
+            foreach (var h in Headsets())
+            {
+                string host = h[0];
+                string shown = Prefs.ShowIps ? host : new string('\u2588', host.Length);
+                menu.Items.Add(Item((host == Host ? "\u2713 " : "") + h[1] + "  " + shown, delegate
+                {
+                    if (host == Host && terminal.IsOpen) return;
+                    terminal.Close();
+                    hostBox.Text = host;
+                    Connect();
+                }));
+            }
+            menu.Items.Add(Item("+ Add another headset", delegate { terminal.Close(); OpenSetup(0, ""); }));
+            if (Host.Length > 0 && Headsets().Any(h => h[0] == Host))
+                menu.Items.Add(Item("Forget this headset", delegate
+                {
+                    var list = Headsets();
+                    list.RemoveAll(h => h[0] == Host);
+                    SaveHeadsets(list);
+                }));
+            menu.ShowAt(pickBtn);
         }
 
         void MaskHost() { hostBox.PasswordChar = Prefs.ShowIps ? '\0' : '\u2588'; }
@@ -562,7 +634,7 @@ namespace Framenal
             catch (SshAuthenticationException)
             {
                 SetStatus("needs pairing", Ui.Red);
-                OpenSetup(3);
+                OpenSetup(3, Host);
             }
             catch (Exception ex)
             {
@@ -580,7 +652,10 @@ namespace Framenal
             settings.Host = host;
             settings.Save(SettingsPath);
             if (await Work("connecting...", delegate { remote.Connect(host); }) && await OpenShell(host))
+            {
                 SetStatus("connected", Ui.Green);
+                RememberHeadset(host);
+            }
         }
 
         async Task<bool> OpenShell(string host)
