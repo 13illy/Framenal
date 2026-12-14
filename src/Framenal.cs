@@ -58,7 +58,7 @@ namespace Framenal
         BufferedPanel bottom;
         Panel cmdInput;
         TextBox cmdBox;
-        FlatButton runBtn, stopBtn, clearBtn;
+        FlatButton runBtn, stopBtn, copyBtn, clearBtn;
         ToolTip tips = new ToolTip();
 
         SshRun run;  // the command running in the output pane, or null
@@ -285,19 +285,16 @@ namespace Framenal
             var foot = new BufferedPanel();
             foot.Dock = DockStyle.Bottom;
             foot.Height = 80;
+            var add = new FlatButton("Add", false);
+            add.Location = new Point(16, 10);
+            add.Click += delegate { AddQuickCommand(); };
+            tips.SetToolTip(add, "Add a quick command (what's in the command box is filled in).");
             var edit = new FlatButton("Edit list", false);
-            edit.Location = new Point(16, 10);
-            edit.Click += delegate
-            {
-                try { Process.Start("notepad.exe", "\"" + commandsFile + "\""); }
-                catch (Exception ex) { Append(ex.Message + "\n", Theme.ErrText); }
-            };
-            tips.SetToolTip(edit, "Open commands.txt in Notepad. Save it, then click Reload.");
-            var reload = new FlatButton("Reload", false);
-            reload.Location = new Point(edit.Right + 8, 10);
-            reload.Click += delegate { LoadQuickCommands(); };
+            edit.Location = new Point(add.Right + 8, 10);
+            edit.Click += delegate { EditQuickCommands(); };
+            tips.SetToolTip(edit, "Edit, reorder or delete quick commands.\n" + commandsFile);
+            foot.Controls.Add(add);
             foot.Controls.Add(edit);
-            foot.Controls.Add(reload);
             var ver = BuildVersionLink();
             ver.Location = new Point(16, 50);
             foot.Controls.Add(ver);
@@ -337,12 +334,16 @@ namespace Framenal
             stopBtn = new FlatButton("Stop", false);
             stopBtn.Click += delegate { if (run != null) run.Stop(); };
             stopBtn.Enabled = false;
+            copyBtn = new FlatButton("Copy", false);
+            copyBtn.Click += delegate { CopyOutput(); };
+            tips.SetToolTip(copyBtn, "Copy the selected output, or all of it if nothing is selected.");
             clearBtn = new FlatButton("Clear", false);
             clearBtn.Click += delegate { ClearOutput(); };
 
             bottom.Controls.Add(cmdInput);
             bottom.Controls.Add(runBtn);
             bottom.Controls.Add(stopBtn);
+            bottom.Controls.Add(copyBtn);
             bottom.Controls.Add(clearBtn);
         }
 
@@ -351,7 +352,8 @@ namespace Framenal
             if (bottom == null) return;
             int by = (bottom.Height - 32) / 2 + 1;
             clearBtn.Location = new Point(bottom.Width - 16 - clearBtn.Width, by);
-            stopBtn.Location = new Point(clearBtn.Left - 8 - stopBtn.Width, by);
+            copyBtn.Location = new Point(clearBtn.Left - 8 - copyBtn.Width, by);
+            stopBtn.Location = new Point(copyBtn.Left - 8 - stopBtn.Width, by);
             runBtn.Location = new Point(stopBtn.Left - 8 - runBtn.Width, by);
             cmdInput.Location = new Point(38, by);
             cmdInput.Size = new Size(Math.Max(100, runBtn.Left - 12 - 38), 32);
@@ -602,6 +604,13 @@ namespace Framenal
             KeyValuePair<string, Color> drop;
             while (pending.TryDequeue(out drop)) { }
             output.Clear();
+        }
+
+        void CopyOutput()
+        {
+            string text = output.SelectionLength > 0 ? output.SelectedText : output.Text;
+            if (text.Length == 0) return;
+            try { Clipboard.SetText(text.Replace("\n", "\r\n")); } catch { } // the clipboard can be briefly locked by another app
         }
 
         // Safe from any thread.

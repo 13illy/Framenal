@@ -9,6 +9,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -31,7 +32,7 @@ namespace Framenal
         SelectableTextBlock output;
         StackPanel quickList;
         TextBox cmdBox;
-        FlatButton runBtn, stopBtn, clearBtn;
+        FlatButton runBtn, stopBtn, copyBtn, clearBtn;
 
         SshRun run;  // the command running in the output pane, or null
         Settings settings;
@@ -186,23 +187,19 @@ namespace Framenal
             quickList = new StackPanel { Margin = new Thickness(16, 14, 4, 8), Spacing = 6 };
             var scroll = new ScrollViewer { Content = quickList, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
 
+            var add = new FlatButton("Add", false);
+            add.Click += delegate { AddQuickCommand(); };
+            ToolTip.SetTip(add, "Add a quick command (what's in the command box is filled in).");
             var edit = new FlatButton("Edit list", false);
-            edit.Click += delegate
-            {
-                LoadQuickCommands(); // makes sure the file exists
-                var err = Shell.Open(commandsFile);
-                if (err != null) Append(err + "\nThe list is at " + commandsFile + "\n", Ui.ErrText);
-            };
-            ToolTip.SetTip(edit, "Open commands.txt in your text editor. Save it, then click Reload.\n" + commandsFile);
-            var reload = new FlatButton("Reload", false);
-            reload.Click += delegate { LoadQuickCommands(); };
+            edit.Click += delegate { EditQuickCommands(); };
+            ToolTip.SetTip(edit, "Edit, reorder or delete quick commands.\n" + commandsFile);
             var buttons = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
                 Spacing = 8,
                 Height = 52,
                 Margin = new Thickness(16, 0, 0, 0),
-                Children = { edit, reload },
+                Children = { add, edit },
             };
             var foot = new StackPanel { Children = { buttons, BuildVersionLink() } };
             DockPanel.SetDock(foot, Dock.Bottom);
@@ -230,11 +227,14 @@ namespace Framenal
             runBtn.Click += delegate { RunTyped(false, false); };
             stopBtn = new FlatButton("Stop", false) { Margin = new Thickness(0, 0, 8, 0), IsEnabled = false };
             stopBtn.Click += delegate { if (run != null) run.Stop(); };
+            copyBtn = new FlatButton("Copy", false) { Margin = new Thickness(0, 0, 8, 0) };
+            copyBtn.Click += delegate { CopyOutput(); };
+            ToolTip.SetTip(copyBtn, "Copy the selected output, or all of it if nothing is selected.");
             clearBtn = new FlatButton("Clear", false) { Margin = new Thickness(0, 0, 16, 0) };
             clearBtn.Click += delegate { ClearOutput(); };
 
-            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto") };
-            Control[] cells = { prompt, cmdBox, runBtn, stopBtn, clearBtn };
+            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto,Auto") };
+            Control[] cells = { prompt, cmdBox, runBtn, stopBtn, copyBtn, clearBtn };
             for (int i = 0; i < cells.Length; i++)
             {
                 Grid.SetColumn(cells[i], i);
@@ -498,6 +498,14 @@ namespace Framenal
         }
 
         // ---------- output ----------
+
+        async void CopyOutput()
+        {
+            string text = !string.IsNullOrEmpty(output.SelectedText) ? output.SelectedText : output.Inlines.Text;
+            var top = TopLevel.GetTopLevel(this);
+            if (string.IsNullOrEmpty(text) || top == null || top.Clipboard == null) return;
+            try { await top.Clipboard.SetTextAsync(text); } catch { }
+        }
 
         void ClearOutput()
         {
