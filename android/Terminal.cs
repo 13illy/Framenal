@@ -61,7 +61,7 @@ namespace Framenal
             keys.Children.Add(ExtraKey("Tab", "Tab: finishes the name you're typing", delegate { SendLine("\t"); }));
             keys.Children.Add(ctrlBtn);
             keys.Children.Add(ExtraKey("Stop", "Stop: sends Ctrl+C, which cancels the command that's running", AskStop));
-            keys.Children.Add(ExtraKey("\u21b5", "Enter: sends the line", delegate { SendLine("\r"); }));
+            keys.Children.Add(ExtraKey("Enter", "Enter: sends the line", delegate { SendLine("\r"); }));
             keys.Children.Add(new Wheel(ArrowPressed) { Margin = new Thickness(1, 0) }); // on the right, under the thumb
             foreach (var k in keys.Children) if (k is FlatButton) { k.Width = double.NaN; k.Margin = new Thickness(1, 0); }
 
@@ -81,7 +81,8 @@ namespace Framenal
             var root = new DockPanel();
             DockPanel.SetDock(bottom, Dock.Bottom);
             root.Children.Add(bottom);
-            root.Children.Add(new Border { BorderBrush = Ui.B(Ui.LineAccent), BorderThickness = new Thickness(1), Child = view });
+            Screen.Children.Add(new Border { BorderBrush = Ui.B(Ui.LineAccent), BorderThickness = new Thickness(1), Child = view });
+            root.Children.Add(Screen);
             Content = root;
 
             view.Resized += delegate(int cols, int rows) { if (shell != null) try { shell.ChangeWindowSize((uint)cols, (uint)rows, 0, 0); } catch { } };
@@ -90,6 +91,8 @@ namespace Framenal
                 MainView.Item("Paste", async delegate { var c = Clipboard(); var t = c != null ? await c.TryGetTextAsync() : null; if (!string.IsNullOrEmpty(t)) Paste(t); }),
                 MainView.Item("Copy screen", async delegate { var c = Clipboard(); if (c != null) await c.SetTextAsync(view.ScreenText()); }) });
         }
+
+        public readonly Panel Screen = new Panel(); // the terminal's screen, without the keys under it, for things laid over it
 
         public bool IsOpen { get { return shell != null; } }
         public string Typed { get { return input.Text ?? ""; } }

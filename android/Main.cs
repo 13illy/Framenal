@@ -86,6 +86,7 @@ namespace Framenal
         readonly TextBlock status = Ui.Label("not connected", Ui.Muted);
         readonly FlatButton connectBtn = Big(new FlatButton("CONNECT", true)), setupBtn = Big(new FlatButton("Setup", false)),
                             updateBtn = Big(new FlatButton("Update", true) { IsVisible = false });
+        static readonly string FoundPath = Path.Combine(Dir, "commands-found"); // the Commands tab has been opened once
         static readonly string CommandsPath = Path.Combine(Dir, "commands.txt");
         readonly StackPanel quick = new StackPanel { Spacing = 8 };
         readonly TextBox listEditor = new TextBox
@@ -174,18 +175,35 @@ namespace Framenal
             // The main screen is the shell: the terminal with its key bar and typing box under it.
             var root = new DockPanel { Margin = new Thickness(8) };
             DockPanel.SetDock(top, Dock.Top);
-            top.Margin = new Thickness(6, 6, 6, 8);
+            top.Margin = new Thickness(0, 6, 0, 8);
             root.Children.Add(top);
-            // A tab on the right edge says the quick commands are there: tap it, or swipe in from the right.
-            var tab = new Border
+            // A tab on the right edge, a quarter of the way down the terminal, says the quick commands are there: tap it, or
+            // swipe in from the right. Once you've opened them, it shrinks to a thin amber line.
+            var label = new Border
             {
                 Background = Ui.B(Ui.Amber), CornerRadius = new CornerRadius(6, 0, 0, 6), Padding = new Thickness(4, 12),
-                HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, -8, 0),
-                Child = new LayoutTransformControl { LayoutTransform = new RotateTransform(-90),
-                    Child = Ui.Label("\u2039 Commands", Ui.Bg, true) }
+                Child = new LayoutTransformControl { LayoutTransform = new RotateTransform(-90), Child = Ui.Label("\u2039 Commands", Ui.Bg, true) }
             };
+            var sliver = new Border { Background = Ui.B(Ui.Amber), Width = 4, Height = 90, HorizontalAlignment = HorizontalAlignment.Right };
+            var tab = new Panel
+            {
+                Background = Brushes.Transparent, MinWidth = 24, // a finger-sized target even as a sliver
+                HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Children = { label, sliver }
+            };
+            bool found = File.Exists(FoundPath);
+            label.IsVisible = !found;
+            sliver.IsVisible = found;
             tab.Tapped += delegate { drawer.IsPaneOpen = true; };
-            root.Children.Add(new Panel { Children = { terminal, tab } });
+            terminal.Screen.Children.Add(tab);
+            terminal.Screen.SizeChanged += delegate(object s, SizeChangedEventArgs e) { tab.Margin = new Thickness(0, e.NewSize.Height / 4, 0, 0); };
+            drawer.PaneOpened += delegate
+            {
+                if (sliver.IsVisible) return;
+                label.IsVisible = false;
+                sliver.IsVisible = true;
+                try { File.WriteAllText(FoundPath, ""); } catch { }
+            };
+            root.Children.Add(terminal);
             // The quick commands live in a drawer on the right.
             var paneButtons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { addBtn, editBtn, cancelEditBtn } };
             cancelEditBtn.IsVisible = false;
