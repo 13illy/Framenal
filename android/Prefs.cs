@@ -50,16 +50,26 @@ namespace Framenal
             catch { }
         }
 
-        // password=..., token: ..., --password x, sshpass, user:pass@host, curl -u user:pass.
+        // The secret part of password=..., token ..., sshpass -p ..., curl -u user:..., scheme://user:...@ (the value only).
         static readonly Regex Secret = new Regex(
-            @"\b(pass(word|wd)?|pwd|token|secret|api[_-]?key|bearer)\b\s*[=: ]\s*\S|\bsshpass\b|\s-u\s*\S+:\S+|://[^/\s:@]+:[^@\s]+@",
+            @"\b(?:pass(?:word|wd)?|pwd|token|secret|api[_-]?key|bearer)\b\s*[=: ]\s*(?<v>[^\s'""]+)|\bsshpass\s+-p\s*(?<v>\S+)|\s-u\s*[^\s:]+:(?<v>\S+)|://[^/\s:@]+:(?<v>[^@\s]+)@",
             RegexOptions.IgnoreCase);
+        static readonly Regex Ip = new Regex(@"(?<v>\b\d{1,3}(?:\.\d{1,3}){3}\b|\b[0-9a-f]{1,4}(?::[0-9a-f]{0,4}){2,7}\b)", RegexOptions.IgnoreCase);
 
-        static readonly Regex Ip = new Regex(@"\b\d{1,3}(\.\d{1,3}){3}\b|\b[0-9a-f]{1,4}(:[0-9a-f]{0,4}){2,7}\b", RegexOptions.IgnoreCase);
-
-        public static bool LooksSecret(string line)
+        // The line as it should show: each character of a secret (and of an IP address, if asked) as a block. Same length.
+        public static string Mask(string line)
         {
-            return !string.IsNullOrEmpty(line) && (Secret.IsMatch(line) || (HideIps && Ip.IsMatch(line)));
+            if (string.IsNullOrEmpty(line)) return line;
+            var c = line.ToCharArray();
+            Action<Regex> hide = r =>
+            {
+                foreach (Match m in r.Matches(line))
+                    foreach (Capture v in m.Groups["v"].Captures)
+                        for (int i = v.Index; i < v.Index + v.Length; i++) c[i] = '\u2588';
+            };
+            if (HideSecrets) hide(Secret);
+            if (HideIps) hide(Ip);
+            return new string(c);
         }
     }
 }

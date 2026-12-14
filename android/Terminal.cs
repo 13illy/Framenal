@@ -1,6 +1,7 @@
 // Framenal for Android: the main screen's terminal, a real one (pty over SSH), so sudo, top and prompts just work.
 // XtermSharp does the xterm emulation; this file draws its screen and turns the phone keyboard into key presses.
 using System;
+using System.Linq;
 using System.Text;
 using Avalonia;
 using Avalonia.Controls;
@@ -11,6 +12,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Renci.SshNet;
 using XtermSharp;
 using Color = Avalonia.Media.Color;
@@ -77,7 +79,9 @@ namespace Framenal
             stopAsk = new StackPanel { Spacing = 8, IsVisible = false, Children = { stopText,
                 new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Children = { stopNo, stopYes } } } };
 
-            var bottom = new StackPanel { Spacing = 6, Margin = new Thickness(0, 8, 0, 0), Children = { stopAsk, choices, keys, input } };
+            var bottom = new StackPanel { Spacing = 6, Margin = new Thickness(0, 8, 0, 0), Children = { stopAsk, choices, keys, new Panel { ClipToBounds = true, Children = { input, overlay } } } };
+            input.CaretBrush = Ui.B(Ui.Amber);
+            input.LayoutUpdated += delegate { if (overlay.IsVisible) PlaceOverlay(); };
             view.Changed += OnScreenChanged;
             var root = new DockPanel();
             DockPanel.SetDock(bottom, Dock.Bottom);
@@ -111,13 +115,36 @@ namespace Framenal
             counter.Text = history.Back + "/" + history.Count;
         }
 
-        // Dots instead of the text: at a password prompt (unless Settings says show it), or for a line that looks like it
-        // holds a secret, like one the wheel brought back (unless Settings says show those). Copy still copies the real text.
+        // At a password prompt the whole line is blocks (unless Settings says show it). Elsewhere only the secret part of a
+        // line (password=..., token ..., and IP addresses if asked) shows as blocks, also when the wheel brings it back:
+        // the box keeps the real text, drawn see-through, with the masked copy laid exactly over it. Copy copies the real text.
+        readonly TextBlock overlay = new TextBlock { Foreground = Ui.B(Ui.Text), IsHitTestVisible = false, IsVisible = false,
+                                                     HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+        string shown = "";
+
         void UpdateMask(string t)
         {
-            bool m = (atPassword && !Prefs.ShowPasswords) || (!atPassword && Prefs.HideSecrets && Prefs.LooksSecret(t));
-            if (MainView.IsSecret(input) == atPassword && (input.PasswordChar != '\0') == m) return;
-            MainView.Secret(input, atPassword, m);
+            bool dots = atPassword && !Prefs.ShowPasswords;
+            if (MainView.IsSecret(input) != atPassword || (input.PasswordChar != '\0') != dots) MainView.Secret(input, atPassword, dots);
+            shown = dots ? new string('\u2588', t.Length) : atPassword ? t : Prefs.Mask(t);
+            bool partial = !dots && shown != t;
+            overlay.Text = shown;
+            overlay.IsVisible = partial;
+            input.Foreground = partial ? Brushes.Transparent : Ui.B(Ui.Text);
+            if (partial) PlaceOverlay();
+        }
+
+        // Over the box's own text, wherever it has scrolled to.
+        void PlaceOverlay()
+        {
+            var p = input.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.TextPresenter>().FirstOrDefault();
+            if (p == null) return;
+            var at = p.TranslatePoint(new Point(0, 0), (Visual)overlay.Parent);
+            if (at == null) return;
+            overlay.FontFamily = p.FontFamily;
+            overlay.FontSize = p.FontSize;
+            overlay.Margin = new Thickness(at.Value.X, at.Value.Y, 0, 0);
+            overlay.Height = p.Bounds.Height;
         }
 
         public void PrefsChanged() { OnTyped(); if (counter.IsVisible) ShowCounter(); }
@@ -214,7 +241,7 @@ namespace Framenal
         {
             string t = input.Text ?? "";
             UpdateMask(t);
-            view.Preview = input.PasswordChar != '\0' ? new string('\u2588', t.Length) : t; // what you type shows at the cursor too
+            view.Preview = shown; // what you type shows at the cursor too, masked the same way
             if (t.Contains('\n')) { input.Text = t.Replace("\r", "").Replace("\n", ""); SendLine("\r"); return; } // some keyboards type Enter as text
             int caret = input.CaretIndex;
             bool added = t.Length == lastLength + 1 && caret > 0 && caret <= t.Length;
