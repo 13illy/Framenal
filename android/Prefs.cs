@@ -8,7 +8,7 @@ namespace Framenal
     static class Prefs
     {
         static readonly string FilePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "android-settings.txt");
-        public static bool ShowPasswords;      // show-passwords: a password prompt shows what you type instead of blocks
+        public static bool ShowPasswords;      // show-passwords: a password prompt shows what you type instead of dots
         public static bool HideSecrets = true; // show-secrets turns it off: a line that looks like it holds a secret shows as blocks in the box
         public static bool HideIps;             // hide-ips: IP addresses count as secrets too (for screen recording or streaming)
         public static bool WheelBuzz = true;    // no-wheel-buzz: a light tick for each step of the scroll wheel

@@ -126,10 +126,10 @@ namespace Framenal
 
         // Hides what's typed in a box, on screen and from the phone keyboard: a password keyboard shows no suggestions
         // strip and learns nothing.
-        // A password box: a password keyboard (no suggestions strip, learns nothing) and, if dots, blocks on screen.
+        // A password box: a password keyboard (no suggestions strip, learns nothing) and, if dots, dots on screen.
         public static void Secret(TextBox box, bool password, bool dots)
         {
-            box.PasswordChar = dots ? '\u2588' : '\0';
+            box.PasswordChar = dots ? '\u2022' : '\0';
             if (IsSecret(box) == password) return;
             TextInputOptions.SetContentType(box, password ? TextInputContentType.Password : TextInputContentType.Normal);
             TextInputOptions.SetIsSensitive(box, password);

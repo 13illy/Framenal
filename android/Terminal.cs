@@ -125,7 +125,7 @@ namespace Framenal
         void UpdateMask(string t)
         {
             bool dots = atPassword && !Prefs.ShowPasswords;
-            shown = dots ? new string('\u2588', t.Length) : atPassword ? t : Prefs.Mask(t);
+            shown = dots ? new string('\u2022', t.Length) : atPassword ? t : Prefs.Mask(t);
             bool partial = !dots && shown != t;
             // A secret in the line also gets the password keyboard: no suggestions strip, nothing learned.
             bool password = atPassword || partial;
