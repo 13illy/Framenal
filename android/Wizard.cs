@@ -1,6 +1,8 @@
 // Framenal for Android: the first-run setup wizard, the phone version of the PC apps' wizard
 // (no "set up this computer" step: the app makes its own key and needs no ssh settings).
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -146,6 +148,8 @@ namespace Framenal
             var search = MainView.Big(new FlatButton("Search", false));
             content.Children.Add(MainView.Row(box, search));
             var s1 = Para("", Ui.Muted);
+            var picks = new StackPanel { Spacing = 8 };
+            content.Children.Add(picks);
             var hint = Para("", Ui.Muted);
             Action go = delegate
             {
@@ -160,6 +164,31 @@ namespace Framenal
                     return;
                 }
                 Set(s1, Ui.Amber, "Looking for " + input + " ...");
+                picks.Children.Clear();
+                bool everyFrame = input.Equals("frame", StringComparison.OrdinalIgnoreCase) || input.Equals("frame.local", StringComparison.OrdinalIgnoreCase);
+                OffThread(() => everyFrame ? FindFrames() : new List<FindResult>(), (all, error1) =>
+                {
+                if (all != null && all.Count > 1)
+                {
+                    Set(s1, Ui.Text, "Found " + all.Count + " headsets. Tap the one to set up:");
+                    foreach (var f in all)
+                    {
+                        var r = f;
+                        var b = MainView.Big(new FlatButton(r.Name + "   " + r.Ip, false));
+                        b.HorizontalAlignment = HorizontalAlignment.Stretch;
+                        b.Click += delegate
+                        {
+                            foreach (var other in picks.Children) other.Opacity = 0.5;
+                            b.Opacity = 1;
+                            Set(s1, Ui.Green, "Setting up " + r.Name + " at " + r.Ip + ".");
+                            host = r.Ip;
+                            found = true;
+                            UpdateNav();
+                        };
+                        picks.Children.Add(b);
+                    }
+                    return;
+                }
                 OffThread(() => Ssh.FindHost(Ssh.SearchNames(input)), (r, error) =>
                 {
                     if (r == null || r.Ip == null)
@@ -181,11 +210,22 @@ namespace Framenal
                         UpdateNav();
                     }
                 });
+                });
             };
             box.TextChanged += delegate { if (found) { found = false; UpdateNav(); } }; // the found address no longer matches the box
             search.Click += delegate { go(); };
             box.KeyDown += delegate(object s, KeyEventArgs e) { if (e.Key == Key.Enter) { e.Handled = true; go(); } };
             go();
+        }
+
+        // Two Frames on one Wi-Fi can't both be "frame": the second answers as frame-2, and so on. Ask for all of them at once.
+        static List<FindResult> FindFrames()
+        {
+            var names = new[] { "frame", "frame-2", "frame-3", "frame-4", "frame-5" };
+            var tasks = names.Select(n => Task.Run(() => Ssh.FindHost(new List<string> { n + ".local", n }))).ToArray();
+            Task.WaitAll(tasks);
+            return tasks.Select(t => t.Result).Where(r => r.Ip != null && r.PortOpen)
+                        .GroupBy(r => r.Ip).Select(g => g.First()).ToList();
         }
 
         void BuildPair()
