@@ -9,8 +9,8 @@ namespace Framenal
     {
         static readonly string FilePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "android-settings.txt");
         public static bool ShowPasswords;      // show-passwords: password prompts show what you type (not dots), and password=... in a line shows (not blocks)
-        public static bool HideSecrets = true; // show-secrets turns it off: a token, key or other secret in a line shows as blocks in the box
-        public static bool HideIps;             // hide-ips: IP addresses count as secrets too (for screen recording or streaming)
+        public static bool ShowSecrets = true;  // hide-secrets turns it off: then a token or key in a line shows as blocks in the box
+        public static bool ShowIps = true;      // hide-ips turns it off: then IP addresses show as blocks too (for screen recording or streaming)
         public static bool WheelBuzz = true;    // no-wheel-buzz: a light tick for each step of the scroll wheel
         public static bool KeyBuzz = true;      // no-key-buzz: a light tap for the key bar's buttons
         public static bool WheelCounter = true; // no-wheel-counter turns it off: "3/12" by the wheel while going back through history
@@ -22,10 +22,10 @@ namespace Framenal
                 foreach (var line in File.ReadAllLines(FilePath))
                 {
                     if (line.Trim() == "show-passwords") ShowPasswords = true;
-                    if (line.Trim() == "show-secrets") HideSecrets = false;
+                    if (line.Trim() == "hide-secrets") ShowSecrets = false;
                     if (line.Trim() == "no-wheel-counter") WheelCounter = false;
                     if (line.Trim() == "no-wheel-buzz") WheelBuzz = false;
-                    if (line.Trim() == "hide-ips") HideIps = true;
+                    if (line.Trim() == "hide-ips") ShowIps = false;
                     if (line.Trim() == "no-key-buzz") KeyBuzz = false;
                 }
             }
@@ -34,8 +34,8 @@ namespace Framenal
 
         public static void Save()
         {
-            try { File.WriteAllText(FilePath, (ShowPasswords ? "show-passwords\n" : "") + (HideSecrets ? "" : "show-secrets\n") +
-                (WheelCounter ? "" : "no-wheel-counter\n") + (WheelBuzz ? "" : "no-wheel-buzz\n") + (KeyBuzz ? "" : "no-key-buzz\n") + (HideIps ? "hide-ips\n" : "")); } catch { }
+            try { File.WriteAllText(FilePath, (ShowPasswords ? "show-passwords\n" : "") + (ShowSecrets ? "" : "hide-secrets\n") +
+                (WheelCounter ? "" : "no-wheel-counter\n") + (WheelBuzz ? "" : "no-wheel-buzz\n") + (KeyBuzz ? "" : "no-key-buzz\n") + (ShowIps ? "" : "hide-ips\n")); } catch { }
         }
 
         // A light buzz: a tick for the wheel, a tap for a key. Follows the phone's own touch-vibration setting.
@@ -54,7 +54,7 @@ namespace Framenal
         static readonly Regex Password = new Regex(
             @"\b(?:pass(?:word|wd)?|pwd)\b\s*[=: ]\s*(?<v>[^\s'""]+)|\bsshpass\s+-p\s*(?<v>\S+)|\s-u\s*[^\s:]+:(?<v>\S+)|://[^/\s:@]+:(?<v>[^@\s]+)@",
             RegexOptions.IgnoreCase);
-        // Other secrets in a line (Hide secrets): token ..., secret=..., api_key=..., bearer ... (the value only).
+        // Other secrets in a line (Show secrets off): token ..., secret=..., api_key=..., bearer ... (the value only).
         static readonly Regex Secret = new Regex(@"\b(?:token|secret|api[_-]?key|bearer)\b\s*[=: ]\s*(?<v>[^\s'""]+)", RegexOptions.IgnoreCase);
         static readonly Regex Ip = new Regex(@"(?<v>\b\d{1,3}(?:\.\d{1,3}){3}\b|\b[0-9a-f]{1,4}(?::[0-9a-f]{0,4}){2,7}\b)", RegexOptions.IgnoreCase);
 
@@ -70,8 +70,8 @@ namespace Framenal
                         for (int i = v.Index; i < v.Index + v.Length; i++) c[i] = '\u2588';
             };
             if (!ShowPasswords) hide(Password);
-            if (HideSecrets) hide(Secret);
-            if (HideIps) hide(Ip);
+            if (!ShowSecrets) hide(Secret);
+            if (!ShowIps) hide(Ip);
             return new string(c);
         }
     }

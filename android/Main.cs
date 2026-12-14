@@ -462,7 +462,7 @@ namespace Framenal
             });
         }
 
-        void MaskHost() { hostBox.PasswordChar = Prefs.HideIps ? '\u2588' : '\0'; }
+        void MaskHost() { hostBox.PasswordChar = Prefs.ShowIps ? '\0' : '\u2588'; }
 
         // The cog: settings as phone-style rows (a short title, a line under it, a switch on the right; tap anywhere on the
         // row), in two groups. Saved straight away.
@@ -498,10 +498,10 @@ namespace Framenal
             page.Children.Add(header);
             page.Children.Add(Group("Privacy"));
             page.Children.Add(Row("Show passwords", "Off: prompts like sudo's Password: show dots, and password=\u2026 in a line shows \u2588\u2588\u2588.", Prefs.ShowPasswords, v => Prefs.ShowPasswords = v));
-            page.Children.Add(Row("Hide secrets", "Tokens and keys in a line (token=\u2026, api_key=\u2026) show as \u2588\u2588\u2588. Copy still gives the real text.",
-                                  Prefs.HideSecrets, v => Prefs.HideSecrets = v));
-            page.Children.Add(Row("Hide IP addresses", "For screen recording or streaming: in the typing box and the address box.",
-                                  Prefs.HideIps, v => { Prefs.HideIps = v; MaskHost(); }));
+            page.Children.Add(Row("Show secrets", "Off: tokens and keys in a line (token=\u2026, api_key=\u2026) show as \u2588\u2588\u2588. Copy still gives the real text.",
+                                  Prefs.ShowSecrets, v => Prefs.ShowSecrets = v));
+            page.Children.Add(Row("Show IP addresses", "Off: IP addresses show as \u2588\u2588\u2588, in the typing box and the address box. Handy for screen recording.",
+                                  Prefs.ShowIps, v => { Prefs.ShowIps = v; MaskHost(); }));
             page.Children.Add(Group("Scroll wheel and keys"));
             page.Children.Add(Row("History counter", "Shows where you are, like 3/12, on the wheel.", Prefs.WheelCounter, v => Prefs.WheelCounter = v));
             page.Children.Add(Row("Wheel buzz", "A light tick for each step of the wheel.", Prefs.WheelBuzz, v => Prefs.WheelBuzz = v));

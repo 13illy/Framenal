@@ -14,7 +14,8 @@ Runs commands on a Steam Frame from an Android phone. Same idea as the PC apps, 
   types it at the prompt and runs it.
 - While you're in another app the shell stays open, with a small "Shell open" notification (Android 13 and later asks once).
 - The cog (top right) has settings: show passwords (off: password prompts show dots, and password=... in a line shows
-  as █ blocks), hide secrets (tokens and keys in a line show as █ blocks, and so can IP addresses; Copy still copies them), a history counter on the wheel, and haptics for the
+  as █ blocks), show secrets and show IP addresses (both on; off: tokens and keys, or IP addresses, in a line show as █ blocks;
+  Copy still copies them), a history counter on the wheel, and haptics for the
   wheel and the keys. They're kept in android-settings.txt.
 - Every 10 seconds it checks the headset still answers: it says when the headset goes to sleep and reconnects when it's back.
 - On launch it checks GitHub for a newer Android release (tags `android-vX.Y.Z`) and shows an Update button. `updates=off` in settings.txt turns that off.
