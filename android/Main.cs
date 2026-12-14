@@ -193,9 +193,16 @@ namespace Framenal
             bool found = File.Exists(FoundPath);
             label.IsVisible = !found;
             sliver.IsVisible = found;
-            tab.Tapped += delegate { drawer.IsPaneOpen = true; };
+            // On press, not tap: with the keyboard up, a tap's first touch only takes focus from the typing box.
+            tab.AddHandler(PointerPressedEvent, delegate(object s, PointerPressedEventArgs e) { e.Handled = true; drawer.IsPaneOpen = true; },
+                           RoutingStrategies.Tunnel, true);
             terminal.Screen.Children.Add(tab);
-            terminal.Screen.SizeChanged += delegate(object s, SizeChangedEventArgs e) { tab.Margin = new Thickness(0, e.NewSize.Height / 4, 0, 0); };
+            // A quarter down; with the keyboard up (a short terminal) nearer the top.
+            terminal.Screen.SizeChanged += delegate(object s, SizeChangedEventArgs e)
+            {
+                bool keyboard = TopLevel.GetTopLevel(this)?.InputPane?.State == InputPaneState.Open;
+                tab.Margin = new Thickness(0, e.NewSize.Height / (keyboard ? 12 : 4), 0, 0);
+            };
             drawer.PaneOpened += delegate
             {
                 if (sliver.IsVisible) return;
