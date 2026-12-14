@@ -80,19 +80,11 @@ namespace Framenal
 
         readonly Remote remote = new Remote(Dir);
         readonly Settings settings = Settings.Load(SettingsPath);
-        readonly TextBox hostBox = Input("Headset IP address, e.g. 192.168.1.50"), cmdBox = Input("Type a command");
-        readonly SelectableTextBlock output = new SelectableTextBlock
-        {
-            FontFamily = Ui.Font, FontSize = Ui.MonoSize, Foreground = Ui.B(Ui.Text), TextWrapping = TextWrapping.Wrap
-        };
-        readonly ScrollViewer outputScroll = new ScrollViewer();
+        readonly TextBox hostBox = Input("Headset IP address, e.g. 192.168.1.50");
+        readonly TerminalScreen terminal;
         readonly Dot dot = new Dot { Margin = new Thickness(0, 0, 8, 0) };
         readonly TextBlock status = Ui.Label("not connected", Ui.Muted);
-        readonly FlatButton connectBtn = Big(new FlatButton("CONNECT", true)), runBtn = Big(new FlatButton("RUN", true)),
-                            stopBtn = Big(new FlatButton("Stop", false)), setupBtn = Big(new FlatButton("Setup", false)),
-                            shellBtn = Big(new FlatButton("Shell", false)),
-                            commandsBtn = Big(new FlatButton("Commands", false)),
-                            copyBtn = Big(new FlatButton("COPY", true)), clearBtn = Big(new FlatButton("Clear", false)),
+        readonly FlatButton connectBtn = Big(new FlatButton("CONNECT", true)), setupBtn = Big(new FlatButton("Setup", false)),
                             updateBtn = Big(new FlatButton("Update", true) { IsVisible = false });
         static readonly string CommandsPath = Path.Combine(Dir, "commands.txt");
         readonly StackPanel quick = new StackPanel { Spacing = 8 };
@@ -104,8 +96,7 @@ namespace Framenal
                             addBtn = Big(new FlatButton("Add", true));
         // Add one quick command: a name, a command (paste it in), and the two options the list file's ! and > stand for.
         readonly TextBox addName = Input("Name, e.g. Restart Steam"), addCommand = Input("Command (hold to paste)");
-        readonly CheckBox addTerminal = new CheckBox { Content = "Run in the terminal (sudo, top)", Foreground = Ui.B(Ui.Text) },
-                          addConfirm = new CheckBox { Content = "Ask before running", Foreground = Ui.B(Ui.Text) };
+        readonly CheckBox addConfirm = new CheckBox { Content = "Ask before running", Foreground = Ui.B(Ui.Text) };
         readonly TextBlock addError = Ui.Label("", Ui.ErrText);
         StackPanel addForm;
         readonly SplitView drawer = new SplitView
@@ -113,7 +104,6 @@ namespace Framenal
             DisplayMode = SplitViewDisplayMode.Overlay, PanePlacement = SplitViewPanePlacement.Right, OpenPaneLength = 300,
             PaneBackground = Ui.B(Ui.Bg), UseLightDismissOverlayMode = true
         };
-        CancellationTokenSource running;
         bool busy;
 
         readonly Control main;
@@ -153,62 +143,50 @@ namespace Framenal
         {
             Background = Ui.B(Ui.Bg);
             hostBox.Text = settings.Host == "frame" ? "" : settings.Host; // "frame" is the PC apps' ssh shortcut; no shortcut here
-            stopBtn.IsEnabled = false;
+            terminal = new TerminalScreen(remote);
+            terminal.Ended += delegate
+            {
+                OffScreen.Running = null;
+                SetStatus("not connected", Ui.Muted);
+                Print("\n[the shell closed. Tap Connect to open a new one.]\n", Ui.Muted);
+            };
 
             connectBtn.Click += delegate { Connect(); };
             setupBtn.Click += delegate { OpenSetup(0); };
-            shellBtn.Click += delegate { OpenTerminal(null); };
-            runBtn.Click += delegate { RunTyped(); };
-            stopBtn.Click += delegate { if (running != null) running.Cancel(); };
-            cmdBox.KeyDown += delegate(object s, KeyEventArgs e) { if (e.Key == Key.Enter) { e.Handled = true; RunTyped(); } };
             hostBox.KeyDown += delegate(object s, KeyEventArgs e) { if (e.Key == Key.Enter) { e.Handled = true; Connect(); } };
 
             editBtn.Click += delegate { if (listEditor.IsVisible) SaveList(); else if (addForm.IsVisible) SaveAdd(); else EditList(); };
             addBtn.Click += delegate { StartAdd(); };
             addError.TextWrapping = TextWrapping.Wrap;
             addForm = new StackPanel { Spacing = 10, IsVisible = false, Children = {
-                Ui.Label("Name", Ui.Muted, true), addName, Ui.Label("Command", Ui.Muted, true), addCommand, addTerminal, addConfirm, addError } };
+                Ui.Label("Name", Ui.Muted, true), addName, Ui.Label("Command", Ui.Muted, true), addCommand, addConfirm, addError } };
             HoldForMenu(addCommand, new MenuItem[] { Item("Paste", delegate { addCommand.Paste(); }), Item("Select all", delegate { addCommand.SelectAll(); }) });
             HoldForMenu(addName, new MenuItem[] { Item("Paste", delegate { addName.Paste(); }) });
             cancelEditBtn.Click += delegate { ShowList(); };
             LoadQuickCommands();
 
-            outputScroll.Content = output;
-            outputScroll.Padding = new Thickness(10);
-            // Selecting output shows a COPY button over it, like Android's own text selection.
-            copyBtn.IsVisible = false;
-            copyBtn.HorizontalAlignment = HorizontalAlignment.Right;
-            copyBtn.VerticalAlignment = VerticalAlignment.Top;
-            copyBtn.Margin = new Thickness(0, 6, 6, 0);
-            output.PropertyChanged += delegate(object s, AvaloniaPropertyChangedEventArgs e)
-            {
-                if (e.Property == SelectableTextBlock.SelectionEndProperty || e.Property == SelectableTextBlock.SelectionStartProperty)
-                    copyBtn.IsVisible = !string.IsNullOrEmpty(output.SelectedText);
-            };
-            var outputBox = new Border { BorderBrush = Ui.B(Ui.LineAccent), BorderThickness = new Thickness(1),
-                                         Child = new Panel { Children = { outputScroll, copyBtn } } };
-
             var title = Row(new StackPanel { Orientation = Orientation.Horizontal, Children = {
                 Ui.Label("Framenal", Ui.Amber, true, Ui.HeadingSize), new Border { Width = 16 }, dot, status } },
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { updateBtn, shellBtn, setupBtn } });
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { updateBtn, setupBtn } });
             var hostRow = Row(hostBox, connectBtn);
             var top = new Grid { Children = { title, hostRow } };
-            // Right-handed: everyday buttons sit bottom right under the thumb, RUN in the corner, Stop next to it.
-            foreach (var b in new[] { runBtn, stopBtn, copyBtn, clearBtn, commandsBtn }) KeepsKeyboard(b);
-            TextInputOptions.SetReturnKeyType(cmdBox, TextInputReturnKeyType.Go);
-            var runButtons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right,
-                                              Children = { clearBtn, commandsBtn, stopBtn } };
-            runBtn.Width = 88;
-            var bottom = new Grid { Margin = new Thickness(0, 10, 0, 0), ColumnSpacing = 8, RowSpacing = 8, Children = { runButtons, cmdBox, runBtn } };
 
-            var root = new DockPanel { Margin = new Thickness(14) };
+            // The main screen is the shell: the terminal with its key bar and typing box under it.
+            var root = new DockPanel { Margin = new Thickness(8) };
             DockPanel.SetDock(top, Dock.Top);
-            DockPanel.SetDock(bottom, Dock.Bottom);
-            top.Margin = new Thickness(0, 0, 0, 10);
+            top.Margin = new Thickness(6, 6, 6, 8);
             root.Children.Add(top);
-            root.Children.Add(bottom);
-            root.Children.Add(outputBox);
-            // The quick commands live in a drawer on the right: swipe in from the right edge, or tap Commands.
+            // A tab on the right edge says the quick commands are there: tap it, or swipe in from the right.
+            var tab = new Border
+            {
+                Background = Ui.B(Ui.Amber), CornerRadius = new CornerRadius(6, 0, 0, 6), Padding = new Thickness(4, 12),
+                HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, -8, 0),
+                Child = new LayoutTransformControl { LayoutTransform = new RotateTransform(-90),
+                    Child = Ui.Label("\u2039 Commands", Ui.Bg, true) }
+            };
+            tab.Tapped += delegate { drawer.IsPaneOpen = true; };
+            root.Children.Add(new Panel { Children = { terminal, tab } });
+            // The quick commands live in a drawer on the right.
             var paneButtons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { addBtn, editBtn, cancelEditBtn } };
             cancelEditBtn.IsVisible = false;
             var pane = new DockPanel { Margin = new Thickness(14) };
@@ -222,45 +200,24 @@ namespace Framenal
             pane.Children.Add(new Panel { Children = { new ScrollViewer { Content = quick }, listEditor, new ScrollViewer { Content = addForm, Background = Ui.B(Ui.Bg), [!IsVisibleProperty] = addForm[!IsVisibleProperty] } } });
             drawer.Pane = new Border { BorderBrush = Ui.B(Ui.LineAccent), BorderThickness = new Thickness(1, 0, 0, 0), Child = pane };
             drawer.Content = root;
-            commandsBtn.Click += delegate { drawer.IsPaneOpen = true; };
             EdgeSwipeOpens(drawer);
-            try { foreach (var line in File.ReadAllLines(HistoryPath).Reverse()) Remember(line, false); } catch { } // none yet
-            HoldForMenu(cmdBox, new MenuItem[] { recentMenu,
-                Item("Paste", delegate { cmdBox.Paste(); }), Item("Copy", delegate { cmdBox.Copy(); }),
-                Item("Cut", delegate { cmdBox.Cut(); }), Item("Select all", delegate { cmdBox.SelectAll(); }) });
-            HoldForMenu(output, new MenuItem[] {
-                Item("Copy", delegate { output.Copy(); }), Item("Select all", delegate { output.SelectAll(); }) });
-            copyBtn.Click += delegate
-            {
-                output.Copy();
-                output.ClearSelection();
-                copyBtn.IsVisible = false;
-            };
-            clearBtn.Click += delegate { output.Inlines.Clear(); };
-            // Portrait stacks the title over the address and the command box over its buttons; landscape puts each pair
-            // side by side to save height; wide screens (tablets) keep the commands drawer open beside the output.
+            // Portrait stacks the title over the address; landscape puts them side by side to save height;
+            // wide screens (tablets) keep the commands drawer open beside the terminal.
             SizeChanged += delegate
             {
                 bool wide = Bounds.Width > Bounds.Height;
                 SideBySide(top, title, hostRow, wide);
-                // Portrait: buttons in a row over the command box, RUN beside the box. Landscape: one row, RUN last.
-                bottom.RowDefinitions = new RowDefinitions(wide ? "Auto" : "Auto,Auto");
-                bottom.ColumnDefinitions = new ColumnDefinitions(wide ? "*,Auto,Auto" : "*,Auto");
-                Grid.SetRow(runButtons, 0); Grid.SetColumn(runButtons, wide ? 1 : 0); Grid.SetColumnSpan(runButtons, wide ? 1 : 2);
-                Grid.SetRow(cmdBox, wide ? 0 : 1); Grid.SetColumn(cmdBox, 0);
-                Grid.SetRow(runBtn, wide ? 0 : 1); Grid.SetColumn(runBtn, wide ? 2 : 1);
                 hostRow.Margin = wide ? new Thickness(16, 0, 0, 0) : new Thickness(0, 10, 0, 0);
                 bool tablet = Bounds.Width >= 900;
                 drawer.DisplayMode = tablet ? SplitViewDisplayMode.Inline : SplitViewDisplayMode.Overlay;
                 drawer.IsPaneOpen = tablet;
-                commandsBtn.IsVisible = !tablet;
+                tab.IsVisible = !tablet;
             };
             main = drawer;
             Content = drawer;
 
-            Append("Framenal " + AppVersion.Current + " - runs commands on your Steam Frame over SSH.\n" +
-                   "Put the phone on the same Wi-Fi as the headset, type the headset's IP address and tap Connect.\n" +
-                   "(On the headset: Settings > Developer, with Developer Mode on.)\n", Ui.Muted);
+            Print("Framenal " + AppVersion.Current + " - a shell on your Steam Frame over SSH.\n" +
+                  "Swipe in from the right for quick commands.\n", Ui.Muted);
             if (settings.AutoUpdateCheck) CheckForUpdate();
             StartWatching();
             if (!settings.SetupDone) OpenSetup(0);
@@ -290,7 +247,7 @@ namespace Framenal
                     updateBtn.Text = "Update " + version;
                     updateBtn.Click += delegate { var t = TopLevel.GetTopLevel(this); if (t != null) t.Launcher.LaunchUriAsync(new Uri(page)); };
                     updateBtn.IsVisible = true;
-                    Append("Framenal for Android " + version + " is out. Tap Update to download it.\n", Ui.Amber);
+                    Print("Framenal for Android " + version + " is out. Tap Update to download it.\n", Ui.Amber);
                     return;
                 }
             }
@@ -351,7 +308,7 @@ namespace Framenal
             quick.Children.Clear();
             List<QuickCommand> list;
             try { list = QuickCommands.Load(CommandsPath); }
-            catch (Exception ex) { Append("Couldn't read the quick commands: " + ex.Message + "\n", Ui.ErrText); return; }
+            catch (Exception ex) { Print("Couldn't read the quick commands: " + ex.Message + "\n", Ui.ErrText); return; }
             foreach (var qc in list)
             {
                 var b = Big(new FlatButton(qc.Label, false) { AlignLeft = true, HorizontalAlignment = HorizontalAlignment.Stretch });
@@ -369,7 +326,7 @@ namespace Framenal
                     }
                     if (confirmTimer != null) { confirmTimer.Dispose(); confirmTimer = null; b.Text = item.Label; }
                     if (drawer.DisplayMode == SplitViewDisplayMode.Overlay) drawer.IsPaneOpen = false; // tablets keep it open
-                    if (item.InWindow) OpenTerminal(item.Command); else RunCommand(item.Command);
+                    RunCommand(item.Command);
                 };
                 quick.Children.Add(b);
             }
@@ -387,8 +344,8 @@ namespace Framenal
         void StartAdd()
         {
             addName.Text = "";
-            addCommand.Text = (cmdBox.Text ?? "").Trim();
-            addTerminal.IsChecked = addConfirm.IsChecked = false;
+            addCommand.Text = terminal.Typed.Trim();
+            addConfirm.IsChecked = false;
             addError.IsVisible = false;
             addForm.IsVisible = cancelEditBtn.IsVisible = true;
             addBtn.IsVisible = false;
@@ -398,7 +355,7 @@ namespace Framenal
 
         void SaveAdd()
         {
-            string why = QuickCommands.Add(CommandsPath, addName.Text, addCommand.Text, addConfirm.IsChecked == true, addTerminal.IsChecked == true);
+            string why = QuickCommands.Add(CommandsPath, addName.Text, addCommand.Text, addConfirm.IsChecked == true, false);
             if (why != null) { addError.Text = why; addError.IsVisible = true; return; }
             LoadQuickCommands();
             ShowList();
@@ -407,7 +364,7 @@ namespace Framenal
         void SaveList()
         {
             try { File.WriteAllText(CommandsPath, listEditor.Text ?? ""); }
-            catch (Exception ex) { Append("Couldn't save the quick commands: " + ex.Message + "\n", Ui.ErrText); return; }
+            catch (Exception ex) { Print("Couldn't save the quick commands: " + ex.Message + "\n", Ui.ErrText); return; }
             LoadQuickCommands();
             ShowList();
         }
@@ -451,16 +408,9 @@ namespace Framenal
                 pane.StateChanged += delegate(object s, InputPaneStateEventArgs a)
                 {
                     refit();
-                    if (a.NewState == InputPaneState.Open) outputScroll.ScrollToEnd();
+                    if (a.NewState == InputPaneState.Open) terminal.ScrollToBottom();
                 };
             fit();
-        }
-
-        // A real terminal on the headset, optionally running a command in it first. Close comes back here.
-        void OpenTerminal(string command)
-        {
-            if (!Ssh.IsSafeHost(Host)) { Append(SshRun.InvalidHost(Host), Ui.ErrText); return; }
-            Content = new TerminalScreen(remote, Host, command, delegate { Content = main; });
         }
 
         // Swaps the screen for the setup wizard; it comes back with the headset's address once paired.
@@ -522,7 +472,7 @@ namespace Framenal
             catch (Exception ex)
             {
                 SetStatus("can't connect", Ui.Red);
-                Append(ex.Message + "\nCheck the headset is awake, on the same Wi-Fi, and Developer Mode is on.\n", Ui.ErrText);
+                Print(ex.Message + "\nCheck the headset is awake, on the same Wi-Fi, and Developer Mode is on.\n", Ui.ErrText);
             }
             finally { busy = false; }
             return false;
@@ -531,40 +481,33 @@ namespace Framenal
         async void Connect()
         {
             string host = Host;
-            if (!Ssh.IsSafeHost(host) || host.Contains("@")) { Append(SshRun.InvalidHost(host), Ui.ErrText); return; }
+            if (!Ssh.IsSafeHost(host) || host.Contains("@")) { Print(SshRun.InvalidHost(host), Ui.ErrText); return; }
             settings.Host = host;
             settings.Save(SettingsPath);
-            if (await Work("connecting...", delegate { remote.Connect(host); }))
-            {
+            if (await Work("connecting...", delegate { remote.Connect(host); }) && await OpenShell(host))
                 SetStatus("connected", Ui.Green);
-                RunCommand(SshRun.TestCommand);
+        }
+
+        async Task<bool> OpenShell(string host)
+        {
+            try { await terminal.Open(host); }
+            catch (Exception ex) { SetStatus("can't connect", Ui.Red); Print("Couldn't open a shell: " + ex.Message + "\n", Ui.ErrText); return false; }
+            OffScreen.AskOnce(Dir);
+            OffScreen.Running = "Shell open on " + host;
+            return true;
+        }
+
+        // A quick command: typed at the shell's prompt, connecting first if need be.
+        async void RunCommand(string command)
+        {
+            if (!terminal.IsOpen)
+            {
+                string host = Host;
+                if (!Ssh.IsSafeHost(host) || host.Contains("@")) { Print(SshRun.InvalidHost(host), Ui.ErrText); return; }
+                if (!await Work("connecting...", delegate { remote.Connect(host); }) || !await OpenShell(host)) return;
+                SetStatus("connected", Ui.Green);
             }
-        }
-
-        void RunTyped()
-        {
-            var command = (cmdBox.Text ?? "").Trim();
-            if (command.Length == 0 || !Ready()) return; // keep the text if it can't run yet
-            cmdBox.Text = "";
-            Remember(command, true);
-            RunCommand(command);
-        }
-
-        // Hold the command box for Recent: the last commands typed, newest first, kept between launches.
-        static readonly string HistoryPath = Path.Combine(Dir, "history.txt");
-        readonly MenuItem recentMenu = new MenuItem { Header = "Recent", MinHeight = Touch, IsVisible = false };
-
-        void Remember(string command, bool save)
-        {
-            var old = recentMenu.Items.OfType<MenuItem>().FirstOrDefault(m => (string)m.Tag == command);
-            if (old != null) recentMenu.Items.Remove(old);
-            var item = Item(command.Length > 40 ? command.Substring(0, 37) + "..." : command,
-                            delegate { cmdBox.Text = command; cmdBox.CaretIndex = command.Length; cmdBox.Focus(); });
-            item.Tag = command;
-            recentMenu.Items.Insert(0, item);
-            while (recentMenu.Items.Count > 10) recentMenu.Items.RemoveAt(10);
-            recentMenu.IsVisible = true;
-            if (save) try { File.WriteAllLines(HistoryPath, recentMenu.Items.OfType<MenuItem>().Select(m => (string)m.Tag)); } catch { }
+            terminal.Run(command);
         }
 
         // Reconnecting by itself, like the PC apps: while the app is open, check every 10 seconds that the headset answers,
@@ -593,96 +536,18 @@ namespace Framenal
             if (!now)
             {
                 SetStatus("offline (asleep?)", Ui.Red);
-                Append(ReachWatch.Lost, Ui.Muted);
+                Print(ReachWatch.Lost, Ui.Muted);
                 return;
             }
-            if (running != null) return; // a command is using the connection; leave it be
+            terminal.Close();
             remote.Disconnect(); // the old connection died with the headset's Wi-Fi
-            if (await Work("reconnecting...", delegate { remote.Connect(host); }))
+            if (await Work("reconnecting...", delegate { remote.Connect(host); }) && await OpenShell(host))
             {
                 SetStatus("connected", Ui.Green);
-                Append(ReachWatch.Back, Ui.Muted);
+                Print(ReachWatch.Back, Ui.Muted);
             }
         }
 
-        // Says why a command can't start yet, instead of dropping it.
-        bool Ready()
-        {
-            if (running == null && !busy) return true;
-            Append(busy ? "Still connecting. Try again in a moment.\n" : "A command is still running. Tap Stop first, or wait.\n", Ui.Muted);
-            return false;
-        }
-
-        async void RunCommand(string command)
-        {
-            if (!Ready()) return;
-            string why = TtyDetect.Reason(command);
-            if (why != null)
-            {
-                Append("\n$ " + command + "\n(" + why + ", so it's opening in the terminal.)\n", Ui.Muted);
-                OpenTerminal(command);
-                return;
-            }
-            string host = Host;
-            if (!await Work("connecting...", delegate { remote.Connect(host); })) return;
-            SetStatus("connected", Ui.Green);
-            Append("\n" + host + " $ " + command + "\n", Ui.Amber);
-            OffScreen.AskOnce(Dir);
-            OffScreen.Running = command;
-            var started = DateTime.Now;
-            running = new CancellationTokenSource();
-            runBtn.IsEnabled = false;
-            stopBtn.IsEnabled = true;
-            try
-            {
-                int? code = await remote.Run(command, delegate(string text, bool err) { Append(text, err ? Ui.ErrText : Ui.Text); }, running.Token);
-                Append(code == null ? "[stopped watching here. It may still be running on the headset.]\n" : "[exit " + code + "]\n", Ui.Dim);
-                // Like the PC apps: only a command that took a while, and only if you're in another app.
-                if (code != null && OffScreen.Away && (DateTime.Now - started).TotalSeconds >= 10)
-                    OffScreen.Finished(code == 0 ? "Command finished" : "Command failed (exit " + code + ")", command);
-            }
-            catch (Exception ex)
-            {
-                remote.Disconnect();
-                SetStatus("can't connect", Ui.Red);
-                Append(ex.Message + "\n", Ui.ErrText);
-            }
-            finally
-            {
-                running = null;
-                OffScreen.Running = null;
-                OffScreen.StopKeepingRunning();
-                runBtn.IsEnabled = true;
-                stopBtn.IsEnabled = false;
-            }
-        }
-
-        // Safe from any thread. Lines queue up and land in one UI update, so a flood of output doesn't freeze the screen.
-        readonly List<(string, Color)> pending = new List<(string, Color)>();
-
-        void Append(string text, Color color)
-        {
-            lock (pending)
-            {
-                pending.Add((text, color));
-                if (pending.Count > 1) return; // an update is already on its way
-            }
-            Dispatcher.UIThread.Post(delegate
-            {
-                List<(string, Color)> batch;
-                lock (pending) { batch = new List<(string, Color)>(pending); pending.Clear(); }
-                // Same-colour lines go in one run: fewer runs to lay out.
-                for (int i = 0; i < batch.Count; )
-                {
-                    var sb = new System.Text.StringBuilder();
-                    var c = batch[i].Item2;
-                    for (; i < batch.Count && batch[i].Item2 == c; i++) sb.Append(batch[i].Item1);
-                    output.Inlines.Add(new Run(sb.ToString()) { Foreground = Ui.B(c) });
-                }
-                // shortcut: drops the oldest output past 2000 runs; one run can hold many lines after a flood
-                while (output.Inlines.Count > 2000) output.Inlines.RemoveAt(0);
-                outputScroll.ScrollToEnd();
-            }, DispatcherPriority.Background);
-        }
+        void Print(string text, Color color) { terminal.Print(text, color); }
     }
 }

@@ -1,4 +1,4 @@
-// Framenal for Android: a real terminal (pty over SSH), for sudo, top and anything else that asks questions.
+// Framenal for Android: the main screen's terminal, a real one (pty over SSH), so sudo, top and prompts just work.
 // XtermSharp does the xterm emulation; this file draws its screen and turns the phone keyboard into key presses.
 using System;
 using System.Text;
@@ -21,8 +21,6 @@ namespace Framenal
     class TerminalScreen : UserControl
     {
         readonly Remote remote;
-        readonly string host, command;
-        readonly Action closed;
         readonly TerminalView view = new TerminalView();
         readonly TextBox input = MainView.Input("Type here (sent as you type)");
         readonly FlatButton ctrlBtn;
@@ -32,15 +30,12 @@ namespace Framenal
         CommandHistory history = new CommandHistory();
         readonly System.Collections.Generic.List<string> sentHere = new System.Collections.Generic.List<string>();
         int lastLength;
-        bool ctrl, closing;
+        bool ctrl;
+        int generation; // which Open() is current, so a slow old connection can't take over
 
-        public TerminalScreen(Remote remote, string host, string command, Action closed)
+        public TerminalScreen(Remote remote)
         {
             this.remote = remote;
-            this.host = host;
-            this.command = command;
-            this.closed = closed;
-            Background = Ui.B(Ui.Bg);
 
             // Line editing: the line stays in the box, where it can be fixed like any text, and Enter sends it.
             // With the box empty, keys go straight to the headset (Enter, Backspace, arrows), for prompts and programs like top.
@@ -58,28 +53,33 @@ namespace Framenal
                 SendLine(seq);
             }, RoutingStrategies.Tunnel);
 
-            // Keys a phone keyboard doesn't have, like Termux's extra-keys row.
+            // Keys a phone keyboard doesn't have, like Termux's extra-keys row. Hold any of them to see what it does.
             var keys = new Avalonia.Controls.Primitives.UniformGrid { Rows = 1 }; // one row of equal keys across the width
-            ctrlBtn = ExtraKey("Ctrl", delegate { ctrl = !ctrl; ctrlBtn.Primary = ctrl; ctrlBtn.InvalidateVisual(); });
-            keys.Children.Add(ExtraKey("Esc", delegate { Send("\x1b"); }));
-            keys.Children.Add(ExtraKey("Tab", delegate { SendLine("\t"); }));
+            ctrlBtn = ExtraKey("Ctrl", "Ctrl: tap it, then a letter, for Ctrl+that letter (Ctrl+D ends the shell)",
+                               delegate { ctrl = !ctrl; ctrlBtn.Primary = ctrl; ctrlBtn.InvalidateVisual(); });
+            keys.Children.Add(ExtraKey("Esc", "Esc: the Escape key (leaves menus, vim's insert mode)", delegate { Send("\x1b"); }));
+            keys.Children.Add(ExtraKey("Tab", "Tab: finishes the name you're typing", delegate { SendLine("\t"); }));
             keys.Children.Add(ctrlBtn);
-            keys.Children.Add(ExtraKey("^C", delegate { Send("\x03"); }));
-            keys.Children.Add(ExtraKey("↵", delegate { SendLine("\r"); }));
+            keys.Children.Add(ExtraKey("Stop", "Stop: sends Ctrl+C, which cancels the command that's running", AskStop));
+            keys.Children.Add(ExtraKey("\u21b5", "Enter: sends the line", delegate { SendLine("\r"); }));
             keys.Children.Add(new Wheel(ArrowPressed) { Margin = new Thickness(1, 0) }); // on the right, under the thumb
             foreach (var k in keys.Children) if (k is FlatButton) { k.Width = double.NaN; k.Margin = new Thickness(1, 0); }
 
-            var close = MainView.Big(new FlatButton("Close", false));
-            close.Click += delegate { Close(); };
-            var title = MainView.Row(Ui.Label(command == null ? host + ": shell" : host + " $ " + command, Ui.Amber, true), close);
+            // Stop explains itself the first time, until you've said yes once.
+            var stopText = Ui.Label("Stop sends Ctrl+C to the headset. It cancels the command that's running now (a download, a loop, " +
+                                    "an install). The shell stays connected.", Ui.Text);
+            stopText.TextWrapping = TextWrapping.Wrap;
+            var stopYes = MainView.KeepsKeyboard(MainView.Big(new FlatButton("STOP IT", true)));
+            var stopNo = MainView.KeepsKeyboard(MainView.Big(new FlatButton("Cancel", false)));
+            stopYes.Click += delegate { stopAsk.IsVisible = false; try { System.IO.File.WriteAllText(StopLearned, ""); } catch { } Send("\x03"); };
+            stopNo.Click += delegate { stopAsk.IsVisible = false; };
+            stopAsk = new StackPanel { Spacing = 8, IsVisible = false, Children = { stopText,
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Children = { stopNo, stopYes } } } };
 
-            var bottom = new StackPanel { Spacing = 6, Margin = new Thickness(0, 8, 0, 0), Children = { choices, keys, input } };
+            var bottom = new StackPanel { Spacing = 6, Margin = new Thickness(0, 8, 0, 0), Children = { stopAsk, choices, keys, input } };
             view.Changed += OnScreenChanged;
-            var root = new DockPanel { Margin = new Thickness(8) };
-            DockPanel.SetDock(title, Dock.Top);
+            var root = new DockPanel();
             DockPanel.SetDock(bottom, Dock.Bottom);
-            title.Margin = new Thickness(0, 0, 0, 8);
-            root.Children.Add(title);
             root.Children.Add(bottom);
             root.Children.Add(new Border { BorderBrush = Ui.B(Ui.LineAccent), BorderThickness = new Thickness(1), Child = view });
             Content = root;
@@ -89,33 +89,91 @@ namespace Framenal
             MainView.HoldForMenu(view, new[] {
                 MainView.Item("Paste", async delegate { var c = Clipboard(); var t = c != null ? await c.TryGetTextAsync() : null; if (!string.IsNullOrEmpty(t)) Paste(t); }),
                 MainView.Item("Copy screen", async delegate { var c = Clipboard(); if (c != null) await c.SetTextAsync(view.ScreenText()); }) });
-            Start();
+        }
+
+        public bool IsOpen { get { return shell != null; } }
+        public string Typed { get { return input.Text ?? ""; } }
+        public event Action Ended; // the shell closed by itself (exit, or the headset went away)
+
+        // Text from the app itself (not the headset), in one of the app's colours.
+        public void Print(string text, Color c)
+        {
+            Dispatcher.UIThread.Post(delegate
+            {
+                view.Feed("\x1b[38;2;" + c.R + ";" + c.G + ";" + c.B + "m" + text.Replace("\r", "").Replace("\n", "\r\n") + "\x1b[0m");
+            });
+        }
+
+        // Types a command at the prompt and runs it, as if typed in the box.
+        public void Run(string command)
+        {
+            input.Text = "";
+            history.Add(command);
+            sentHere.Add(command);
+            Send(command + "\r");
+        }
+
+        public void ScrollToBottom() { view.ScrollToBottom(); }
+
+        public void Close()
+        {
+            generation++;
+            var s = shell;
+            shell = null;
+            if (s != null) try { s.Dispose(); } catch { }
         }
 
         IClipboard Clipboard() { var t = TopLevel.GetTopLevel(this); return t != null ? t.Clipboard : null; }
 
-        static FlatButton ExtraKey(string text, Action act)
+        static FlatButton ExtraKey(string text, string help, Action act)
         {
             var b = MainView.KeepsKeyboard(MainView.Big(new FlatButton(text, false) { Margin = new Thickness(0, 0, 6, 6) }));
-            b.Click += delegate { act(); };
+            bool held = false;
+            IDisposable timer = null;
+            b.Click += delegate { if (held) held = false; else act(); }; // a hold shows the help instead of pressing the key
+            if (help == null) return b;
+            var tip = new Flyout { Content = new TextBlock { Text = help, TextWrapping = TextWrapping.Wrap, MaxWidth = 280, Foreground = Ui.B(Ui.Text) } };
+            b.AddHandler(PointerPressedEvent, delegate
+            {
+                held = false;
+                timer = DispatcherTimer.RunOnce(delegate { held = true; tip.ShowAt(b); }, TimeSpan.FromMilliseconds(500));
+            }, RoutingStrategies.Tunnel, true);
+            b.AddHandler(PointerReleasedEvent, delegate { if (timer != null) timer.Dispose(); }, RoutingStrategies.Tunnel, true);
             return b;
+        }
+
+        static readonly string StopLearned = System.IO.Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "stop-explained");
+        StackPanel stopAsk;
+
+        void AskStop()
+        {
+            if (System.IO.File.Exists(StopLearned)) Send("\x03"); else stopAsk.IsVisible = true;
         }
 
         string Arrow(char c) { return (view.Term.ApplicationCursor ? "\x1bO" : "\x1b[") + c; }
 
-        async void Start()
+        // Opens a shell on the headset (closing any old one). Throws if it can't, for the caller to explain.
+        public async System.Threading.Tasks.Task Open(string host)
         {
-            int cols = view.Term.Cols, rows = view.Term.Rows;
-            try { shell = await System.Threading.Tasks.Task.Run(() => remote.OpenShell(host, cols, rows)); }
-            catch (Exception ex) { view.Feed("Couldn't open a terminal: " + ex.Message + "\r\n"); return; }
-            if (closing) { shell.Dispose(); shell = null; return; } // Close was tapped while connecting: don't run the command
-            try { shell.ChangeWindowSize((uint)view.Term.Cols, (uint)view.Term.Rows, 0, 0); } catch { } // layout may have resized it meanwhile
-            shell.DataReceived += delegate(object s, Renci.SshNet.Common.ShellDataEventArgs e) { view.Feed(e.Data); };
-            shell.Closed += delegate { view.Feed("\r\n[the terminal closed. Tap Close to go back.]\r\n"); };
+            Close();
+            int mine = generation, cols = view.Term.Cols, rows = view.Term.Rows;
+            var s = await System.Threading.Tasks.Task.Run(() => remote.OpenShell(host, cols, rows));
+            if (mine != generation) { s.Dispose(); return; } // closed or reopened while connecting
+            shell = s;
+            try { s.ChangeWindowSize((uint)view.Term.Cols, (uint)view.Term.Rows, 0, 0); } catch { } // layout may have resized it meanwhile
+            s.DataReceived += delegate(object o, Renci.SshNet.Common.ShellDataEventArgs e) { view.Feed(e.Data); };
+            s.Closed += delegate
+            {
+                Dispatcher.UIThread.Post(delegate
+                {
+                    if (shell != s) return; // we closed it ourselves
+                    shell = null;
+                    if (Ended != null) Ended();
+                });
+            };
             view.Responder = Send; // replies the terminal must make, like cursor position reports
-            if (command != null) shell.WriteLine(command);
             LoadHistory();
-            input.Focus();
         }
 
         // Ctrl armed: the next letter typed becomes Ctrl+letter, sent straight away instead of going in the box.
@@ -155,7 +213,7 @@ namespace Framenal
             foreach (var o in opts)
             {
                 var answer = o;
-                choices.Children.Add(ExtraKey(answer, delegate { input.Text = ""; Send(answer + "\r"); }));
+                choices.Children.Add(ExtraKey(answer, null, delegate { input.Text = ""; Send(answer + "\r"); }));
                 ((FlatButton)choices.Children[choices.Children.Count - 1]).Primary = true;
             }
             choices.IsVisible = opts.Count > 0;
@@ -220,12 +278,6 @@ namespace Framenal
             try { var b = Encoding.UTF8.GetBytes(text); shell.Write(b, 0, b.Length); shell.Flush(); } catch { }
         }
 
-        void Close()
-        {
-            closing = true;
-            if (shell != null) shell.Dispose();
-            closed();
-        }
     }
 
     // Draws an XtermSharp screen in a monospace grid and sizes the terminal to fit.

@@ -1,5 +1,5 @@
-// Framenal for Android: what happens while you're in another app. A command keeps running (a small "running" notification
-// keeps Android from freezing the app), and a long one tells you when it's done.
+// Framenal for Android: what happens while you're in another app. The shell stays open: a small "Shell open" notification
+// keeps Android from freezing the app, and tapping it brings you back.
 using System;
 using System.IO;
 using Android;
@@ -13,10 +13,10 @@ namespace Framenal
     static class OffScreen
     {
         const string Channel = "commands";
-        const int RunningId = 1, FinishedId = 2;
+        const int RunningId = 1;
         public static Activity Activity;   // set while the app is open
         public static bool Away;            // true while another app is in front
-        public static string Running;       // the command running now, or null
+        public static string Running;       // what the "running" notification says while the shell is open, or null
         public static Action Resumed;       // the app is back on screen
         static bool serviceOn;
 
@@ -26,8 +26,8 @@ namespace Framenal
         {
             if (Build.VERSION.SdkInt < BuildVersionCodes.O) return;
             var nm = (NotificationManager)Ctx.GetSystemService(Context.NotificationService);
-            nm.CreateNotificationChannel(new NotificationChannel(Channel, "Commands", NotificationImportance.Default)
-                { Description = "When a command on the headset finishes" });
+            nm.CreateNotificationChannel(new NotificationChannel(Channel, "Shell", NotificationImportance.Low)
+                { Description = "While the shell on the headset is open" });
         }
 
         // Asks once (Android 13 and later) to show notifications. Saying no just means no "finished" notifications.
@@ -72,14 +72,6 @@ namespace Framenal
             try { Ctx.StopService(new Intent(Ctx, typeof(RunningService))); } catch { }
         }
 
-        public static void Finished(string title, string command)
-        {
-            MakeChannel();
-            var nm = (NotificationManager)Ctx.GetSystemService(Context.NotificationService);
-            try { nm.Notify(FinishedId, Builder().SetContentTitle(title).SetContentText(command).SetAutoCancel(true).Build()); }
-            catch { } // notifications turned off
-        }
-
         [Service(Exported = false, ForegroundServiceType = ForegroundService.TypeDataSync)]
         public class RunningService : Service
         {
@@ -89,7 +81,7 @@ namespace Framenal
 
             public override StartCommandResult OnStartCommand(Intent intent, StartCommandFlags flags, int startId)
             {
-                var n = Builder().SetContentTitle("Running on the headset").SetContentText(Text).SetOngoing(true).Build();
+                var n = Builder().SetContentTitle("Framenal").SetContentText(Text).SetOngoing(true).Build();
                 if (Build.VERSION.SdkInt >= BuildVersionCodes.Q) StartForeground(RunningId, n, ForegroundService.TypeDataSync);
                 else StartForeground(RunningId, n);
                 return StartCommandResult.NotSticky;
