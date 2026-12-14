@@ -13,6 +13,32 @@ using Renci.SshNet.Common;
 
 namespace Framenal
 {
+    // A terminal session on the headset: SSH.NET's ShellStream, or the simulator's fake one.
+    interface IShell : IDisposable
+    {
+        event Action<byte[]> Data; // output, on any thread
+        event Action Closed;
+        void Send(byte[] bytes);
+        void Resize(int cols, int rows);
+    }
+
+    class SshShell : IShell
+    {
+        readonly ShellStream s;
+        public event Action<byte[]> Data;
+        public event Action Closed;
+        public SshShell(ShellStream stream)
+        {
+            s = stream;
+            s.DataReceived += delegate(object o, ShellDataEventArgs e) { var d = Data; if (d != null) d(e.Data); };
+            s.Closed += delegate { var c = Closed; if (c != null) c(); };
+        }
+        public void Send(byte[] b) { s.Write(b, 0, b.Length); s.Flush(); }
+        public void Resize(int cols, int rows) { s.ChangeWindowSize((uint)cols, (uint)rows, 0, 0); }
+        public void Dispose() { s.Dispose(); }
+    }
+
+    // Everything that talks to a headset goes through here, so the simulator build (Sim.cs) can stand in for it.
     class Remote : IDisposable
     {
         public const string User = "steamos";
@@ -114,7 +140,7 @@ namespace Framenal
         }
 
         // Logs in with Framenal's key. Throws SshAuthenticationException when the headset doesn't know the key yet.
-        public void Connect(string host)
+        public virtual void Connect(string host)
         {
             if (client != null && client.IsConnected && clientHost == host) return;
             Disconnect();
@@ -124,7 +150,7 @@ namespace Framenal
         }
 
         // Logs in once with the password and adds Framenal's key to the headset, like the PC wizard's key step.
-        public void InstallKey(string host, string password)
+        public virtual void InstallKey(string host, string password)
         {
             var parts = PublicKeyLine(PrivateKeyPem()).Split(' ');
             string script =
@@ -137,7 +163,7 @@ namespace Framenal
         }
 
         // Runs one command with no terminal, streaming output lines. Returns the exit code, or null if stopped.
-        public async Task<int?> Run(string command, Action<string, bool> line, CancellationToken stop)
+        public virtual async Task<int?> Run(string command, Action<string, bool> line, CancellationToken stop)
         {
             using (var cmd = client.CreateCommand(command))
             {
@@ -151,11 +177,15 @@ namespace Framenal
         }
 
         // An interactive shell with a terminal (pty), for sudo, top and anything else that asks questions.
-        public ShellStream OpenShell(string host, int cols, int rows)
+        public virtual IShell OpenShell(string host, int cols, int rows)
         {
             Connect(host);
-            return client.CreateShellStream("xterm-256color", (uint)cols, (uint)rows, 0, 0, 64 * 1024);
+            return new SshShell(client.CreateShellStream("xterm-256color", (uint)cols, (uint)rows, 0, 0, 64 * 1024));
         }
+
+        // Finding headsets on the Wi-Fi.
+        public virtual FindResult Find(List<string> names) { return Ssh.FindHost(names); }
+        public virtual bool Reachable(string host) { return Ssh.Reachable(host, 22, 2500); }
 
         static async Task Pump(Stream s, bool isError, Action<string, bool> line)
         {
@@ -166,7 +196,7 @@ namespace Framenal
             }
         }
 
-        public void Disconnect()
+        public virtual void Disconnect()
         {
             if (client != null) client.Dispose();
             client = null;

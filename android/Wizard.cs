@@ -197,7 +197,7 @@ namespace Framenal
                     }
                     return;
                 }
-                OffThread(() => Ssh.FindHost(Ssh.SearchNames(input)), (r, error) =>
+                OffThread(() => remote.Find(Ssh.SearchNames(input)), (r, error) =>
                 {
                     if (r == null || r.Ip == null)
                     {
@@ -229,10 +229,10 @@ namespace Framenal
         // Two Frames on one Wi-Fi can't both be "frame": the second answers as frame-2, and so on. Ask for all of them at once.
         static string Where(FindResult r) { return r.Name == r.Ip ? "the headset at " + r.Ip : r.Name + " at " + r.Ip; }
 
-        static List<FindResult> FindFrames()
+        List<FindResult> FindFrames()
         {
             var names = new[] { "frame", "frame-2", "frame-3", "frame-4", "frame-5" };
-            var tasks = names.Select(n => Task.Run(() => Ssh.FindHost(new List<string> { n + ".local", n }))).ToArray();
+            var tasks = names.Select(n => Task.Run(() => remote.Find(new List<string> { n + ".local", n }))).ToArray();
             // "frame" as long as it takes (like the old search); the others get 1.5 s more, since a name nobody has waits out
             // its lookup timeout.
             try { tasks[0].Wait(); } catch (AggregateException) { }

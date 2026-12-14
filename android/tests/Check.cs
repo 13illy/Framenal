@@ -36,6 +36,36 @@ namespace Framenal
             Assert(Prompts.IsShellPrompt("(1)(steamos@frame ~)$ ") && Prompts.IsShellPrompt("frame:~ # "), "shell prompts");
             Assert(!Prompts.IsShellPrompt("? Pick one (use arrow keys)"), "a menu isn't a prompt");
 
+            // The simulator build's fake Frames.
+            var sim = new SimRemote(dir);
+            File.Delete(Path.Combine(dir, "sim-paired.txt"));
+            var f2 = sim.Find(new List<string> { "frame-2.local", "frame-2" });
+            Assert(f2.Ip == "10.0.0.22" && f2.PortOpen, "sim finds frame-2");
+            Assert(!sim.Find(new List<string> { "frame-3.local" }).PortOpen, "sim frame-3 has Developer Mode off");
+            Assert(Throws(() => sim.Connect("10.0.0.22")) is Renci.SshNet.Common.SshAuthenticationException, "sim unpaired");
+            Assert(Throws(() => sim.InstallKey("10.0.0.22", "wrong")) != null, "sim wrong password");
+            sim.InstallKey("10.0.0.22", "pw");
+            sim.Connect("10.0.0.22");
+            var simOut = new StringBuilder();
+            bool simClosed = false;
+            using (var sh = sim.OpenShell("10.0.0.22", 80, 24))
+            {
+                sh.Data += d => { lock (simOut) simOut.Append(Encoding.UTF8.GetString(d)); };
+                sh.Closed += () => simClosed = true;
+                Thread.Sleep(500);
+                foreach (var t in new[] { "hostname\r", "sudo whoami\r", "secret\r", "count\r" }) { sh.Send(Encoding.UTF8.GetBytes(t)); Thread.Sleep(300); }
+                Thread.Sleep(800);
+                sh.Send(new byte[] { 3 });
+                Thread.Sleep(300);
+                sh.Send(Encoding.UTF8.GetBytes("drop\r"));
+                Thread.Sleep(1000);
+            }
+            string so; lock (simOut) so = simOut.ToString();
+            Assert(so.Contains("(steamos@frame-2 ~)$ hostname\r\nframe-2\r\n"), "sim hostname: " + so);
+            Assert(so.Contains("[sudo] password for steamos: \r\nroot\r\n") && !so.Contains("secret"), "sim sudo hides the password: " + so);
+            Assert(so.Contains("1\r\n") && so.Contains("^C\r\n(steamos@frame-2"), "sim count + Ctrl+C: " + so);
+            Assert(simClosed && !sim.Reachable("10.0.0.22"), "sim drop");
+
             if (args.Length == 2)
             {
                 remote.InstallKey(args[0], args[1]);
@@ -50,8 +80,8 @@ namespace Framenal
                 var term = new XtermSharp.Terminal(new XtermSharp.SimpleTerminalDelegate(), new XtermSharp.TerminalOptions { Cols = 50, Rows = 10 });
                 using (var shell = remote.OpenShell(args[0], 50, 10))
                 {
-                    shell.DataReceived += (s, e) => { lock (term) term.Feed(e.Data, e.Data.Length); };
-                    shell.WriteLine("echo T=$TERM C=$(tput cols)");
+                    shell.Data += d => { lock (term) term.Feed(d, d.Length); };
+                    shell.Send(Encoding.UTF8.GetBytes("echo T=$TERM C=$(tput cols)\n"));
                     string screen = "";
                     for (int i = 0; i < 50 && !screen.Contains("T=xterm-256color C=50"); i++)
                     {
@@ -64,6 +94,8 @@ namespace Framenal
             Console.WriteLine("All checks passed.");
             return 0;
         }
+
+        static Exception Throws(Action a) { try { a(); return null; } catch (Exception e) { return e; } }
 
         static void Assert(bool ok, string what)
         {

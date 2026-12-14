@@ -26,7 +26,7 @@ namespace Framenal
         readonly TerminalView view = new TerminalView();
         readonly TextBox input = MainView.Input("Type here (sent as you type)");
         readonly FlatButton ctrlBtn;
-        ShellStream shell;
+        IShell shell;
         readonly WrapPanel choices = new WrapPanel { IsVisible = false };
         string shownChoices = "";
         CommandHistory history = new CommandHistory();
@@ -90,7 +90,7 @@ namespace Framenal
             root.Children.Add(Screen);
             Content = root;
 
-            view.Resized += delegate(int cols, int rows) { if (shell != null) try { shell.ChangeWindowSize((uint)cols, (uint)rows, 0, 0); } catch { } };
+            view.Resized += delegate(int cols, int rows) { if (shell != null) try { shell.Resize(cols, rows); } catch { } };
             view.Touched += delegate { input.Focus(); };
             MainView.HoldForMenu(input, new[] {
                 MainView.Item("Paste", async delegate { var c = Clipboard(); var t = c != null ? await c.TryGetTextAsync() : null; if (!string.IsNullOrEmpty(t)) { input.Text = (input.Text ?? "") + t; input.CaretIndex = input.Text.Length; } }),
@@ -236,8 +236,8 @@ namespace Framenal
             var s = await System.Threading.Tasks.Task.Run(() => remote.OpenShell(host, cols, rows));
             if (mine != generation) { s.Dispose(); return; } // closed or reopened while connecting
             shell = s;
-            try { s.ChangeWindowSize((uint)view.Term.Cols, (uint)view.Term.Rows, 0, 0); } catch { } // layout may have resized it meanwhile
-            s.DataReceived += delegate(object o, Renci.SshNet.Common.ShellDataEventArgs e) { view.Feed(e.Data); };
+            try { s.Resize(view.Term.Cols, view.Term.Rows); } catch { } // layout may have resized it meanwhile
+            s.Data += delegate(byte[] data) { view.Feed(data); };
             s.Closed += delegate
             {
                 Dispatcher.UIThread.Post(delegate
@@ -353,7 +353,7 @@ namespace Framenal
         {
             if (shell == null || text.Length == 0) return;
             view.ScrollToBottom(); // typing jumps back to the live screen, like other terminals
-            try { var b = Encoding.UTF8.GetBytes(text); shell.Write(b, 0, b.Length); shell.Flush(); } catch { }
+            try { shell.Send(Encoding.UTF8.GetBytes(text)); } catch { }
         }
 
     }

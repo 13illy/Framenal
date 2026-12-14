@@ -36,7 +36,16 @@ the Framenal release key (kept private, never in this repo), or phones can't upd
     apksigner sign --ks KEYSTORE --ks-key-alias framenal --ks-pass file:STOREPASSFILE --key-pass file:KEYPASSFILE --out framenal-android.apk aligned.apk
     apksigner verify --print-certs framenal-android.apk   # SHA-256 must start 1bc30e16
 
+### Simulator build
+
+    dotnet publish android -c Release -p:FramenalSim=true -p:AndroidSdkDirectory=PATH_TO_ANDROID_SDK
+
+"Framenal SIM" (`io.github.x13illy.framenal.sim`, in `build/Framenal.Android.Sim/`) installs beside the real app and
+never touches the network or its pairing. It has four fake Frames (see `Sim.cs`): frame and frame-2 (the search finds
+both), frame-3 (Developer Mode off) and frame-office (by name only). Any password pairs except `wrong`. In its shell,
+`help` lists test commands: sudo, count (for Stop), colors, flood, and drop (the headset vanishes for 15 s).
+
 ## Check
 
-    dotnet run --project android/tests                      # key format and host-key checks
+    dotnet run --project android/tests                      # key format, host-key and simulator checks
     dotnet run --project android/tests -- HOST PASSWORD     # also pairs with a real SSH server as steamos and runs commands

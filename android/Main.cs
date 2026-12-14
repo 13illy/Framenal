@@ -79,7 +79,13 @@ namespace Framenal
         static readonly string Dir = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         static readonly string SettingsPath = Path.Combine(Dir, "settings.txt");
 
+#if SIM
+        readonly Remote remote = new SimRemote(Dir); // the simulator build: fake headsets, no network
+        const string AppName = "Framenal SIM";
+#else
         readonly Remote remote = new Remote(Dir);
+        const string AppName = "Framenal";
+#endif
         readonly Settings settings = Settings.Load(SettingsPath);
         readonly TextBox hostBox = Input("Headset IP address, e.g. 192.168.1.50");
         readonly TerminalScreen terminal;
@@ -179,7 +185,7 @@ namespace Framenal
             LoadQuickCommands();
 
             var title = Row(new StackPanel { Orientation = Orientation.Horizontal, Children = {
-                Ui.Label("Framenal", Ui.Amber, true, Ui.HeadingSize), new Border { Width = 16 }, dot, status } },
+                Ui.Label(AppName, Ui.Amber, true, Ui.HeadingSize), new Border { Width = 16 }, dot, status } },
                 new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { updateBtn, setupBtn, settingsBtn } });
             var hostRow = Row(hostBox, new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { pickBtn, connectBtn } });
             var top = new Grid { Children = { title, hostRow } };
@@ -255,7 +261,7 @@ namespace Framenal
 
             Print("Framenal " + AppVersion.Current + " - a shell on your Steam Frame over SSH.\n" +
                   "Swipe in from the right for quick commands.\n", Ui.Muted);
-            if (settings.AutoUpdateCheck) CheckForUpdate();
+            if (settings.AutoUpdateCheck && AppName == "Framenal") CheckForUpdate();
             StartWatching();
             if (!settings.SetupDone) OpenSetup(0, Host);
             else if (hostBox.Text.Length > 0) Connect();
@@ -698,7 +704,7 @@ namespace Framenal
             string host = Host;
             if (watching || OffScreen.Away || !settings.SetupDone || Content != main || !Ssh.IsSafeHost(host) || host.Contains("@")) return;
             watching = true;
-            bool now = await Task.Run(() => Ssh.Reachable(host, 22, 2500));
+            bool now = await Task.Run(() => remote.Reachable(host));
             watching = false;
             bool? before = lastReachable;
             lastReachable = now;

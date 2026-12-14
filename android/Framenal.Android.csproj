@@ -20,8 +20,15 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
+  <!-- Simulator build: dotnet publish -p:FramenalSim=true. Fake headsets (Sim.cs), installs beside the real app. -->
+  <PropertyGroup Condition="'$(FramenalSim)' == 'true'">
+    <ApplicationId>io.github.x13illy.framenal.sim</ApplicationId>
+    <ApplicationTitle>Framenal SIM</ApplicationTitle>
+    <DefineConstants>$(DefineConstants);SIM</DefineConstants>
+  </PropertyGroup>
   <ItemGroup>
     <Compile Remove="tests\**" />
+    <Compile Remove="Sim.cs" Condition="'$(FramenalSim)' != 'true'" />
     <Compile Include="..\src\Core.cs" Link="Core.cs" />
     <Compile Include="..\src\Session.cs" Link="Session.cs" />
     <Compile Include="..\src\Updater.cs" Link="Updater.cs" />
