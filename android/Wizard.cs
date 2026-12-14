@@ -168,6 +168,14 @@ namespace Framenal
                 bool everyFrame = input.Equals("frame", StringComparison.OrdinalIgnoreCase) || input.Equals("frame.local", StringComparison.OrdinalIgnoreCase);
                 OffThread(() => everyFrame ? FindFrames() : new List<FindResult>(), (all, error1) =>
                 {
+                if (all != null && all.Count == 1)
+                {
+                    Set(s1, Ui.Green, "Found " + Where(all[0]) + ". SSH is answering.");
+                    host = all[0].Ip;
+                    found = true;
+                    UpdateNav();
+                    return;
+                }
                 if (all != null && all.Count > 1)
                 {
                     Set(s1, Ui.Text, "Found " + all.Count + " headsets. Tap the one to set up:");
@@ -199,12 +207,12 @@ namespace Framenal
                     }
                     else if (!r.PortOpen)
                     {
-                        Set(s1, Ui.ErrText, "Found " + r.Name + " at " + r.Ip + ", but it isn't accepting SSH connections.");
+                        Set(s1, Ui.ErrText, "Found " + Where(r) + ", but it isn't accepting SSH connections.");
                         Set(hint, Ui.Muted, "Check Developer Mode is on (previous step), then tap Search again.");
                     }
                     else
                     {
-                        Set(s1, Ui.Green, "Found " + r.Name + " at " + r.Ip + ". SSH is answering.");
+                        Set(s1, Ui.Green, "Found " + Where(r) + ". SSH is answering.");
                         host = r.Ip; // the IP, since a phone may not resolve the name again later (e.g. .local on older Android)
                         found = true;
                         UpdateNav();
@@ -219,12 +227,17 @@ namespace Framenal
         }
 
         // Two Frames on one Wi-Fi can't both be "frame": the second answers as frame-2, and so on. Ask for all of them at once.
+        static string Where(FindResult r) { return r.Name == r.Ip ? "the headset at " + r.Ip : r.Name + " at " + r.Ip; }
+
         static List<FindResult> FindFrames()
         {
             var names = new[] { "frame", "frame-2", "frame-3", "frame-4", "frame-5" };
             var tasks = names.Select(n => Task.Run(() => Ssh.FindHost(new List<string> { n + ".local", n }))).ToArray();
-            Task.WaitAll(tasks);
-            return tasks.Select(t => t.Result).Where(r => r.Ip != null && r.PortOpen)
+            // "frame" as long as it takes (like the old search); the others get 1.5 s more, since a name nobody has waits out
+            // its lookup timeout.
+            try { tasks[0].Wait(); } catch (AggregateException) { }
+            try { Task.WaitAll(tasks, 1500); } catch (AggregateException) { }
+            return tasks.Where(t => t.Status == TaskStatus.RanToCompletion).Select(t => t.Result).Where(r => r.Ip != null && r.PortOpen)
                         .GroupBy(r => r.Ip).Select(g => g.First()).ToList();
         }
 
