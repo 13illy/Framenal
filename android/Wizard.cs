@@ -123,11 +123,11 @@ namespace Framenal
         void BuildDevMode()
         {
             Para("On the headset, do this once:", Ui.Text);
-            Para("1. Open Steam Settings > System.\n\n" +
-                 "2. Turn on Developer Mode. This allows SSH, adb and remote desktop.\n\n" +
-                 "3. In the list on the left, scroll down to Developer. Near the bottom of that page, choose Set User Password.\n\n" +
+            Para("1. Open Steam Settings (the cog) > System.\n\n" +
+                 "2. Turn on Enable Developer Mode. This allows SSH, adb and remote desktop.", Ui.Text);
+            Para("3. In the list on the left, scroll down to Developer. On that page, choose Set User Password.\n\n" +
                  "4. Pick a password and remember it. You'll type it once in a later step.", Ui.Text);
-            var link = Para("Valve's guide: Steam Frame developer setup", Ui.Amber);
+            var link = Para("Show me how (Valve's guide, with pictures)", Ui.Amber);
             link.TextDecorations = TextDecorations.Underline;
             link.PointerReleased += delegate { var l = TopLevel.GetTopLevel(this); if (l != null) l.Launcher.LaunchUriAsync(new Uri(DevGuide)); };
             var cb = new CheckBox { Content = new TextBlock { Text = "I've turned on Developer Mode and set a password", TextWrapping = TextWrapping.Wrap,
