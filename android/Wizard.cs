@@ -50,7 +50,7 @@ namespace Framenal
             var root = new DockPanel { Margin = new Thickness(16, 12), MaxWidth = 720 }; // readable line length on tablets and landscape
             stepLabel.FontSize = TextSize - 2;
             var top = new StackPanel { Spacing = 6, Margin = new Thickness(0, 0, 0, 14),
-                Children = { Ui.Label("Framenal setup", Ui.Amber, true, 22), progress, stepLabel } };
+                Children = { Ui.Label(MainView.AppName + " setup", Ui.Amber, true, 22), progress, stepLabel } };
             DockPanel.SetDock(top, Dock.Top);
             DockPanel.SetDock(nav, Dock.Bottom);
             root.Children.Add(top);
@@ -157,6 +157,7 @@ namespace Framenal
                 found = false;
                 UpdateNav();
                 hint.IsVisible = false;
+                picks.Children.Clear();
                 seq++; // a newer search (or a bad address) wins over an older search still running
                 if (!Ssh.IsSafeHost(input) || input.Contains("@"))
                 {
@@ -164,7 +165,6 @@ namespace Framenal
                     return;
                 }
                 Set(s1, Ui.Amber, "Looking for " + input + " ...");
-                picks.Children.Clear();
                 bool everyFrame = input.Equals("frame", StringComparison.OrdinalIgnoreCase) || input.Equals("frame.local", StringComparison.OrdinalIgnoreCase);
                 OffThread(() => everyFrame ? FindFrames() : new List<FindResult>(), (all, error1) =>
                 {
@@ -232,7 +232,7 @@ namespace Framenal
         List<FindResult> FindFrames()
         {
             var names = new[] { "frame", "frame-2", "frame-3", "frame-4", "frame-5" };
-            var tasks = names.Select(n => Task.Run(() => remote.Find(new List<string> { n + ".local", n }))).ToArray();
+            var tasks = names.Select(n => Task.Run(() => remote.Find(new List<string> { n, n + ".local" }))).ToArray();
             // "frame" as long as it takes (like the old search); the others get 1.5 s more, since a name nobody has waits out
             // its lookup timeout.
             try { tasks[0].Wait(); } catch (AggregateException) { }

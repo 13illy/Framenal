@@ -81,10 +81,10 @@ namespace Framenal
 
 #if SIM
         readonly Remote remote = new SimRemote(Dir); // the simulator build: fake headsets, no network
-        const string AppName = "Framenal SIM";
+        public const string AppName = "Framenal SIM";
 #else
         readonly Remote remote = new Remote(Dir);
-        const string AppName = "Framenal";
+        public const string AppName = "Framenal";
 #endif
         readonly Settings settings = Settings.Load(SettingsPath);
         readonly TextBox hostBox = Input("Headset IP address, e.g. 192.168.1.50");
@@ -525,6 +525,7 @@ namespace Framenal
                 {
                     if (host == Host && terminal.IsOpen) return;
                     terminal.Close();
+                    Print("\n\n--- " + h[1] + " ---\n", Ui.Muted); // the old headset's text stays above a line
                     hostBox.Text = host;
                     Connect();
                 }));
