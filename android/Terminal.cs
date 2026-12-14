@@ -144,8 +144,7 @@ namespace Framenal
             bool secret = Prompts.IsPassword(line);
             if (secret != (input.PasswordChar != '\0'))
             {
-                input.PasswordChar = secret ? '•' : '\0';
-                TextInputOptions.SetIsSensitive(input, secret);
+                MainView.Secret(input, secret);
                 OnTyped();
             }
             var opts = Prompts.Choices(line);

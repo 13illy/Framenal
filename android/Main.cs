@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Android.App;
@@ -34,7 +35,24 @@ namespace Framenal
 
     [Activity(Label = "Framenal", Theme = "@style/Theme.AppCompat.NoActionBar", Icon = "@drawable/icon", MainLauncher = true,
         ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.UiMode | ConfigChanges.KeyboardHidden)]
-    class MainActivity : AvaloniaMainActivity { }
+    class MainActivity : AvaloniaMainActivity
+    {
+        protected override void OnResume()
+        {
+            base.OnResume();
+            OffScreen.Activity = this;
+            OffScreen.Away = false;
+            OffScreen.StopKeepingRunning();
+            if (OffScreen.Resumed != null) OffScreen.Resumed();
+        }
+
+        protected override void OnPause()
+        {
+            OffScreen.Away = true;
+            if (OffScreen.Running != null) OffScreen.KeepRunning(OffScreen.Running); // still visible here, so Android allows it
+            base.OnPause();
+        }
+    }
 
     class App : Avalonia.Application
     {
@@ -111,6 +129,21 @@ namespace Framenal
             TextInputOptions.SetAutoCapitalization(box, false);
             TextInputOptions.SetShowSuggestions(box, false);
             return box;
+        }
+
+        // Hides what's typed in a box, on screen and from the phone keyboard: a password keyboard shows no suggestions
+        // strip and learns nothing.
+        public static void Secret(TextBox box, bool on)
+        {
+            box.PasswordChar = on ? '\u2022' : '\0';
+            TextInputOptions.SetContentType(box, on ? TextInputContentType.Password : TextInputContentType.Normal);
+            TextInputOptions.SetIsSensitive(box, on);
+            // The keyboard only reads these when a box gains focus, so make it take a fresh look at a box that already has it.
+            if (box.IsFocused)
+            {
+                InputMethod.SetIsInputMethodEnabled(box, false);
+                InputMethod.SetIsInputMethodEnabled(box, true);
+            }
         }
 
         // A button that leaves focus (and so the phone keyboard) where it is, for buttons used while typing.
@@ -191,7 +224,8 @@ namespace Framenal
             drawer.Content = root;
             commandsBtn.Click += delegate { drawer.IsPaneOpen = true; };
             EdgeSwipeOpens(drawer);
-            HoldForMenu(cmdBox, new MenuItem[] {
+            try { foreach (var line in File.ReadAllLines(HistoryPath).Reverse()) Remember(line, false); } catch { } // none yet
+            HoldForMenu(cmdBox, new MenuItem[] { recentMenu,
                 Item("Paste", delegate { cmdBox.Paste(); }), Item("Copy", delegate { cmdBox.Copy(); }),
                 Item("Cut", delegate { cmdBox.Cut(); }), Item("Select all", delegate { cmdBox.SelectAll(); }) });
             HoldForMenu(output, new MenuItem[] {
@@ -228,6 +262,7 @@ namespace Framenal
                    "Put the phone on the same Wi-Fi as the headset, type the headset's IP address and tap Connect.\n" +
                    "(On the headset: Settings > Developer, with Developer Mode on.)\n", Ui.Muted);
             if (settings.AutoUpdateCheck) CheckForUpdate();
+            StartWatching();
             if (!settings.SetupDone) OpenSetup(0);
             else if (hostBox.Text.Length > 0) Connect();
         }
@@ -363,21 +398,8 @@ namespace Framenal
 
         void SaveAdd()
         {
-            string name = (addName.Text ?? "").Replace("|", "/").Trim().TrimStart('!', '>', '#', ' ');
-            string command = (addCommand.Text ?? "").Replace("\r", " ").Replace("\n", " ").Trim();
-            if (name.Length == 0 || command.Length == 0)
-            {
-                addError.Text = name.Length == 0 ? "Give it a name." : "Paste or type the command.";
-                addError.IsVisible = true;
-                return;
-            }
-            string line = (addConfirm.IsChecked == true ? "!" : "") + (addTerminal.IsChecked == true ? ">" : "") + name + " | " + command;
-            try
-            {
-                string existing = File.Exists(CommandsPath) ? File.ReadAllText(CommandsPath) : QuickCommands.DefaultFileText();
-                File.WriteAllText(CommandsPath, existing.TrimEnd('\n') + "\n" + line + "\n");
-            }
-            catch (Exception ex) { addError.Text = "Couldn't save it: " + ex.Message; addError.IsVisible = true; return; }
+            string why = QuickCommands.Add(CommandsPath, addName.Text, addCommand.Text, addConfirm.IsChecked == true, addTerminal.IsChecked == true);
+            if (why != null) { addError.Text = why; addError.IsVisible = true; return; }
             LoadQuickCommands();
             ShowList();
         }
@@ -407,20 +429,28 @@ namespace Framenal
             if (top == null) return;
             var insets = top.InsetsManager;
             var pane = top.InputPane;
-            Rect keyboard = default(Rect);
             Action fit = delegate
             {
                 var safe = insets != null ? insets.SafeAreaPadding : default(Thickness);
+                // Ask how big the keyboard is now, rather than trusting what each event says: Android sends some of them
+                // mid-animation, and a stale "open" one left the screen raised with no keyboard showing.
+                var keyboard = pane != null && pane.State == InputPaneState.Open ? pane.OccludedRect : default(Rect);
                 // The keyboard's top edge, measured from the bottom of the window; the nav bar sits under the keyboard.
                 double kb = keyboard.Height > 0 ? Math.Max(0, top.Bounds.Height - keyboard.Y) : 0;
                 Padding = new Thickness(safe.Left, safe.Top, safe.Right, Math.Max(safe.Bottom, kb));
             };
-            if (insets != null) insets.SafeAreaChanged += delegate { fit(); };
+            // After the event's own work is done (Android updates the keyboard state just after it tells us), and once more
+            // when the keyboard's slide has finished.
+            Action refit = delegate
+            {
+                Dispatcher.UIThread.Post(fit, DispatcherPriority.Background);
+                DispatcherTimer.RunOnce(fit, TimeSpan.FromMilliseconds(400));
+            };
+            if (insets != null) insets.SafeAreaChanged += delegate { refit(); };
             if (pane != null)
                 pane.StateChanged += delegate(object s, InputPaneStateEventArgs a)
                 {
-                    keyboard = a.NewState == InputPaneState.Open ? a.EndRect : default(Rect);
-                    fit();
+                    refit();
                     if (a.NewState == InputPaneState.Open) outputScroll.ScrollToEnd();
                 };
             fit();
@@ -516,7 +546,63 @@ namespace Framenal
             var command = (cmdBox.Text ?? "").Trim();
             if (command.Length == 0 || !Ready()) return; // keep the text if it can't run yet
             cmdBox.Text = "";
+            Remember(command, true);
             RunCommand(command);
+        }
+
+        // Hold the command box for Recent: the last commands typed, newest first, kept between launches.
+        static readonly string HistoryPath = Path.Combine(Dir, "history.txt");
+        readonly MenuItem recentMenu = new MenuItem { Header = "Recent", MinHeight = Touch, IsVisible = false };
+
+        void Remember(string command, bool save)
+        {
+            var old = recentMenu.Items.OfType<MenuItem>().FirstOrDefault(m => (string)m.Tag == command);
+            if (old != null) recentMenu.Items.Remove(old);
+            var item = Item(command.Length > 40 ? command.Substring(0, 37) + "..." : command,
+                            delegate { cmdBox.Text = command; cmdBox.CaretIndex = command.Length; cmdBox.Focus(); });
+            item.Tag = command;
+            recentMenu.Items.Insert(0, item);
+            while (recentMenu.Items.Count > 10) recentMenu.Items.RemoveAt(10);
+            recentMenu.IsVisible = true;
+            if (save) try { File.WriteAllLines(HistoryPath, recentMenu.Items.OfType<MenuItem>().Select(m => (string)m.Tag)); } catch { }
+        }
+
+        // Reconnecting by itself, like the PC apps: while the app is open, check every 10 seconds that the headset answers,
+        // and say when it goes (asleep, off the Wi-Fi) and when it's back.
+        bool? lastReachable;
+        bool watching;
+
+        void StartWatching()
+        {
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
+            timer.Tick += delegate { WatchTick(); };
+            timer.Start();
+            OffScreen.Resumed = WatchTick; // the phone may have slept: check straight away
+        }
+
+        async void WatchTick()
+        {
+            string host = Host;
+            if (watching || OffScreen.Away || !settings.SetupDone || Content != main || !Ssh.IsSafeHost(host) || host.Contains("@")) return;
+            watching = true;
+            bool now = await Task.Run(() => Ssh.Reachable(host, 22, 2500));
+            watching = false;
+            bool? before = lastReachable;
+            lastReachable = now;
+            if (before == null || before == now || host != Host) return;
+            if (!now)
+            {
+                SetStatus("offline (asleep?)", Ui.Red);
+                Append(ReachWatch.Lost, Ui.Muted);
+                return;
+            }
+            if (running != null) return; // a command is using the connection; leave it be
+            remote.Disconnect(); // the old connection died with the headset's Wi-Fi
+            if (await Work("reconnecting...", delegate { remote.Connect(host); }))
+            {
+                SetStatus("connected", Ui.Green);
+                Append(ReachWatch.Back, Ui.Muted);
+            }
         }
 
         // Says why a command can't start yet, instead of dropping it.
@@ -541,6 +627,9 @@ namespace Framenal
             if (!await Work("connecting...", delegate { remote.Connect(host); })) return;
             SetStatus("connected", Ui.Green);
             Append("\n" + host + " $ " + command + "\n", Ui.Amber);
+            OffScreen.AskOnce(Dir);
+            OffScreen.Running = command;
+            var started = DateTime.Now;
             running = new CancellationTokenSource();
             runBtn.IsEnabled = false;
             stopBtn.IsEnabled = true;
@@ -548,6 +637,9 @@ namespace Framenal
             {
                 int? code = await remote.Run(command, delegate(string text, bool err) { Append(text, err ? Ui.ErrText : Ui.Text); }, running.Token);
                 Append(code == null ? "[stopped watching here. It may still be running on the headset.]\n" : "[exit " + code + "]\n", Ui.Dim);
+                // Like the PC apps: only a command that took a while, and only if you're in another app.
+                if (code != null && OffScreen.Away && (DateTime.Now - started).TotalSeconds >= 10)
+                    OffScreen.Finished(code == 0 ? "Command finished" : "Command failed (exit " + code + ")", command);
             }
             catch (Exception ex)
             {
@@ -558,6 +650,8 @@ namespace Framenal
             finally
             {
                 running = null;
+                OffScreen.Running = null;
+                OffScreen.StopKeepingRunning();
                 runBtn.IsEnabled = true;
                 stopBtn.IsEnabled = false;
             }

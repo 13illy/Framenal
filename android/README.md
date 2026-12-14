@@ -11,7 +11,10 @@ Runs commands on a Steam Frame from an Android phone. Same idea as the PC apps, 
   It has a key bar (Esc, Tab, Ctrl, Ctrl+C, Enter) and an up/down scroll wheel: at the prompt it brings back earlier commands.
   Password prompts hide what you type, and prompts like [Y/n] get buttons.
 - On launch it checks GitHub for a newer Android release (tags `android-vX.Y.Z`) and shows an Update button. `updates=off` in settings.txt turns that off.
-- Not there yet: notifications, reconnecting by itself after the phone sleeps.
+- A command that takes 10 seconds or more tells you with a notification when it finishes while you're in another app
+  (Android 13 and later asks once if that's OK). While it runs, a small "Running on the headset" notification keeps it going.
+- Every 10 seconds it checks the headset still answers: it says when the headset goes to sleep and reconnects when it's back.
+- Hold the command box for Recent: the last 10 commands you typed.
 - Version: `android/VERSION` (separate from the PC apps). Bump it for every release: Android only installs a higher version over an older one.
 
 ## Build

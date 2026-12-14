@@ -5,6 +5,12 @@ and Framenal shows them in its update prompt). The version number lives in VERSI
 
 ## Unreleased
 
+- Android: a long command tells you when it's done if you're in another app, and keeps running meanwhile.
+- Android: reconnects by itself when the headset wakes up, like the PC apps.
+- Android: hold the command box for your recent commands.
+- Android: the phone keyboard no longer shows your password in its suggestions.
+- Android: the screen no longer starts pushed up as if the keyboard were open.
+
 - Android 0.1.1: the app now fits between the phone's status bar and navigation bar, and the typing box stays above the keyboard, on any phone and keyboard.
 
 - Android preview: Framenal for phones. Setup wizard, pairing with the headset password once, quick commands in a swipe-in drawer, typed commands with Stop, and a real terminal with a key bar and an up/down scroll wheel. See android/README.md.

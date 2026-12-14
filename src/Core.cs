@@ -56,7 +56,7 @@ namespace Framenal
 # Put ! before the label to ask ""are you sure?"" first.
 # Put > before the label to run it in its own terminal window
 #   (needed for sudo, password prompts, or live programs like top).
-# Save this file, then click Reload in Framenal.
+# Edit list in Framenal opens this file; the buttons update when you save.
 
 Who / uptime | echo ""$(whoami)@$(hostname) - up $(uptime -p)""
 Battery | for b in /sys/class/power_supply/*; do echo ""$(basename $b): $(cat $b/capacity 2>/dev/null)% $(cat $b/status 2>/dev/null)""; done
@@ -83,6 +83,23 @@ Recent system log | journalctl -n 60 --no-pager
         {
             if (!File.Exists(path)) File.WriteAllText(path, DefaultFileText());
             return File.ReadAllLines(path).Select(Parse).Where(q => q != null).ToList();
+        }
+
+        // Adds one command to the end of the list. Returns null, or what to tell the user.
+        public static string Add(string path, string name, string command, bool confirm, bool inWindow)
+        {
+            name = (name ?? "").Replace("|", "/").Trim().TrimStart('!', '>', '#', ' ');
+            command = (command ?? "").Replace("\r", " ").Replace("\n", " ").Trim();
+            if (name.Length == 0) return "Give it a name.";
+            if (command.Length == 0) return "Paste or type the command.";
+            string nl = Os.IsUnix ? "\n" : "\r\n";
+            try
+            {
+                string existing = File.Exists(path) ? File.ReadAllText(path) : DefaultFileText();
+                File.WriteAllText(path, existing.TrimEnd('\r', '\n') + nl + (confirm ? "!" : "") + (inWindow ? ">" : "") + name + " | " + command + nl);
+            }
+            catch (Exception ex) { return "Couldn't save it: " + ex.Message; }
+            return null;
         }
 
         public static QuickCommand Parse(string raw)
