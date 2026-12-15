@@ -1,6 +1,6 @@
 // The startup splash, "rendered in": on black, the app's own buttons and panels trace themselves as an orange
 // wireframe blockout (with a faint mesh), the logo builds in the middle, then a scanline sweeps down and the real
-// screen appears behind it. The app is already laid out underneath, so the last frame is the app itself. About 1.5 s;
+// screen appears behind it. The app is already laid out underneath, so the last frame is the app itself. About 2 s;
 // a tap skips it.
 using System;
 using System.Collections.Generic;
@@ -20,7 +20,7 @@ namespace Framenal
     {
         static readonly Color Crimson = Color.FromRgb(204, 34, 60);
         static readonly Color Wire = Color.FromRgb(240, 140, 50);
-        const double ScanFrom = 1.0, ScanTime = 0.45; // seconds
+        const double ScanFrom = 1.5, ScanTime = 0.5; // seconds
 
         readonly Control app;
         readonly Panel root = new Panel();
@@ -39,6 +39,7 @@ namespace Framenal
         };
         readonly ScaleTransform pop = new ScaleTransform(0, 0);
         readonly TextBlock prompt, cursor;
+        int waits; // ticks spent waiting for the app's first layout
         readonly Stopwatch clock = Stopwatch.StartNew();
         readonly DispatcherTimer timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
 
@@ -58,7 +59,7 @@ namespace Framenal
             var logo = new Canvas { Width = 256, Height = 256, Children = { top, side, quarter, prompt, cursor } };
             Canvas.SetLeft(top, 20); Canvas.SetTop(top, 20);
             Canvas.SetLeft(side, 20); Canvas.SetTop(side, 20);
-            logoBox = new Viewbox { Width = 130, Height = 130, Child = logo, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            logoBox = new Viewbox { Width = 160, Height = 160, Child = logo, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             root.Children.Add(blockout);
             root.Children.Add(logoBox);
 
@@ -86,7 +87,8 @@ namespace Framenal
             var list = new List<Rect>();
             foreach (var v in app.GetVisualDescendants().OfType<Control>())
             {
-                if (!(v is TextBox || v is FlatButton || v is TerminalView || v is ToggleSwitch || v is CheckBox)) continue;
+                bool label = v is TextBlock && !v.GetVisualAncestors().Any(x => x is FlatButton || x is TextBox || x is TerminalView);
+                if (!(label || v is TextBox || v is FlatButton || v is TerminalView || v is Wheel || v is ToggleSwitch || v is CheckBox)) continue;
                 if (!v.IsEffectivelyVisible || v.Bounds.Width < 6 || v.Bounds.Height < 6) continue;
                 var m = v.TransformToVisual(this);
                 if (m.HasValue) list.Add(new Rect(v.Bounds.Size).TransformToAABB(m.Value));
@@ -96,10 +98,13 @@ namespace Framenal
 
         void Step(double t)
         {
-            if (blockout.Panels == null && t > 0.03)
+            if (blockout.Panels == null)
             {
+                // The clock starts once the app is laid out underneath: the first frames after launch come in a rush.
                 var p = Panels();
-                if (p.Count > 0 || t > 0.4) blockout.Panels = p;
+                if (p.Count > 0 || ++waits > 120) blockout.Panels = p;
+                clock.Restart();
+                t = 0;
             }
             blockout.Time = t;
             blockout.Scan = Ramp(t, ScanFrom, ScanTime);
@@ -139,7 +144,7 @@ namespace Framenal
                 {
                     // A faint mesh that sweeps down first, like an empty scene before anything is drawn.
                     var mesh = new Pen(new SolidColorBrush(Wire, 0.12), 1);
-                    double meshY = b.Height * EaseOut(Ramp(Time, 0, 0.45));
+                    double meshY = b.Height * EaseOut(Ramp(Time, 0, 0.6));
                     for (double x = 0; x <= b.Width; x += 24) ctx.DrawLine(mesh, new Point(x, 0), new Point(x, meshY));
                     for (double y = 0; y <= meshY; y += 24) ctx.DrawLine(mesh, new Point(0, y), new Point(b.Width, y));
 
@@ -150,7 +155,7 @@ namespace Framenal
                         foreach (var r in Panels)
                         {
                             // Staggered top to bottom, as if rendered in order.
-                            double p = EaseOut(Ramp(Time, 0.1 + 0.4 * (r.Y / Math.Max(1, b.Height)), 0.35));
+                            double p = EaseOut(Ramp(Time, 0.15 + 0.7 * (r.Y / Math.Max(1, b.Height)), 0.45));
                             if (p <= 0) continue;
                             Trace(ctx, line, r, p);
                             if (p >= 1 && r.Width > 40 && r.Height > 40) // big panels get the blockout's X
