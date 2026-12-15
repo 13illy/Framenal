@@ -45,9 +45,26 @@ namespace Framenal
             if (Android.OS.Build.VERSION.SdkInt >= Android.OS.BuildVersionCodes.S) SplashScreen.SetOnExitAnimationListener(new DropLaunchScreen());
         }
 
+        // Held until the splash has drawn its first frame (Splash calls SplashDrawn), so the logo never blinks out.
+        static Android.Window.SplashScreenView launchScreen;
+        static bool splashDrawn;
+
+        public static void SplashDrawn()
+        {
+            splashDrawn = true;
+            var v = launchScreen;
+            launchScreen = null;
+            if (v != null) v.Post(delegate { v.Remove(); });
+        }
+
         class DropLaunchScreen : Java.Lang.Object, Android.Window.ISplashScreenOnExitAnimationListener
         {
-            public void OnSplashScreenExit(Android.Window.SplashScreenView view) { view.Remove(); }
+            public void OnSplashScreenExit(Android.Window.SplashScreenView view)
+            {
+                if (splashDrawn) { view.Remove(); return; }
+                launchScreen = view;
+                view.PostDelayed(SplashDrawn, 3000); // never leave it up, whatever happens
+            }
         }
 
         protected override void OnResume()

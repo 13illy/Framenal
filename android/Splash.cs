@@ -36,8 +36,10 @@ namespace Framenal
                 GradientStops = { new GradientStop(Crimson, 0), new GradientStop(Ui.Amber, 1) }
             }
         };
+        readonly TranslateTransform linesMove = new TranslateTransform(), bandMove = new TranslateTransform();
         readonly ScaleTransform pop = new ScaleTransform(0, 0);
         readonly TextBlock prompt, cursor;
+        bool shown;
         int waits; // ticks spent waiting for the app's first layout
         readonly Stopwatch clock = Stopwatch.StartNew();
         readonly DispatcherTimer timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
@@ -55,7 +57,31 @@ namespace Framenal
             };
             prompt = Glyph(">", 148);
             cursor = Glyph("_", 180);
-            var logo = new Canvas { Width = 256, Height = 256, Children = { top, side, quarter, prompt, cursor } };
+            // Faint CRT scanlines over the logo, creeping down, and a soft bright band rolling through now and then.
+            var lines = new Rectangle
+            {
+                Width = 256, Height = 264, RenderTransform = linesMove,
+                Fill = new LinearGradientBrush
+                {
+                    StartPoint = new RelativePoint(0, 0, RelativeUnit.Absolute), EndPoint = new RelativePoint(0, 4, RelativeUnit.Absolute),
+                    SpreadMethod = GradientSpreadMethod.Repeat,
+                    GradientStops =
+                    {
+                        new GradientStop(Color.FromArgb(110, 10, 10, 10), 0), new GradientStop(Color.FromArgb(110, 10, 10, 10), 0.45),
+                        new GradientStop(Colors.Transparent, 0.45), new GradientStop(Colors.Transparent, 1)
+                    }
+                }
+            };
+            var band = new Rectangle
+            {
+                Width = 256, Height = 48, RenderTransform = bandMove,
+                Fill = new LinearGradientBrush
+                {
+                    StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+                    GradientStops = { new GradientStop(Colors.Transparent, 0), new GradientStop(Color.FromArgb(28, 255, 236, 200), 0.5), new GradientStop(Colors.Transparent, 1) }
+                }
+            };
+            var logo = new Canvas { Width = 256, Height = 256, ClipToBounds = true, Children = { top, side, quarter, prompt, cursor, lines, band } };
             Canvas.SetLeft(top, 20); Canvas.SetTop(top, 20);
             Canvas.SetLeft(side, 20); Canvas.SetTop(side, 20);
             logoBox = new Viewbox { Width = 160, Height = 160, Child = logo, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
@@ -105,6 +131,11 @@ namespace Framenal
                 clock.Restart();
                 t = 0;
             }
+            if (blockout.Panels != null && !shown)
+            {
+                shown = true; // drawn at least once by the next frame: Android's launch screen can go now
+                DispatcherTimer.RunOnce(MainActivity.SplashDrawn, TimeSpan.FromMilliseconds(50));
+            }
             blockout.Time = t;
             blockout.InvalidateVisual();
 
@@ -113,6 +144,8 @@ namespace Framenal
             pop.ScaleX = pop.ScaleY = 1;
             prompt.Opacity = 1;
             cursor.Opacity = (int)(t / 0.25) % 2 == 0 ? 1 : 0;
+            linesMove.Y = -((t * 10) % 4);
+            bandMove.Y = -48 + ((t % 1.2) / 1.2) * 352;
             logoBox.Opacity = 1 - Ramp(t, 1.0, 0.3);
             if (t >= Blockout.FadeFrom + Blockout.FadeTime) Done();
         }
@@ -120,6 +153,7 @@ namespace Framenal
         void Done()
         {
             timer.Stop();
+            MainActivity.SplashDrawn();
             root.Children.Remove(blockout);
             root.Children.Remove(logoBox);
         }
