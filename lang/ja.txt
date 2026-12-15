@@ -1,0 +1,214 @@
+# Framenal - 日本語 (ja). Machine-translated: needs a review by a native speaker.
+# One line per string: English<TAB>translation. \n is a new line. {0} {1} are filled in by the app; keep them.
+# A missing or empty translation shows the English.
+Update to {0} available	{0} へのアップデートがあります
+Framenal - runs commands on your Steam Frame over SSH.	Framenal：SSH 経由で Steam Frame 上のコマンドを実行します。
+Type a command below and press Enter. Commands that need a real terminal (sudo, top,\ninstallers that ask questions) open in their own window by themselves.\nCtrl+Enter always uses a window, Ctrl+Shift+Enter always runs here.	下にコマンドを入力して Enter を押してください。本物のターミナルが必要なコマンド（sudo、top、\n質問してくるインストーラー）は自動で専用ウィンドウで開きます。\nCtrl+Enter は常にウィンドウで、Ctrl+Shift+Enter は常にここで実行します。
+[stopped watching here. It may still be running on the headset; open Shell to check.]	[ここでの追跡を停止しました。ヘッドセット上でまだ実行中かもしれません。シェルを開いて確認してください。]
+The headset wants a password. Click Setup (top right) to set up password-free login.	ヘッドセットがパスワードを求めています。右上の「セットアップ」をクリックして、パスワードなしのログインを設定してください。
+Couldn't reach the headset. Check it's awake, on the same Wi-Fi, and Developer Mode is on.\nFramenal will reconnect by itself when the headset is back.	ヘッドセットに接続できません。スリープしていないか、同じ Wi-Fi にいるか、開発者モードがオンかを確認してください。\nヘッドセットが戻ると Framenal が自動で再接続します。
+(It stopped because it needs a real terminal, so it's running again in its own window.)	（本物のターミナルが必要なため停止しました。専用ウィンドウで再実行しています。）
+Command finished	コマンドが完了しました
+Lost the headset: it's asleep, off, or off the Wi-Fi. Framenal will reconnect when it's back.	ヘッドセットとの接続が切れました：スリープ中、電源オフ、または Wi-Fi 圏外です。戻ると Framenal が再接続します。
+The headset is back: reconnected.	ヘッドセットが戻りました：再接続しました。
+check for updates	アップデートを確認
+checking...	確認中...
+no reply	応答なし
+up to date	最新です
+"{0}" isn't a valid headset name. Use "frame", a host name, or an IP address.	「{0}」は有効なヘッドセット名ではありません。「frame」、ホスト名、または IP アドレスを使ってください。
+Command failed (exit {0})	コマンドが失敗しました（終了コード {0}）
+Framenal {0}. Click to check for a newer version.	Framenal {0}。クリックして新しいバージョンを確認します。
+Couldn't check for updates: {0}	アップデートを確認できませんでした：{0}
+You can also look at {0}	こちらでも確認できます：{0}
+Framenal {0} is the latest version.	Framenal {0} は最新バージョンです。
+Framenal {0} is out (you have {1}). Click to see what's new.	Framenal {0} が公開されました（現在 {1}）。クリックして新機能を確認できます。
+Framenal {0} is available (you have {1}).	Framenal {0} が利用できます（現在 {1}）。
+Give it a name.	名前を付けてください。
+Paste or type the command.	コマンドを貼り付けるか入力してください。
+sudo asks for your password	sudo がパスワードを求めます
+ssh opens an interactive login	ssh は対話型ログインを開きます
+distrobox enter opens a shell	distrobox enter はシェルを開きます
+The SSH client (OpenSSH) isn't installed.	SSH クライアント（OpenSSH）がインストールされていません。
+Install it with your package manager, for example:  sudo apt install openssh-client  (Debian/Ubuntu),  sudo dnf install openssh-clients  (Fedora) or  sudo pacman -S openssh  (Arch). Then click the button again.	パッケージマネージャーでインストールしてください。例：  sudo apt install openssh-client  （Debian/Ubuntu）、  sudo dnf install openssh-clients  （Fedora）、  sudo pacman -S openssh  （Arch）。その後もう一度ボタンをクリックしてください。
+OpenSSH Client isn't installed on this PC.	この PC には OpenSSH クライアントがインストールされていません。
+Install it from Windows Settings > System > Optional features > View features (or Add a feature) > OpenSSH Client, then click the button again.	Windows の設定 > システム > オプション機能 > 機能を表示（または機能を追加）> OpenSSH クライアント からインストールし、もう一度ボタンをクリックしてください。
+The SSH client is installed	SSH クライアントはインストール済みです
+OpenSSH Client is installed	OpenSSH クライアントはインストール済みです
+Recreate it in a terminal with:	ターミナルで次のコマンドで作り直してください：
+SSH key:	SSH キー：
+Couldn't save it: {0}	保存できませんでした：{0}
+{0} asks for a password	{0} はパスワードを求めます
+{0} needs a full terminal	{0} には完全なターミナルが必要です
+scripts piped into {0} often ask questions	{0} にパイプで渡すスクリプトはよく質問してきます
+{0} is interactive	{0} は対話型です
+SSH key: Framenal's key is already here ({0})	SSH キー：Framenal のキーはすでにあります（{0}）
+Found the key {0} but not its .pub file.	キー {0} は見つかりましたが、.pub ファイルがありません。
+Couldn't create an SSH key: {0}	SSH キーを作成できませんでした：{0}
+SSH key: created one for Framenal ({0})	SSH キー：Framenal 用に作成しました（{0}）
+SSH shortcut: "{0}" points at {1}	SSH ショートカット：「{0}」は {1} を指しています
+Couldn't update the SSH settings: {0}	SSH の設定を更新できませんでした：{0}
+Unexpected reply from GitHub.	GitHub から予期しない応答がありました。
+The latest release has no version tag.	最新リリースにバージョンタグがありません。
+This release has no checksum, so it can't be checked. Download it from the website instead.	このリリースにはチェックサムがないため検証できません。代わりにウェブサイトからダウンロードしてください。
+The download didn't match the release's checksum. Try again, or download it from the website.	ダウンロードがリリースのチェックサムと一致しません。もう一度試すか、ウェブサイトからダウンロードしてください。
+This release has no {0} to download.	このリリースにはダウンロードできる {0} がありません。
+not checked	未確認
+CONNECT	接続
+Check the headset is reachable and the SSH key works.	ヘッドセットに届くか、SSH キーが使えるかを確認します。
+Shell	シェル
+Open a full interactive SSH session in its own window.	完全な対話型 SSH セッションを専用ウィンドウで開きます。
+Setup	セットアップ
+Walk through connecting this PC to the headset (Developer Mode, SSH, password-free login).	この PC をヘッドセットに接続する手順を案内します（開発者モード、SSH、パスワードなしログイン）。
+SSH host: 'frame' (from your SSH config), or steamos@<ip address>	SSH ホスト：'frame'（SSH 設定から）または steamos@<IP アドレス>
+HOST	ホスト
+QUICK COMMANDS	クイックコマンド
+Add	追加
+Add a quick command (what's in the command box is filled in).	クイックコマンドを追加します（コマンド欄の内容が入ります）。
+Edit list	リストを編集
+Edit, reorder or delete quick commands.	クイックコマンドを編集・並べ替え・削除します。
+Enter = run (opens a window by itself when the command needs a terminal).\nCtrl+Enter = always in its own window.  Ctrl+Shift+Enter = always here.  Up/Down = history.	Enter = 実行（コマンドにターミナルが必要なら自動でウィンドウを開きます）。\nCtrl+Enter = 常に専用ウィンドウ。  Ctrl+Shift+Enter = 常にここ。  上/下 = 履歴。
+RUN	実行
+Stop	停止
+Copy	コピー
+Copy the selected output, or all of it if nothing is selected.	選択した出力をコピーします。何も選択していなければすべてコピーします。
+Clear	クリア
+Language	言語
+Same as Windows	Windows に合わせる
+(opens in its own window)	（専用ウィンドウで開きます）
+No quick commands yet	クイックコマンドはまだありません
+(opened in a new window)	（新しいウィンドウで開きました）
+A command is still running. Press Stop first.	まだコマンドが実行中です。先に「停止」を押してください。
+That isn't a valid headset name.	有効なヘッドセット名ではありません。
+Couldn't read commands.txt: {0}	commands.txt を読み込めませんでした：{0}
+Run "{0}" on the headset?	ヘッドセットで「{0}」を実行しますか？
+({0}, so this opens in its own window. Ctrl+Shift+Enter runs it here instead.)	（{0}。そのため専用ウィンドウで開きます。Ctrl+Shift+Enter でここで実行できます。）
+Couldn't start ssh: {0}	ssh を起動できませんでした：{0}
+Opening an interactive shell on {0} in a new window.	新しいウィンドウで {0} の対話型シェルを開いています。
+Couldn't open a window: {0}	ウィンドウを開けませんでした：{0}
+Framenal setup	Framenal セットアップ
+Skip setup	セットアップをスキップ
+Back	戻る
+NEXT	次へ
+SETUP	セットアップ
+Valve's guide: Steam Frame developer setup	Valve のガイド：Steam Frame 開発者向けセットアップ
+I've turned on Developer Mode and set a password	開発者モードをオンにしてパスワードを設定しました
+NAME OR IP	名前または IP
+Search	検索
+If the window said the password was wrong, check it on the headset (Developer > Set User Password) and click the button again.	パスワードが違うと表示された場合は、ヘッドセットで確認し（開発者 > ユーザーパスワードを設定）、もう一度ボタンをクリックしてください。
+"{0}" doesn't look like a host name or IP address.	「{0}」はホスト名や IP アドレスに見えません。
+Looking for {0} ...	{0} を探しています ...
+Couldn't find "{0}" on the network.	ネットワーク上で「{0}」が見つかりませんでした。
+Found {0} at {1}	{0} が見つかりました（{1}）
+- checks that Windows' built-in SSH client (OpenSSH Client) is installed\n\n- creates an SSH key for this PC if it doesn't have one. The key is how the headset recognises this PC, so it doesn't ask for the password every time.\n\n- adds a shortcut called "frame" to your SSH settings (.ssh\config in your user folder), pointing at {0}. The old file is backed up first.	- Windows 内蔵の SSH クライアント（OpenSSH クライアント）がインストールされているか確認します\n\n- この PC に SSH キーがなければ作成します。ヘッドセットはこのキーで PC を見分けるので、毎回パスワードを聞かれません。\n\n- SSH 設定（ユーザーフォルダーの .ssh\config）に「frame」というショートカットを追加し、{0} を指すようにします。古いファイルは先にバックアップされます。
+setup-key.ps1 is missing from {0}	{0} に setup-key.ps1 がありません
+Couldn't open the window: {0}	ウィンドウを開けませんでした：{0}
+ssh said: {0}	ssh のメッセージ：{0}
+Found the headset: {0}	ヘッドセットが見つかりました：{0}
+Framenal sends commands to your Steam Frame's Linux terminal over SSH, a secure remote login. This connects this PC to the headset. It takes a couple of minutes:	Framenal は、安全なリモートログインである SSH を使って Steam Frame の Linux ターミナルにコマンドを送ります。ここでこの PC をヘッドセットに接続します。数分で終わります：
+  1. Turn on Developer Mode on the headset\n  2. Find the headset on your network\n  3. Set up SSH on this PC\n  4. Let this PC log in without typing a password	  1. ヘッドセットで開発者モードをオンにする\n  2. ネットワーク上でヘッドセットを見つける\n  3. この PC で SSH を設定する\n  4. この PC がパスワードなしでログインできるようにする
+On the headset, do this once:	ヘッドセットで一度だけ次の操作をしてください：
+1. Open Steam Settings > System.\n\n2. Turn on Developer Mode. This allows SSH, adb and remote desktop.\n\n3. In the list on the left, scroll down to Developer. Near the bottom of that page, choose Set User Password.\n\n4. Pick a password and remember it. You'll type it once in a later step, and the headset asks for it when a command uses sudo.	1. Steam 設定 > システム を開きます。\n\n2. 開発者モードをオンにします。これで SSH、adb、リモートデスクトップが使えます。\n\n3. 左のリストを下にスクロールして「開発者」を選びます。そのページの下の方で「ユーザーパスワードを設定」を選びます。\n\n4. パスワードを決めて覚えておいてください。後のステップで一度入力します。また、コマンドが sudo を使うときにヘッドセットが尋ねます。
+Make sure the headset is on and connected to the same Wi-Fi network as this PC. Its network name is "frame" unless you changed it in Steam Settings > System > Hostname.	ヘッドセットの電源が入っていて、この PC と同じ Wi-Fi ネットワークにつながっていることを確認してください。ネットワーク名は、Steam 設定 > システム > ホスト名 で変更していなければ「frame」です。
+This step:	このステップでは：
+Click the button below. A small window opens and asks for the headset password you set earlier. Type it and press Enter. Nothing shows while you type; that's normal.\n\nThe password goes straight to the headset: Framenal never sees or stores it. After this, the headset recognises this PC by its key.	下のボタンをクリックしてください。小さなウィンドウが開き、先ほど設定したヘッドセットのパスワードを尋ねます。入力して Enter を押してください。入力中は何も表示されませんが、正常です。\n\nパスワードはヘッドセットに直接送られます。Framenal が見たり保存したりすることはありません。この後、ヘッドセットはキーでこの PC を見分けます。
+Using Framenal:	Framenal の使い方：
+- Type a command at the bottom and press Enter. The output appears in the big box.\n\n- Commands that need a real terminal (sudo, installers that ask questions, live programs like top) open in their own window by themselves. Ctrl+Enter forces a window; Ctrl+Shift+Enter forces running here.\n\n- If you're in another window when a long command finishes, Framenal flashes and pops up a notification. If the headset sleeps, it reconnects by itself.\n\n- Quick commands are on the right. Edit list adds your own.\n\n- Shell opens a full terminal on the headset.\n\n- Setup, in the top bar, runs this again.	- 下にコマンドを入力して Enter を押します。出力は大きな枠に表示されます。\n\n- 本物のターミナルが必要なコマンド（sudo、質問してくるインストーラー、top のようなリアルタイムのプログラム）は自動で専用ウィンドウで開きます。Ctrl+Enter でウィンドウを強制、Ctrl+Shift+Enter でここでの実行を強制します。\n\n- 長いコマンドが終わったときに別のウィンドウにいると、Framenal が点滅して通知します。ヘッドセットがスリープしても自動で再接続します。\n\n- クイックコマンドは右側にあります。「リストを編集」で自分のコマンドを追加できます。\n\n- 「シェル」はヘッドセットで完全なターミナルを開きます。\n\n- 上部バーの「セットアップ」でこの手順をもう一度実行できます。
+Set up Framenal	Framenal のセットアップ
+Turn on Developer Mode	開発者モードをオンにする
+Find the headset	ヘッドセットを探す
+Set up SSH on this PC	この PC で SSH を設定
+Log in without a password	パスワードなしでログイン
+All set	準備完了
+Checking whether this PC can already reach the headset...	この PC がすでにヘッドセットに届くか確認しています...
+Already connected: this PC can log in to the headset. You can skip setup, or go through it anyway.	接続済み：この PC はヘッドセットにログインできます。セットアップはスキップしても、ひととおり進めてもかまいません。
+Use the headset's name (like frame.local) or its IP address (like 192.168.1.50).	ヘッドセットの名前（frame.local など）か IP アドレス（192.168.1.50 など）を使ってください。
+Check the headset is on, awake, and on the same Wi-Fi as this PC, then click Search. If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's list of devices.	ヘッドセットの電源が入っていてスリープしておらず、この PC と同じ Wi-Fi にあることを確認してから「検索」をクリックしてください。それでも見つからない場合は IP アドレスを入力してください。ヘッドセットの Wi-Fi 設定か、ルーターの機器一覧で確認できます。
+The headset isn't accepting SSH connections.	ヘッドセットが SSH 接続を受け付けていません。
+Check Developer Mode is turned on (previous step), then click Search again.	開発者モードがオンになっているか確認し（前のステップ）、もう一度「検索」をクリックしてください。
+SSH is answering	SSH が応答しています
+Working...	処理中...
+Something went wrong. Try again.	問題が発生しました。もう一度お試しください。
+Checking whether this PC can already log in...	この PC がすでにログインできるか確認しています...
+Already done: this PC logs in to the headset without a password.	完了済み：この PC はパスワードなしでヘッドセットにログインできます。
+Waiting for the key window. Type the password there; it closes when you press Enter at the end.	キーのウィンドウを待っています。そこでパスワードを入力してください。最後に Enter を押すと閉じます。
+Done: this PC now logs in without a password.	完了：この PC はパスワードなしでログインできるようになりました。
+The headset still asks for a password.	ヘッドセットがまだパスワードを求めています。
+SET UP THIS PC	この PC を設定
+COPY KEY TO HEADSET	キーをヘッドセットにコピー
+START	開始
+Welcome	ようこそ
+FINISH	完了
+Developer Mode	開発者モード
+Set up this PC	この PC を設定
+Password-free login	パスワードなしログイン
+Done	完了
+Framenal update	Framenal のアップデート
+WHAT'S NEW	新機能
+No release notes.	リリースノートはありません。
+See the release on GitHub	GitHub でリリースを見る
+Later	後で
+Skip this version	このバージョンをスキップ
+Downloading...	ダウンロード中...
+Starting the installer...	インストーラーを起動しています...
+Framenal {0} is available	Framenal {0} が利用できます
+You have {0}. Your settings and quick commands are kept.	現在のバージョンは {0} です。設定とクイックコマンドはそのまま残ります。
+Update failed: {0}	アップデートに失敗しました：{0}
+UPDATE NOW	今すぐアップデート
+OPEN DOWNLOAD PAGE	ダウンロードページを開く
+SAVE	保存
+Cancel	キャンセル
+Open it in its own terminal window (sudo, prompts, top)	専用のターミナルウィンドウで開く（sudo、質問、top）
+Ask before running	実行前に確認する
+NAME	名前
+COMMAND	コマンド
+Add a quick command	クイックコマンドを追加
+Quick commands	クイックコマンド
+Couldn't find a terminal program to open. Install one (for example konsole, gnome-terminal or xterm), or set the TERMINAL environment variable. You can also run this in a terminal yourself:	開けるターミナルプログラムが見つかりません。いずれかをインストールするか（konsole、gnome-terminal、xterm など）、環境変数 TERMINAL を設定してください。次のコマンドを自分でターミナルで実行することもできます：
+Yes	はい
+NO	いいえ
+Couldn't open {0} (xdg-open isn't installed).	{0} を開けませんでした（xdg-open がインストールされていません）。
+Walk through connecting this computer to the headset (Developer Mode, SSH, password-free login).	このコンピューターをヘッドセットに接続する手順を案内します（開発者モード、SSH、パスワードなしログイン）。
+Same as the system	システムに合わせる
+Is the SSH client installed? Click Setup to check.	SSH クライアントはインストールされていますか？「セットアップ」をクリックして確認してください。
+Check the headset is on, awake, and on the same Wi-Fi as this computer, then click Search. If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's list of devices.	ヘッドセットの電源が入っていてスリープしておらず、このコンピューターと同じ Wi-Fi にあることを確認してから「検索」をクリックしてください。それでも見つからない場合は IP アドレスを入力してください。ヘッドセットの Wi-Fi 設定か、ルーターの機器一覧で確認できます。
+Names ending in .local need mDNS: on most desktops that's Avahi (the avahi-daemon and nss-mdns packages).	.local で終わる名前には mDNS が必要です。多くのデスクトップでは Avahi（avahi-daemon と nss-mdns パッケージ）です。
+- checks that the SSH client (OpenSSH) is installed\n\n- creates an SSH key for this computer if it doesn't have one. The key is how the headset recognises this computer, so it doesn't ask for the password every time.\n\n- adds a shortcut called "frame" to your SSH settings (~/.ssh/config), pointing at {0}. The old file is backed up first.	- SSH クライアント（OpenSSH）がインストールされているか確認します\n\n- このコンピューターに SSH キーがなければ作成します。ヘッドセットはこのキーでコンピューターを見分けるので、毎回パスワードを聞かれません。\n\n- SSH 設定（~/.ssh/config）に「frame」というショートカットを追加し、{0} を指すようにします。古いファイルは先にバックアップされます。
+Couldn't prepare the key window: {0}	キーのウィンドウを準備できませんでした：{0}
+Framenal sends commands to your Steam Frame's Linux terminal over SSH, a secure remote login. This connects this computer to the headset. It takes a couple of minutes:	Framenal は、安全なリモートログインである SSH を使って Steam Frame の Linux ターミナルにコマンドを送ります。ここでこのコンピューターをヘッドセットに接続します。数分で終わります：
+  1. Turn on Developer Mode on the headset\n  2. Find the headset on your network\n  3. Set up SSH on this computer\n  4. Let this computer log in without typing a password	  1. ヘッドセットで開発者モードをオンにする\n  2. ネットワーク上でヘッドセットを見つける\n  3. このコンピューターで SSH を設定する\n  4. このコンピューターがパスワードなしでログインできるようにする
+Make sure the headset is on and connected to the same Wi-Fi network as this computer. Its network name is "frame" unless you changed it in Steam Settings > System > Hostname.	ヘッドセットの電源が入っていて、このコンピューターと同じ Wi-Fi ネットワークにつながっていることを確認してください。ネットワーク名は、Steam 設定 > システム > ホスト名 で変更していなければ「frame」です。
+Click the button below. A terminal window opens and asks for the headset password you set earlier. Type it and press Enter. Nothing shows while you type; that's normal.\n\nThe password goes straight to the headset: Framenal never sees or stores it. After this, the headset recognises this computer by its key.	下のボタンをクリックしてください。ターミナルウィンドウが開き、先ほど設定したヘッドセットのパスワードを尋ねます。入力して Enter を押してください。入力中は何も表示されませんが、正常です。\n\nパスワードはヘッドセットに直接送られます。Framenal が見たり保存したりすることはありません。この後、ヘッドセットはキーでこのコンピューターを見分けます。
+- Type a command at the bottom and press Enter. The output appears in the big box.\n\n- Commands that need a real terminal (sudo, installers that ask questions, live programs like top) open in their own window by themselves. Ctrl+Enter forces a window; Ctrl+Shift+Enter forces running here.\n\n- If you're in another window when a long command finishes, Framenal pops up a notification. If the headset sleeps, it reconnects by itself.\n\n- Quick commands are on the right. Edit list adds your own.\n\n- Shell opens a full terminal on the headset.\n\n- Setup, in the top bar, runs this again.	- 下にコマンドを入力して Enter を押します。出力は大きな枠に表示されます。\n\n- 本物のターミナルが必要なコマンド（sudo、質問してくるインストーラー、top のようなリアルタイムのプログラム）は自動で専用ウィンドウで開きます。Ctrl+Enter でウィンドウを強制、Ctrl+Shift+Enter でここでの実行を強制します。\n\n- 長いコマンドが終わったときに別のウィンドウにいると、Framenal が通知します。ヘッドセットがスリープしても自動で再接続します。\n\n- クイックコマンドは右側にあります。「リストを編集」で自分のコマンドを追加できます。\n\n- 「シェル」はヘッドセットで完全なターミナルを開きます。\n\n- 上部バーの「セットアップ」でこの手順をもう一度実行できます。
+Set up SSH on this computer	このコンピューターで SSH を設定
+Checking whether this computer can already reach the headset...	このコンピューターがすでにヘッドセットに届くか確認しています...
+Already connected: this computer can log in to the headset. You can skip setup, or go through it anyway.	接続済み：このコンピューターはヘッドセットにログインできます。セットアップはスキップしても、ひととおり進めてもかまいません。
+Checking whether this computer can already log in...	このコンピューターがすでにログインできるか確認しています...
+Already done: this computer logs in to the headset without a password.	完了済み：このコンピューターはパスワードなしでヘッドセットにログインできます。
+ssh-copy-id isn't installed.	ssh-copy-id がインストールされていません。
+It comes with the SSH client: install openssh-client (Debian/Ubuntu), openssh-clients (Fedora) or openssh (Arch), then click the button again.	SSH クライアントに含まれています。openssh-client（Debian/Ubuntu）、openssh-clients（Fedora）、openssh（Arch）のいずれかをインストールしてから、もう一度ボタンをクリックしてください。
+Waiting for the key window. Type the password there; press Enter at the end to close it.	キーのウィンドウを待っています。そこでパスワードを入力し、最後に Enter を押して閉じてください。
+Done: this computer now logs in without a password.	完了：このコンピューターはパスワードなしでログインできるようになりました。
+The key window didn't finish.	キーのウィンドウが完了しませんでした。
+Click the button to try again.	ボタンをクリックしてもう一度試してください。
+SET UP THIS COMPUTER	このコンピューターを設定
+Set up this computer	このコンピューターを設定
+Open it again from your app menu.	アプリメニューからもう一度開いてください。
+To update, run in a terminal:	アップデートするには、ターミナルで次を実行してください：
+Installing...	インストール中...
+Updated, but couldn't restart Framenal: {0}	アップデートしましたが、Framenal を再起動できませんでした：{0}
+connected	接続済み
+needs key setup	キーの設定が必要
+can't connect	接続できません
+offline (asleep?)	オフライン（スリープ中？）
+reconnecting...	再接続中...
+Who / uptime	ユーザー / 稼働時間
+Battery	バッテリー
+Temperatures	温度
+Disk space	ディスク容量
+Memory	メモリ
+Top CPU processes	CPU 使用率の高いプロセス
+Network addresses	ネットワークアドレス
+SteamOS version	SteamOS のバージョン
+Recent system log	最近のシステムログ
+Live process monitor	プロセスモニター
+Reboot headset	ヘッドセットを再起動

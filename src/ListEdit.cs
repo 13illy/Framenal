@@ -13,15 +13,16 @@ namespace Framenal
         {
             var f = new Form
             {
-                Text = title, ClientSize = size, FormBorderStyle = FormBorderStyle.FixedSingle, MaximizeBox = false, MinimizeBox = false,
+                Text = L.T(title), ClientSize = size, FormBorderStyle = FormBorderStyle.FixedSingle, MaximizeBox = false, MinimizeBox = false,
                 ShowInTaskbar = false, StartPosition = FormStartPosition.CenterParent, BackColor = Theme.Bg, ForeColor = Theme.Text, Font = Theme.Ui
             };
+            if (L.Rtl) { f.RightToLeft = RightToLeft.Yes; f.RightToLeftLayout = true; }
             Theme.DarkTitleBar(f);
             var nav = new BufferedPanel { Dock = DockStyle.Bottom, Height = 64 };
             nav.Paint += delegate(object s, PaintEventArgs e) { using (var p = new Pen(Theme.Line)) e.Graphics.DrawLine(p, 0, 0, nav.Width, 0); };
             var problem = new Label { AutoSize = false, ForeColor = Theme.ErrText, Location = new Point(24, 22), Size = new Size(size.Width - 250, 20) };
-            var saveBtn = new FlatButton("SAVE", true);
-            var cancelBtn = new FlatButton("Cancel", false);
+            var saveBtn = new FlatButton(L.T("SAVE"), true);
+            var cancelBtn = new FlatButton(L.T("Cancel"), false);
             int by = (nav.Height - 32) / 2;
             saveBtn.Location = new Point(size.Width - 24 - saveBtn.Width, by);
             cancelBtn.Location = new Point(saveBtn.Left - 8 - cancelBtn.Width, by);
@@ -41,19 +42,19 @@ namespace Framenal
 
         static Label FieldLabel(string text, int y)
         {
-            return new Label { AutoSize = true, Font = Theme.UiBold, ForeColor = Theme.Muted, Location = new Point(24, y), Text = text };
+            return new Label { AutoSize = true, Font = Theme.UiBold, ForeColor = Theme.Muted, Location = new Point(24, y), Text = L.T(text) };
         }
 
         static CheckBox Option(string text, int y)
         {
-            return new CheckBox { AutoSize = true, ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat, Location = new Point(24, y), Text = text };
+            return new CheckBox { AutoSize = true, ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat, Location = new Point(24, y), Text = L.T(text) };
         }
 
         // Add one quick command, with whatever's in the command box filled in.
         void AddQuickCommand()
         {
             var name = new TextBox();
-            var command = new TextBox { Text = cmdBox.Text.Trim() };
+            var command = new TextBox { Text = cmdBox.Text.Trim(), RightToLeft = RightToLeft.No };
             var nameInput = MakeInput(name, Theme.Mono);
             var commandInput = MakeInput(command, Theme.Mono);
             nameInput.Location = new Point(24, 44); nameInput.Size = new Size(552, 32);
@@ -74,18 +75,18 @@ namespace Framenal
         {
             string text;
             try { LoadQuickCommands(); text = File.ReadAllText(commandsFile); } // loading first writes the default list if there isn't one
-            catch (Exception ex) { Append("Couldn't read commands.txt: " + ex.Message + "\n", Theme.ErrText); return; }
+            catch (Exception ex) { Append(L.F("Couldn't read commands.txt: {0}", ex.Message) + "\n", Theme.ErrText); return; }
             var editor = new TextBox
             {
                 Multiline = true, AcceptsReturn = true, AcceptsTab = false, WordWrap = false, ScrollBars = ScrollBars.Both,
-                BorderStyle = BorderStyle.None, BackColor = Theme.Input, ForeColor = Theme.Text, Font = Theme.Mono,
+                BorderStyle = BorderStyle.None, BackColor = Theme.Input, ForeColor = Theme.Text, Font = Theme.Mono, RightToLeft = RightToLeft.No,
                 Location = new Point(24, 20), Size = new Size(852, 456), Text = text.Replace("\r\n", "\n").Replace("\n", "\r\n")
             };
             Theme.DarkScrollbars(editor);
             using (var f = ListDialog("Quick commands", new Size(900, 560), new Control[] { editor }, delegate
                    {
                        try { File.WriteAllText(commandsFile, editor.Text); return null; }
-                       catch (Exception ex) { return "Couldn't save it: " + ex.Message; }
+                       catch (Exception ex) { return L.F("Couldn't save it: {0}", ex.Message); }
                    }))
             {
                 f.Shown += delegate { editor.SelectionStart = editor.TextLength; editor.SelectionLength = 0; editor.Focus(); };
