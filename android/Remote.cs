@@ -132,8 +132,7 @@ namespace Framenal
             catch (SshConnectionException) when (changed)
             {
                 c.Dispose();
-                throw new InvalidOperationException("The headset's identity changed since last time. If you reset or replaced it, " +
-                    "delete " + host + " from " + KnownHostsPath + " (or clear the app's data) and connect again.");
+                throw new InvalidOperationException(L.F("The headset's identity changed since last time. If you reset or replaced it, delete {0} from {1} (or clear the app's data) and connect again.", host, KnownHostsPath));
             }
             catch { c.Dispose(); throw; }
             return c;
@@ -159,7 +158,7 @@ namespace Framenal
                 "chmod go-w ~ && chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys";
             using (var c = Open(Info(host, new PasswordAuthenticationMethod(User, password)), host))
             using (var cmd = c.RunCommand(script))
-                if (cmd.ExitStatus != 0) throw new InvalidOperationException("Couldn't add the key on the headset: " + cmd.Error);
+                if (cmd.ExitStatus != 0) throw new InvalidOperationException(L.F("Couldn't add the key on the headset: {0}", cmd.Error));
         }
 
         // Runs one command with no terminal, streaming output lines. Returns the exit code, or null if stopped.

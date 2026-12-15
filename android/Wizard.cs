@@ -24,7 +24,7 @@ namespace Framenal
         readonly Action<string> finished; // called with the host, or null if the user closed setup
         readonly StackPanel content = new StackPanel { Spacing = 12 };
         readonly TextBlock stepLabel = Ui.Label("", Ui.Muted);
-        readonly FlatButton back = MainView.Big(new FlatButton("Back", false)), next = MainView.Big(new FlatButton("NEXT", true));
+        readonly FlatButton back = MainView.Big(new FlatButton(L.T("Back"), false)), next = MainView.Big(new FlatButton(L.T("NEXT"), true));
         const double TextSize = 16; // phone-readable body text
         readonly UniformGrid progress = new UniformGrid { Rows = 1, Height = 4 };
         int step, seq; // seq: bumped on every step change, so late network replies for an old step are dropped
@@ -37,6 +37,7 @@ namespace Framenal
             this.host = host.Length > 0 ? host : "frame.local";
             this.finished = finished;
             Background = Ui.B(Ui.Bg);
+            if (L.Rtl) FlowDirection = FlowDirection.RightToLeft;
 
             back.Click += delegate { if (step == 0) finished(null); else Go(step - 1); };
             next.Click += delegate { if (step == StepNames.Length - 1) finished(this.host); else Go(step + 1); };
@@ -50,7 +51,7 @@ namespace Framenal
             var root = new DockPanel { Margin = new Thickness(16, 12), MaxWidth = 720 }; // readable line length on tablets and landscape
             stepLabel.FontSize = TextSize - 2;
             var top = new StackPanel { Spacing = 6, Margin = new Thickness(0, 0, 0, 14),
-                Children = { Ui.Label(MainView.AppName + " setup", Ui.Amber, true, 22), progress, stepLabel } };
+                Children = { Ui.Label(L.F("{0} setup", MainView.AppName), Ui.Amber, true, 22), progress, stepLabel } };
             DockPanel.SetDock(top, Dock.Top);
             DockPanel.SetDock(nav, Dock.Bottom);
             root.Children.Add(top);
@@ -65,18 +66,18 @@ namespace Framenal
             step = s;
             seq++;
             content.Children.Clear();
-            stepLabel.Text = "Step " + (s + 1) + " of " + StepNames.Length + ": " + StepNames[s];
+            stepLabel.Text = L.F("Step {0} of {1}: {2}", s + 1, StepNames.Length, L.T(StepNames[s]));
             progress.Children.Clear();
             for (int i = 0; i < StepNames.Length; i++)
                 progress.Children.Add(new Border { Background = Ui.B(i <= s ? Ui.Amber : Ui.Line), Margin = new Thickness(0, 0, i < StepNames.Length - 1 ? 4 : 0, 0) });
-            back.Text = s == 0 ? "Close" : "Back";
-            next.Text = s == 0 ? "START" : s == StepNames.Length - 1 ? "FINISH" : "NEXT";
+            back.Text = L.T(s == 0 ? "Close" : "Back");
+            next.Text = L.T(s == 0 ? "START" : s == StepNames.Length - 1 ? "FINISH" : "NEXT");
             if (s == 0) BuildWelcome();
             if (s == 1) BuildDevMode();
             if (s == 2) BuildFind();
             if (s == 3) BuildPair();
-            if (s == 4) Para("All set. This phone logs in to the headset at " + host + " without a password.\n\n" +
-                             "Tap a quick command or type your own. You can run setup again from the Setup button.", Ui.Text);
+            if (s == 4) Para(L.F("All set. This phone logs in to the headset at {0} without a password.\n\n" +
+                             "Tap a quick command or type your own. You can run setup again from the Setup button.", host), Ui.Text);
             UpdateNav();
         }
 
@@ -87,7 +88,7 @@ namespace Framenal
 
         TextBlock Para(string text, Color color)
         {
-            var t = Ui.Label(text, color, false, TextSize);
+            var t = Ui.Label(L.T(text), color, false, TextSize); // Para and Set translate their text
             t.TextWrapping = TextWrapping.Wrap;
             t.LineHeight = TextSize * 1.4;
             content.Children.Add(t);
@@ -96,7 +97,7 @@ namespace Framenal
 
         static void Set(TextBlock t, Color color, string text)
         {
-            t.Text = text;
+            t.Text = L.T(text);
             t.Foreground = Ui.B(color);
             t.IsVisible = true;
         }
@@ -132,7 +133,7 @@ namespace Framenal
             var link = Para("Show me how (Valve's guide, with pictures)", Ui.Amber);
             link.TextDecorations = TextDecorations.Underline;
             link.PointerReleased += delegate { var l = TopLevel.GetTopLevel(this); if (l != null) l.Launcher.LaunchUriAsync(new Uri(DevGuide)); };
-            var cb = new CheckBox { Content = new TextBlock { Text = "I've turned on Developer Mode and set a password", TextWrapping = TextWrapping.Wrap,
+            var cb = new CheckBox { Content = new TextBlock { Text = L.T("I've turned on Developer Mode and set a password"), TextWrapping = TextWrapping.Wrap,
                                                               FontSize = TextSize, Foreground = Ui.B(Ui.Text) },
                                     IsChecked = devModeDone, MinHeight = MainView.Touch };
             cb.IsCheckedChanged += delegate { devModeDone = cb.IsChecked == true; UpdateNav(); };
@@ -145,7 +146,7 @@ namespace Framenal
                  "unless you changed it in Steam Settings > System > Hostname.", Ui.Text);
             var box = MainView.Input("Name or IP address");
             box.Text = host;
-            var search = MainView.Big(new FlatButton("Search", false));
+            var search = MainView.Big(new FlatButton(L.T("Search"), false));
             content.Children.Add(MainView.Row(box, search));
             var s1 = Para("", Ui.Muted);
             var picks = new StackPanel { Spacing = 8 };
@@ -161,16 +162,16 @@ namespace Framenal
                 seq++; // a newer search (or a bad address) wins over an older search still running
                 if (!Ssh.IsSafeHost(input) || input.Contains("@"))
                 {
-                    Set(s1, Ui.ErrText, "\"" + input + "\" doesn't look like a host name or IP address, like frame.local or 192.168.1.50.");
+                    Set(s1, Ui.ErrText, L.F("\"{0}\" doesn't look like a host name or IP address, like frame.local or 192.168.1.50.", input));
                     return;
                 }
-                Set(s1, Ui.Amber, "Looking for " + input + " ...");
+                Set(s1, Ui.Amber, L.F("Looking for {0} ...", input));
                 bool everyFrame = input.Equals("frame", StringComparison.OrdinalIgnoreCase) || input.Equals("frame.local", StringComparison.OrdinalIgnoreCase);
                 OffThread(() => everyFrame ? FindFrames() : new List<FindResult>(), (all, error1) =>
                 {
                 if (all != null && all.Count == 1)
                 {
-                    Set(s1, Ui.Green, "Found " + Where(all[0]) + ". SSH is answering.");
+                    Set(s1, Ui.Green, L.F("Found {0}. SSH is answering.", Where(all[0])));
                     host = all[0].Ip;
                     found = true;
                     UpdateNav();
@@ -178,7 +179,7 @@ namespace Framenal
                 }
                 if (all != null && all.Count > 1)
                 {
-                    Set(s1, Ui.Text, "Found " + all.Count + " headsets. Tap the one to set up:");
+                    Set(s1, Ui.Text, L.F("Found {0} headsets. Tap the one to set up:", all.Count));
                     foreach (var f in all)
                     {
                         var r = f;
@@ -188,7 +189,7 @@ namespace Framenal
                         {
                             foreach (var other in picks.Children) other.Opacity = 0.5;
                             b.Opacity = 1;
-                            Set(s1, Ui.Green, "Setting up " + r.Name + " at " + r.Ip + ".");
+                            Set(s1, Ui.Green, L.F("Setting up {0} at {1}.", r.Name, r.Ip));
                             host = r.Ip;
                             found = true;
                             UpdateNav();
@@ -201,18 +202,18 @@ namespace Framenal
                 {
                     if (r == null || r.Ip == null)
                     {
-                        Set(s1, Ui.ErrText, "Couldn't find \"" + input + "\" on the network.");
+                        Set(s1, Ui.ErrText, L.F("Couldn't find \"{0}\" on the network.", input));
                         Set(hint, Ui.Muted, "Check the headset is awake and on the same Wi-Fi, then tap Search. If it still isn't found, " +
                             "type its IP address instead: it's in the headset's Wi-Fi settings, or your router's list of devices.");
                     }
                     else if (!r.PortOpen)
                     {
-                        Set(s1, Ui.ErrText, "Found " + Where(r) + ", but it isn't accepting SSH connections.");
+                        Set(s1, Ui.ErrText, L.F("Found {0}, but it isn't accepting SSH connections.", Where(r)));
                         Set(hint, Ui.Muted, "Check Developer Mode is on (previous step), then tap Search again.");
                     }
                     else
                     {
-                        Set(s1, Ui.Green, "Found " + Where(r) + ". SSH is answering.");
+                        Set(s1, Ui.Green, L.F("Found {0}. SSH is answering.", Where(r)));
                         host = r.Ip; // the IP, since a phone may not resolve the name again later (e.g. .local on older Android)
                         found = true;
                         UpdateNav();
@@ -227,7 +228,7 @@ namespace Framenal
         }
 
         // Two Frames on one Wi-Fi can't both be "frame": the second answers as frame-2, and so on. Ask for all of them at once.
-        static string Where(FindResult r) { return r.Name == r.Ip ? "the headset at " + r.Ip : r.Name + " at " + r.Ip; }
+        static string Where(FindResult r) { return r.Name == r.Ip ? L.F("the headset at {0}", r.Ip) : L.F("{0} at {1}", r.Name, r.Ip); }
 
         List<FindResult> FindFrames()
         {
@@ -248,7 +249,7 @@ namespace Framenal
                             "to the headset, and it's never stored. After that, the phone logs in with the key.", Ui.Text);
             var pass = MainView.Input("Headset password");
             MainView.Secret(pass, true, !Prefs.ShowPasswords);
-            var pair = MainView.Big(new FlatButton("PAIR", true));
+            var pair = MainView.Big(new FlatButton(L.T("PAIR"), true));
             var row = MainView.Row(pass, pair);
             content.Children.Add(row);
             var result = Para("", Ui.Muted);
@@ -274,7 +275,7 @@ namespace Framenal
                     pair.IsEnabled = true;
                     if (error == null) { Set(result, Ui.Green, "Done: this phone now logs in without a password."); paired = true; UpdateNav(); }
                     else if (error is SshAuthenticationException) Set(result, Ui.ErrText, "The headset said the password is wrong. Check it on the headset (Developer > Set User Password) and try again.");
-                    else Set(result, Ui.ErrText, "That didn't work: " + error.Message);
+                    else Set(result, Ui.ErrText, L.F("That didn't work: {0}", error.Message));
                 });
             };
             pair.Click += delegate { go(); };

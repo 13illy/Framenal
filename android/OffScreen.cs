@@ -26,8 +26,8 @@ namespace Framenal
         {
             if (Build.VERSION.SdkInt < BuildVersionCodes.O) return;
             var nm = (NotificationManager)Ctx.GetSystemService(Context.NotificationService);
-            nm.CreateNotificationChannel(new NotificationChannel(Channel, "Shell", NotificationImportance.Low)
-                { Description = "While the shell on the headset is open" });
+            nm.CreateNotificationChannel(new NotificationChannel(Channel, L.T("Shell"), NotificationImportance.Low)
+                { Description = L.T("While the shell on the headset is open") });
         }
 
         // Asks once (Android 13 and later) to show notifications. Saying no just means no "finished" notifications.

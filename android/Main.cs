@@ -100,6 +100,7 @@ namespace Framenal
         public override void OnFrameworkInitializationCompleted()
         {
             var single = ApplicationLifetime as ISingleViewApplicationLifetime;
+            L.Use(Settings.Load(MainView.SettingsPath).Language, Java.Util.Locale.Default.Language);
             if (single != null) single.MainView = new Splash(new MainView());
             base.OnFrameworkInitializationCompleted();
         }
@@ -110,7 +111,7 @@ namespace Framenal
         public const double Touch = 44; // Android's minimum comfortable touch height, in dp
 
         static readonly string Dir = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        static readonly string SettingsPath = Path.Combine(Dir, "settings.txt");
+        public static readonly string SettingsPath = Path.Combine(Dir, "settings.txt");
 
 #if SIM
         readonly Remote remote = new SimRemote(Dir); // the simulator build: fake headsets, no network
@@ -123,10 +124,10 @@ namespace Framenal
         readonly TextBox hostBox = Input("Headset IP address, e.g. 192.168.1.50");
         readonly TerminalScreen terminal;
         readonly Dot dot = new Dot { Margin = new Thickness(0, 0, 8, 0) };
-        readonly TextBlock status = Ui.Label("not connected", Ui.Muted);
-        readonly FlatButton connectBtn = Big(new FlatButton("CONNECT", true)), setupBtn = Big(new FlatButton("Setup", false)),
+        readonly TextBlock status = Ui.Label(L.T("not connected"), Ui.Muted);
+        readonly FlatButton connectBtn = Big(new FlatButton(L.T("CONNECT"), true)), setupBtn = Big(new FlatButton(L.T("Setup"), false)),
                             settingsBtn = Big(new FlatButton("\u2699", false)), pickBtn = Big(new FlatButton("\u25BE", false)),
-                            updateBtn = Big(new FlatButton("Update", true) { IsVisible = false });
+                            updateBtn = Big(new FlatButton(L.T("Update"), true) { IsVisible = false });
         static readonly string HeadsetsPath = Path.Combine(Dir, "headsets.txt"); // headsets that connected: address, tab, name
         static readonly string FoundPath = Path.Combine(Dir, "commands-found"); // the Commands tab has been opened once
         static readonly string CommandsPath = Path.Combine(Dir, "commands.txt");
@@ -135,11 +136,11 @@ namespace Framenal
         {
             FontFamily = Ui.Font, FontSize = Ui.UiSize, AcceptsReturn = true, TextWrapping = TextWrapping.NoWrap, IsVisible = false
         };
-        readonly FlatButton editBtn = Big(new FlatButton("Edit list", false)), cancelEditBtn = Big(new FlatButton("Cancel", false)),
-                            addBtn = Big(new FlatButton("Add", true));
+        readonly FlatButton editBtn = Big(new FlatButton(L.T("Edit list"), false)), cancelEditBtn = Big(new FlatButton(L.T("Cancel"), false)),
+                            addBtn = Big(new FlatButton(L.T("Add"), true));
         // Add one quick command: a name, a command (paste it in), and the two options the list file's ! and > stand for.
         readonly TextBox addName = Input("Name, e.g. Restart Steam"), addCommand = Input("Command (hold to paste)");
-        readonly CheckBox addConfirm = new CheckBox { Content = "Ask before running", Foreground = Ui.B(Ui.Text) };
+        readonly CheckBox addConfirm = new CheckBox { Content = L.T("Ask before running"), Foreground = Ui.B(Ui.Text) };
         readonly TextBlock addError = Ui.Label("", Ui.ErrText);
         StackPanel addForm;
         readonly SplitView drawer = new SplitView
@@ -157,7 +158,7 @@ namespace Framenal
         {
             var box = Ui.MakeInput(Ui.CmdSize);
             box.Height = box.MinHeight = Touch;
-            box.PlaceholderText = placeholder;
+            box.PlaceholderText = L.T(placeholder);
             // Commands, not prose: no auto-capitals or autocorrect from the phone keyboard.
             TextInputOptions.SetAutoCapitalization(box, false);
             TextInputOptions.SetShowSuggestions(box, false);
@@ -196,7 +197,7 @@ namespace Framenal
             {
                 OffScreen.Running = null;
                 SetStatus("not connected", Ui.Muted);
-                Print("\n[the shell closed. Tap Connect to open a new one.]\n", Ui.Muted);
+                Print(L.T("\n[the shell closed. Tap Connect to open a new one.]\n"), Ui.Muted);
             };
 
             connectBtn.Click += delegate { Connect(); };
@@ -211,7 +212,7 @@ namespace Framenal
             addBtn.Click += delegate { StartAdd(); };
             addError.TextWrapping = TextWrapping.Wrap;
             addForm = new StackPanel { Spacing = 10, IsVisible = false, Children = {
-                Ui.Label("Name", Ui.Muted, true), addName, Ui.Label("Command", Ui.Muted, true), addCommand, addConfirm, addError } };
+                Ui.Label(L.T("Name"), Ui.Muted, true), addName, Ui.Label(L.T("Command"), Ui.Muted, true), addCommand, addConfirm, addError } };
             HoldForMenu(addCommand, new MenuItem[] { Item("Paste", delegate { addCommand.Paste(); }), Item("Select all", delegate { addCommand.SelectAll(); }) });
             HoldForMenu(addName, new MenuItem[] { Item("Paste", delegate { addName.Paste(); }) });
             cancelEditBtn.Click += delegate { ShowList(); };
@@ -233,7 +234,7 @@ namespace Framenal
             var label = new Border
             {
                 Background = Ui.B(Ui.Amber), CornerRadius = new CornerRadius(6, 0, 0, 6), Padding = new Thickness(4, 12),
-                Child = new LayoutTransformControl { LayoutTransform = new RotateTransform(-90), Child = Ui.Label("\u2039 Commands", Ui.Bg, true) }
+                Child = new LayoutTransformControl { LayoutTransform = new RotateTransform(-90), Child = Ui.Label("\u2039 " + L.T("Commands"), Ui.Bg, true) }
             };
             var sliver = new Border { Background = Ui.B(Ui.Amber), Width = 4, Height = 90, HorizontalAlignment = HorizontalAlignment.Right };
             var tab = new Panel
@@ -267,7 +268,7 @@ namespace Framenal
             var paneButtons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { addBtn, editBtn, cancelEditBtn } };
             cancelEditBtn.IsVisible = false;
             var pane = new DockPanel { Margin = new Thickness(14) };
-            var paneTitle = Ui.Label("Quick commands", Ui.Amber, true, Ui.TitleSize);
+            var paneTitle = Ui.Label(L.T("Quick commands"), Ui.Amber, true, Ui.TitleSize);
             paneTitle.Margin = new Thickness(0, 0, 0, 12);
             DockPanel.SetDock(paneTitle, Dock.Top);
             DockPanel.SetDock(paneButtons, Dock.Bottom);
@@ -276,6 +277,7 @@ namespace Framenal
             pane.Children.Add(paneButtons);
             pane.Children.Add(new Panel { Children = { new ScrollViewer { Content = quick }, listEditor, new ScrollViewer { Content = addForm, Background = Ui.B(Ui.Bg), [!IsVisibleProperty] = addForm[!IsVisibleProperty] } } });
             var paneBox = new Border { BorderBrush = Ui.B(Ui.LineAccent), BorderThickness = new Thickness(1, 0, 0, 0), Child = pane };
+            if (L.Rtl) pane.FlowDirection = FlowDirection.RightToLeft;
             drawer.Pane = paneBox;
             SlideDrawer(paneBox);
             drawer.Content = root;
@@ -295,8 +297,8 @@ namespace Framenal
             main = drawer;
             Content = drawer;
 
-            Print("Framenal " + AppVersion.Current + " - a shell on your Steam Frame over SSH.\n" +
-                  "Swipe in from the right for quick commands.\n", Ui.Muted);
+            Print(L.F("Framenal {0} - a shell on your Steam Frame over SSH.", AppVersion.Current) + "\n" +
+                  L.T("Swipe in from the right for quick commands.") + "\n", Ui.Muted);
             if (settings.AutoUpdateCheck && AppName == "Framenal") CheckForUpdate();
             StartWatching();
             if (!settings.SetupDone) OpenSetup(0, Host);
@@ -323,10 +325,10 @@ namespace Framenal
                     string version = tag.Substring(9);
                     if (Updater.Compare(version, AppVersion.Current) <= 0) return;
                     string page = rel["html_url"] as string;
-                    updateBtn.Text = "Update " + version;
+                    updateBtn.Text = L.T("Update") + " " + version;
                     updateBtn.Click += delegate { var t = TopLevel.GetTopLevel(this); if (t != null) t.Launcher.LaunchUriAsync(new Uri(page)); };
                     updateBtn.IsVisible = true;
-                    Print("Framenal for Android " + version + " is out. Tap Update to download it.\n", Ui.Amber);
+                    Print(L.F("Framenal for Android {0} is out. Tap Update to download it.", version) + "\n", Ui.Amber);
                     return;
                 }
             }
@@ -413,7 +415,7 @@ namespace Framenal
 
         public static MenuItem Item(string text, Action act)
         {
-            var m = new MenuItem { Header = text, MinHeight = Touch };
+            var m = new MenuItem { Header = L.T(text), MinHeight = Touch };
             m.Click += delegate { act(); };
             return m;
         }
@@ -424,10 +426,10 @@ namespace Framenal
             quick.Children.Clear();
             List<QuickCommand> list;
             try { list = QuickCommands.Load(CommandsPath); }
-            catch (Exception ex) { Print("Couldn't read the quick commands: " + ex.Message + "\n", Ui.ErrText); return; }
+            catch (Exception ex) { Print(L.F("Couldn't read the quick commands: {0}", ex.Message) + "\n", Ui.ErrText); return; }
             foreach (var qc in list)
             {
-                var b = Big(new FlatButton(qc.Label, false) { AlignLeft = true, HorizontalAlignment = HorizontalAlignment.Stretch });
+                var b = Big(new FlatButton(L.T(qc.Label), false) { AlignLeft = true, HorizontalAlignment = HorizontalAlignment.Stretch });
                 b.Width = double.NaN;
                 var item = qc;
                 IDisposable confirmTimer = null;
@@ -436,11 +438,11 @@ namespace Framenal
                     // ! commands ask first: the first tap arms the button for 3 seconds, the second runs it.
                     if (item.Confirm && confirmTimer == null)
                     {
-                        b.Text = "Tap again: " + item.Label;
-                        confirmTimer = DispatcherTimer.RunOnce(delegate { b.Text = item.Label; confirmTimer = null; }, TimeSpan.FromSeconds(3));
+                        b.Text = L.F("Tap again: {0}", L.T(item.Label));
+                        confirmTimer = DispatcherTimer.RunOnce(delegate { b.Text = L.T(item.Label); confirmTimer = null; }, TimeSpan.FromSeconds(3));
                         return;
                     }
-                    if (confirmTimer != null) { confirmTimer.Dispose(); confirmTimer = null; b.Text = item.Label; }
+                    if (confirmTimer != null) { confirmTimer.Dispose(); confirmTimer = null; b.Text = L.T(item.Label); }
                     if (drawer.DisplayMode == SplitViewDisplayMode.Overlay) drawer.IsPaneOpen = false; // tablets keep it open
                     RunCommand(item.Command);
                 };
@@ -453,7 +455,7 @@ namespace Framenal
             try { listEditor.Text = File.ReadAllText(CommandsPath); } catch { listEditor.Text = QuickCommands.DefaultFileText(); }
             listEditor.IsVisible = cancelEditBtn.IsVisible = true;
             addBtn.IsVisible = false;
-            editBtn.Text = "Save";
+            editBtn.Text = L.T("Save");
         }
 
         // Opens the Add form, with whatever's in the command box already filled in.
@@ -465,7 +467,7 @@ namespace Framenal
             addError.IsVisible = false;
             addForm.IsVisible = cancelEditBtn.IsVisible = true;
             addBtn.IsVisible = false;
-            editBtn.Text = "Save";
+            editBtn.Text = L.T("Save");
             addName.Focus();
         }
 
@@ -480,7 +482,7 @@ namespace Framenal
         void SaveList()
         {
             try { File.WriteAllText(CommandsPath, listEditor.Text ?? ""); }
-            catch (Exception ex) { Print("Couldn't save the quick commands: " + ex.Message + "\n", Ui.ErrText); return; }
+            catch (Exception ex) { Print(L.F("Couldn't save the quick commands: {0}", ex.Message) + "\n", Ui.ErrText); return; }
             LoadQuickCommands();
             ShowList();
         }
@@ -489,7 +491,7 @@ namespace Framenal
         {
             listEditor.IsVisible = cancelEditBtn.IsVisible = addForm.IsVisible = false;
             addBtn.IsVisible = true;
-            editBtn.Text = "Edit list";
+            editBtn.Text = L.T("Edit list");
         }
 
         // Fit between the phone's own bars and above its keyboard, whatever their size: Android draws apps edge to edge
@@ -625,10 +627,10 @@ namespace Framenal
             {
                 var sw = new ToggleSwitch { IsChecked = on, OnContent = "", OffContent = "", VerticalAlignment = VerticalAlignment.Center };
                 sw.IsCheckedChanged += delegate { set(sw.IsChecked == true); Prefs.Save(); terminal.PrefsChanged(); };
-                var subText = Ui.Label(sub, Ui.Muted, false, 12);
+                var subText = Ui.Label(L.T(sub), Ui.Muted, false, 12);
                 subText.TextWrapping = TextWrapping.Wrap;
                 var text = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center,
-                                            Children = { Ui.Label(title, Ui.Text, true, Ui.TitleSize), subText } };
+                                            Children = { Ui.Label(L.T(title), Ui.Text, true, Ui.TitleSize), subText } };
                 var row = new DockPanel { MinHeight = 64, Background = Brushes.Transparent };
                 DockPanel.SetDock(sw, Dock.Right);
                 sw.Margin = new Thickness(12, 0, 0, 0);
@@ -639,14 +641,16 @@ namespace Framenal
             }
             TextBlock Group(string name)
             {
-                var g = Ui.Label(name.ToUpperInvariant(), Ui.Amber, true, 12);
+                var g = Ui.Label(L.T(name).ToUpperInvariant(), Ui.Amber, true, 12);
                 g.Margin = new Thickness(0, 22, 0, 4);
                 return g;
             }
-            var back = Big(new FlatButton("\u2039 Back", false));
+            var back = Big(new FlatButton("\u2039 " + L.T("Back"), false));
             back.Click += delegate { Content = main; };
-            var header = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14,
-                                          Children = { back, Ui.Label("Settings", Ui.Amber, true, Ui.HeadingSize) } };
+            var lang = LanguageButton();
+            DockPanel.SetDock(lang, Dock.Right);
+            var header = new DockPanel { Children = { lang, new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14,
+                                          Children = { back, Ui.Label(L.T("Settings"), Ui.Amber, true, Ui.HeadingSize) } } } };
             page.Children.Add(header);
             page.Children.Add(Group("Privacy"));
             page.Children.Add(Row("Show passwords", "Off: prompts like sudo's Password: show dots, and password=\u2026 in a line shows \u2588\u2588\u2588.", Prefs.ShowPasswords, v => Prefs.ShowPasswords = v));
@@ -658,7 +662,7 @@ namespace Framenal
             page.Children.Add(Row("History counter", "Shows where you are, like 3/12, on the wheel.", Prefs.WheelCounter, v => Prefs.WheelCounter = v));
             page.Children.Add(Row("Wheel buzz", "A light tick for each step of the wheel.", Prefs.WheelBuzz, v => Prefs.WheelBuzz = v));
             page.Children.Add(Row("Key buzz", "A light tap when you press Esc, Tab, Ctrl, Stop or Enter.", Prefs.KeyBuzz, v => Prefs.KeyBuzz = v));
-            var ver = Ui.Label("Framenal for Android " + AppVersion.Current, Ui.Dim, false, 12);
+            var ver = Ui.Label(L.F("Framenal for Android {0}", AppVersion.Current), Ui.Dim, false, 12);
             ver.Margin = new Thickness(0, 24, 0, 0);
             page.Children.Add(ver);
             page.Resources["ToggleSwitchFillOn"] = Ui.B(Ui.Amber);
@@ -667,11 +671,69 @@ namespace Framenal
             page.Resources["ToggleSwitchKnobFillOn"] = Ui.B(Ui.Bg);
             page.Resources["ToggleSwitchKnobFillOnPointerOver"] = Ui.B(Ui.Bg);
             page.Resources["ToggleSwitchKnobFillOnPressed"] = Ui.B(Ui.Bg);
-            settingsPage = new ScrollViewer { Content = page, Background = Ui.B(Ui.Bg) };
+            settingsPage = new ScrollViewer { Content = page, Background = Ui.B(Ui.Bg), FlowDirection = L.Rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight };
             Content = settingsPage;
         }
 
         Control settingsPage;
+
+        // Top right of Settings: the language icon (two speech bubbles, A and 文). Picking a language saves it and
+        // rebuilds the app's screen in it; "Same as phone" follows Android's language.
+        Control LanguageButton()
+        {
+            var icon = new LanguageIcon { Width = 30, Height = 26 };
+            var button = new Border { Background = Brushes.Transparent, Width = Touch, Height = Touch, Child = icon,
+                                      VerticalAlignment = VerticalAlignment.Center };
+            var menu = new MenuFlyout();
+            for (int i = -1; i < L.Codes.Length; i++)
+            {
+                string code = i < 0 ? "" : L.Codes[i];
+                menu.Items.Add(Item((code == settings.Language ? "\u2713 " : "") + (i < 0 ? L.T("Same as phone") : L.Names[i]), delegate
+                {
+                    if (code == settings.Language) return;
+                    settings.Language = code;
+                    settings.Save(SettingsPath);
+                    L.Use(code, Java.Util.Locale.Default.Language);
+                    terminal.Close();
+                    var single = Avalonia.Application.Current.ApplicationLifetime as ISingleViewApplicationLifetime;
+                    if (single != null) single.MainView = new MainView();
+                }));
+            }
+            button.Tapped += delegate { menu.ShowAt(button); };
+            ToolTip.SetTip(button, L.T("Language"));
+            Avalonia.Automation.AutomationProperties.SetName(button, L.T("Language"));
+            return button;
+        }
+
+        // The language icon Billy picked, drawn in amber: a small bubble with A (tail bottom left) behind a bigger one
+        // with 文 (tail bottom right).
+        class LanguageIcon : Control
+        {
+            public LanguageIcon() { FlowDirection = FlowDirection.LeftToRight; }
+
+            public override void Render(DrawingContext g)
+            {
+                double s = Bounds.Width / 30; // drawn on a 30 x 26 grid
+                var pen = new Pen(Ui.B(Ui.Amber), 1.6 * s) { LineJoin = PenLineJoin.Round };
+                g.DrawGeometry(null, pen, Path(s, "M 11,6 L 2,6 L 2,20 L 5,20 L 5,25 L 10,20 L 14,20 L 14,17"));       // A's bubble, behind
+                g.DrawGeometry(null, pen, Path(s, "M 13,1 L 29,1 L 29,16 L 26,16 L 26,21 L 21,16 L 13,16 Z"));        // 文's bubble
+                Glyph(g, "A", 8 * s, 13.5 * s, 9 * s);
+                Glyph(g, "\u6587", 21 * s, 8.5 * s, 10 * s);
+            }
+
+            static Geometry Path(double s, string grid)
+            {
+                return Geometry.Parse(System.Text.RegularExpressions.Regex.Replace(grid, @"\d+(\.\d+)?",
+                    m => (double.Parse(m.Value, System.Globalization.CultureInfo.InvariantCulture) * s).ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            }
+
+            static void Glyph(DrawingContext g, string text, double cx, double cy, double size)
+            {
+                var ft = new FormattedText(text, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+                    new Typeface(FontFamily.Default, FontStyle.Normal, FontWeight.Bold), size, Ui.B(Ui.Amber));
+                g.DrawText(ft, new Point(cx - ft.Width / 2, cy - ft.Height / 2));
+            }
+        }
 
         // Puts a over b (two rows) or a beside b (b on the right, sized to fit).
         static void SideBySide(Grid g, Control a, Control b, bool beside)
@@ -699,7 +761,7 @@ namespace Framenal
 
         void SetStatus(string text, Color color)
         {
-            status.Text = text;
+            status.Text = L.T(text);
             status.Foreground = Ui.B(color);
             dot.Color = color;
         }
@@ -719,7 +781,7 @@ namespace Framenal
             catch (Exception ex)
             {
                 SetStatus("can't connect", Ui.Red);
-                Print(ex.Message + "\nCheck the headset is awake, on the same Wi-Fi, and Developer Mode is on.\n", Ui.ErrText);
+                Print(ex.Message + "\n" + L.T("Check the headset is awake, on the same Wi-Fi, and Developer Mode is on.") + "\n", Ui.ErrText);
             }
             finally { busy = false; }
             return false;
@@ -741,9 +803,9 @@ namespace Framenal
         async Task<bool> OpenShell(string host)
         {
             try { await terminal.Open(host); }
-            catch (Exception ex) { SetStatus("can't connect", Ui.Red); Print("Couldn't open a shell: " + ex.Message + "\n", Ui.ErrText); return false; }
+            catch (Exception ex) { SetStatus("can't connect", Ui.Red); Print(L.F("Couldn't open a shell: {0}", ex.Message) + "\n", Ui.ErrText); return false; }
             OffScreen.AskOnce(Dir);
-            OffScreen.Running = "Shell open on " + host;
+            OffScreen.Running = L.F("Shell open on {0}", host);
             return true;
         }
 

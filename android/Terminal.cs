@@ -41,7 +41,7 @@ namespace Framenal
 
             // Line editing: the line stays in the box, where it can be fixed like any text, and Enter sends it.
             // With the box empty, keys go straight to the headset (Enter, Backspace, arrows), for prompts and programs like top.
-            input.PlaceholderText = "Type a line, Enter sends it";
+            input.PlaceholderText = L.T("Type a line, Enter sends it");
             TextInputOptions.SetReturnKeyType(input, TextInputReturnKeyType.Send);
             input.TextChanged += delegate { OnTyped(); };
             input.AddHandler(KeyDownEvent, delegate(object s, KeyEventArgs e)
@@ -69,11 +69,11 @@ namespace Framenal
             foreach (var k in keys.Children) if (k is FlatButton) { k.Width = double.NaN; k.Margin = new Thickness(1, 0); }
 
             // Stop explains itself the first time, until you've said yes once.
-            var stopText = Ui.Label("Stop sends Ctrl+C to the headset. It cancels the command that's running now (a download, a loop, " +
-                                    "an install). The shell stays connected.", Ui.Text);
+            var stopText = Ui.Label(L.T("Stop sends Ctrl+C to the headset. It cancels the command that's running now (a download, a loop, " +
+                                    "an install). The shell stays connected."), Ui.Text);
             stopText.TextWrapping = TextWrapping.Wrap;
-            var stopYes = MainView.KeepsKeyboard(MainView.Big(new FlatButton("STOP IT", true)));
-            var stopNo = MainView.KeepsKeyboard(MainView.Big(new FlatButton("Cancel", false)));
+            var stopYes = MainView.KeepsKeyboard(MainView.Big(new FlatButton(L.T("STOP IT"), true)));
+            var stopNo = MainView.KeepsKeyboard(MainView.Big(new FlatButton(L.T("Cancel"), false)));
             stopYes.Click += delegate { stopAsk.IsVisible = false; try { System.IO.File.WriteAllText(StopLearned, ""); } catch { } Send("\x03"); };
             stopNo.Click += delegate { stopAsk.IsVisible = false; };
             stopAsk = new StackPanel { Spacing = 8, IsVisible = false, Children = { stopText,
@@ -202,12 +202,12 @@ namespace Framenal
 
         static FlatButton ExtraKey(string text, string help, Action act)
         {
-            var b = MainView.KeepsKeyboard(MainView.Big(new FlatButton(text, false) { Margin = new Thickness(0, 0, 6, 6) }));
+            var b = MainView.KeepsKeyboard(MainView.Big(new FlatButton(L.T(text), false) { Margin = new Thickness(0, 0, 6, 6) }));
             bool held = false;
             IDisposable timer = null;
             b.Click += delegate { if (held) held = false; else { Prefs.Buzz(false); act(); } }; // a hold shows the help instead of pressing the key
             if (help == null) return b;
-            var tip = new Flyout { Content = new TextBlock { Text = help, TextWrapping = TextWrapping.Wrap, MaxWidth = 280, Foreground = Ui.B(Ui.Text) } };
+            var tip = new Flyout { Content = new TextBlock { Text = L.T(help), TextWrapping = TextWrapping.Wrap, MaxWidth = 280, Foreground = Ui.B(Ui.Text) } };
             b.AddHandler(PointerPressedEvent, delegate
             {
                 held = false;
