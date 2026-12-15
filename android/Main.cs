@@ -275,7 +275,9 @@ namespace Framenal
             pane.Children.Add(paneTitle);
             pane.Children.Add(paneButtons);
             pane.Children.Add(new Panel { Children = { new ScrollViewer { Content = quick }, listEditor, new ScrollViewer { Content = addForm, Background = Ui.B(Ui.Bg), [!IsVisibleProperty] = addForm[!IsVisibleProperty] } } });
-            drawer.Pane = new Border { BorderBrush = Ui.B(Ui.LineAccent), BorderThickness = new Thickness(1, 0, 0, 0), Child = pane };
+            var paneBox = new Border { BorderBrush = Ui.B(Ui.LineAccent), BorderThickness = new Thickness(1, 0, 0, 0), Child = pane };
+            drawer.Pane = paneBox;
+            SlideDrawer(paneBox);
             drawer.Content = root;
             EdgeSwipeOpens(drawer);
             // Portrait stacks the title over the address; landscape puts them side by side to save height;
@@ -333,6 +335,42 @@ namespace Framenal
 
         // Swipe left from the right side of the screen to open the drawer, swipe right to close it. The open swipe starts
         // a little in from the edge, because the very edge belongs to Android's back gesture.
+        // The theme opens the drawer by growing its width, which squashes the list for a frame or two on a phone and
+        // looks like a jump. Instead it's full width at once and slides in from the right; closing slides it back out.
+        void SlideDrawer(Border paneBox)
+        {
+            drawer.Styles.Add(new Style(x => x.OfType<SplitView>().Template().OfType<Panel>().Name("PART_PaneRoot"))
+            {
+                Setters = { new Setter(Avalonia.Animation.Animatable.TransitionsProperty, new Avalonia.Animation.Transitions()) }
+            });
+            var slide = new Avalonia.Animation.Transitions
+            {
+                new Avalonia.Animation.TransformOperationsTransition
+                {
+                    Property = RenderTransformProperty, Duration = TimeSpan.FromMilliseconds(220), Easing = new Avalonia.Animation.Easings.CubicEaseOut()
+                }
+            };
+            var outside = Avalonia.Media.Transformation.TransformOperations.Parse("translateX(300px)");
+            var home = Avalonia.Media.Transformation.TransformOperations.Parse("translateX(0px)");
+            bool closing = false;
+            drawer.PaneOpening += delegate
+            {
+                if (drawer.DisplayMode != SplitViewDisplayMode.Overlay) return;
+                paneBox.Transitions = null;
+                paneBox.RenderTransform = outside;
+                Dispatcher.UIThread.Post(delegate { paneBox.Transitions = slide; paneBox.RenderTransform = home; }, DispatcherPriority.Render);
+            };
+            drawer.PaneClosing += delegate(object s, CancelRoutedEventArgs e)
+            {
+                if (closing || drawer.DisplayMode != SplitViewDisplayMode.Overlay) return;
+                e.Cancel = true; // close for real once it has slid out
+                paneBox.Transitions = slide;
+                paneBox.RenderTransform = outside;
+                DispatcherTimer.RunOnce(delegate { closing = true; drawer.IsPaneOpen = false; closing = false; paneBox.Transitions = null; paneBox.RenderTransform = home; },
+                                        TimeSpan.FromMilliseconds(230));
+            };
+        }
+
         bool swiped; // the drawer just opened by a swipe or a press on its tab: the release that follows isn't a tap
 
         void EdgeSwipeOpens(SplitView view)
