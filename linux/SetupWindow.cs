@@ -345,6 +345,42 @@ namespace Framenal
             findStatus2.IsVisible = false;
             findHint.IsVisible = false;
 
+            foreach (var b in picks) content.Children.Remove(b);
+            picks.Clear();
+            bool everyFrame = input.Equals("frame.local", StringComparison.OrdinalIgnoreCase) || input.Equals("frame", StringComparison.OrdinalIgnoreCase);
+            OffThread(() => everyFrame ? Ssh.FindFrames() : new List<FindResult>(), all =>
+            {
+                if (seq != searchSeq) return;
+                if (all != null && all.Count > 1)
+                {
+                    // More than one Frame on this network: pick the one to set up.
+                    Set(findStatus1, "ok", L.F("Found {0} headsets. Click the one to set up:", all.Count));
+                    int at = content.Children.IndexOf(findStatus1);
+                    foreach (var f in all)
+                    {
+                        var r = f;
+                        var b = new FlatButton(r.Name + "   " + r.Ip, false) { Margin = new Thickness(0, 0, 0, 6), HorizontalAlignment = HorizontalAlignment.Left };
+                        b.Click += delegate
+                        {
+                            foreach (var other in picks) { other.Primary = other == b; other.InvalidateVisual(); }
+                            Set(findStatus2, "ok", L.F("Setting up {0} (SSH is answering)", r.Name));
+                            hostName = r.Name;
+                            found = true;
+                            UpdateNav();
+                        };
+                        picks.Add(b);
+                        content.Children.Insert(at + picks.Count, b);
+                    }
+                    return;
+                }
+                SearchOne(input, names, seq);
+            });
+        }
+
+        readonly List<FlatButton> picks = new List<FlatButton>(); // the headsets to choose from, when the search finds several
+
+        void SearchOne(string input, List<string> names, int seq)
+        {
             OffThread(() => Ssh.FindHost(names), r =>
             {
                 if (seq != searchSeq) return;

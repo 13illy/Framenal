@@ -1,5 +1,6 @@
 // Framenal first-run setup: walks through connecting this PC to a Steam Frame over SSH.
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
@@ -334,6 +335,44 @@ namespace Framenal
             findStatus2.Visible = false;
             findHint.Visible = false;
 
+            foreach (var b in picks) b.Dispose();
+            picks.Clear();
+            bool everyFrame = input.Equals("frame.local", StringComparison.OrdinalIgnoreCase) || input.Equals("frame", StringComparison.OrdinalIgnoreCase);
+            Background(() => everyFrame ? Ssh.FindFrames() : new List<FindResult>(), all =>
+            {
+                if (seq != searchSeq) return;
+                if (all != null && all.Count > 1)
+                {
+                    // More than one Frame on this network: pick the one to set up.
+                    Set(findStatus1, "ok", L.F("Found {0} headsets. Click the one to set up:", all.Count));
+                    foreach (var f in all)
+                    {
+                        var r = f;
+                        var b = new FlatButton(r.Name + "   " + r.Ip, false);
+                        b.Margin = new Padding(0, 0, 0, 6);
+                        b.Click += delegate
+                        {
+                            foreach (var other in picks) other.Primary = other == b;
+                            foreach (var other in picks) other.Invalidate();
+                            Set(findStatus2, "ok", L.F("Setting up {0} (SSH is answering)", r.Name));
+                            hostName = r.Name;
+                            found = true;
+                            UpdateNav();
+                        };
+                        picks.Add(b);
+                        content.Controls.Add(b);
+                        content.Controls.SetChildIndex(b, content.Controls.GetChildIndex(findStatus1) + picks.Count);
+                    }
+                    return;
+                }
+                SearchOne(input, names, seq);
+            });
+        }
+
+        readonly List<FlatButton> picks = new List<FlatButton>(); // the headsets to choose from, when the search finds several
+
+        void SearchOne(string input, List<string> names, int seq)
+        {
             Background(() => Ssh.FindHost(names), r =>
             {
                 if (seq != searchSeq) return;
