@@ -12,7 +12,7 @@ namespace Framenal
         public static bool ShowSecrets = true;  // hide-secrets turns it off: then a token or key in a line shows as blocks in the box
         public static bool ShowIps = true;      // hide-ips turns it off: then IP addresses show as blocks too (for screen recording or streaming)
         public static bool WheelBuzz = true;    // no-wheel-buzz: a light tick for each step of the scroll wheel
-        public static bool KeyBuzz = true;      // no-key-buzz: a light tap for the key bar's buttons
+        public static bool KeyBuzz = true;      // no-key-buzz: a light tap for the key bar, every button, menu item and switch
         public static bool WheelCounter = true; // no-wheel-counter turns it off: "3/12" by the wheel while going back through history
 
         public static void Load()

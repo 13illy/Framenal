@@ -166,7 +166,8 @@ namespace Framenal
         readonly Control main;
         readonly Grid topBar; // the title and address rows, hidden while typing on a short (landscape) screen
 
-        public static FlatButton Big(FlatButton b) { b.Height = Touch; return b; }
+        // Every app button: phone height, and a light tap when pressed (Key buzz in Settings).
+        public static FlatButton Big(FlatButton b) { b.Height = Touch; b.Click += delegate { Prefs.Buzz(false); }; return b; }
 
         // A box's grey hint, in the app's language. Arabic hints are marked right to left, since boxes for commands and
         // addresses are left to right and would jumble the words.
@@ -457,7 +458,7 @@ namespace Framenal
         public static MenuItem Item(string text, Action act)
         {
             var m = new MenuItem { Header = L.T(text), MinHeight = Touch };
-            m.Click += delegate { act(); };
+            m.Click += delegate { Prefs.Buzz(false); act(); };
             return m;
         }
 
@@ -696,7 +697,7 @@ namespace Framenal
                 DockPanel.SetDock(box, Dock.Right);
                 row.Children.Add(box);
                 row.Children.Add(text);
-                row.Tapped += delegate { box.On = !box.On; box.InvalidateVisual(); set(box.On); Prefs.Save(); terminal.PrefsChanged(); };
+                row.Tapped += delegate { box.On = !box.On; box.InvalidateVisual(); set(box.On); Prefs.Save(); terminal.PrefsChanged(); Prefs.Buzz(false); }; // after set: turning Key buzz on taps, off doesn't
                 return new Border { BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(0, 8), Child = row };
             }
             TextBlock Group(string name)
@@ -721,7 +722,7 @@ namespace Framenal
             page.Children.Add(Group("Scroll wheel and keys"));
             page.Children.Add(Row("History counter", "Shows where you are, like 3/12, on the wheel.", Prefs.WheelCounter, v => Prefs.WheelCounter = v));
             page.Children.Add(Row("Wheel buzz", "A light tick for each step of the wheel.", Prefs.WheelBuzz, v => Prefs.WheelBuzz = v));
-            page.Children.Add(Row("Key buzz", "A light tap when you press Esc, Tab, Ctrl, Stop or Enter.", Prefs.KeyBuzz, v => Prefs.KeyBuzz = v));
+            page.Children.Add(Row("Key buzz", "A light tap when you press a key, button or switch.", Prefs.KeyBuzz, v => Prefs.KeyBuzz = v));
             var ver = Ui.Label(L.F("Framenal for Android {0}", AppVersion.Current), Ui.Dim, false, 12);
             ver.Margin = new Thickness(0, 24, 0, 0);
             page.Children.Add(ver);
@@ -776,7 +777,7 @@ namespace Framenal
                     Rebuild();
                 }));
             }
-            button.Tapped += delegate { menu.ShowAt(button); };
+            button.Tapped += delegate { Prefs.Buzz(false); menu.ShowAt(button); };
             ToolTip.SetTip(button, L.T("Language"));
             Avalonia.Automation.AutomationProperties.SetName(button, L.T("Language"));
             return button;

@@ -321,3 +321,6 @@ Hide secrets (passwords, tokens, keys)	Скрыть секреты (пароли
 Setting up {0} (SSH is answering)	Настройка {0} (SSH отвечает)
 Your headsets: switch to another Frame, add one, or forget one.	Ваши шлемы: переключитесь на другой Frame, добавьте новый или забудьте один.
 switched to {0}	переключено на {0}
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
+A light tap when you press a key, button or switch.	Легкое нажатие при нажатии на клавишу, кнопку или переключатель.

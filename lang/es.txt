@@ -321,3 +321,6 @@ Hide secrets (passwords, tokens, keys)	Ocultar secretos (contraseñas, tokens, c
 Setting up {0} (SSH is answering)	Configurando {0} (SSH responde)
 Your headsets: switch to another Frame, add one, or forget one.	Tus visores: cambia a otro Frame, añade uno u olvida uno.
 switched to {0}	cambiado a {0}
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
+A light tap when you press a key, button or switch.	Un ligero clic al presionar una tecla, un botón o un interruptor.
