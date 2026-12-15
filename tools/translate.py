@@ -192,6 +192,8 @@ def ask(model, url, code, text):
     with urllib.request.urlopen(req, timeout=300) as r:
         out = json.loads(r.read().decode("utf-8"))["response"]
     out = re.sub(r"<think>.*?</think>", "", out, flags=re.S).strip().strip('"').strip()
+    if not re.search(r"[.!?:…]$", real.strip()):
+        out = re.sub(r"[.。۔]$", "", out)  # labels have no full stop; the model likes to add one
     return out.replace("\r", "").replace("\t", " ").replace("\n", "\\n")
 
 
