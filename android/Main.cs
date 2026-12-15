@@ -248,14 +248,16 @@ namespace Framenal
             // swipe in from the right. Once you've opened them, it shrinks to a thin amber line.
             var label = new Border
             {
-                Background = Ui.B(Ui.Amber), CornerRadius = new CornerRadius(6, 0, 0, 6), Padding = new Thickness(4, 12),
-                Child = new LayoutTransformControl { LayoutTransform = new RotateTransform(-90), Child = Ui.Label("\u2039 " + L.T("Commands"), Ui.Bg, true) }
+                Background = Ui.B(Ui.Amber), CornerRadius = L.Rtl ? new CornerRadius(0, 6, 6, 0) : new CornerRadius(6, 0, 0, 6), Padding = new Thickness(4, 12),
+                Child = new LayoutTransformControl { LayoutTransform = new RotateTransform(-90), Child = Ui.Label((L.Rtl ? "\u203A " : "\u2039 ") + L.T("Commands"), Ui.Bg, true) }
             };
-            var sliver = new Border { Background = Ui.B(Ui.Amber), Width = 4, Height = 90, HorizontalAlignment = HorizontalAlignment.Right };
+            // Arabic: on the left edge, where its drawer opens. (The terminal under it stays left to right.)
+            var edge = L.Rtl ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+            var sliver = new Border { Background = Ui.B(Ui.Amber), Width = 4, Height = 90, HorizontalAlignment = edge };
             var tab = new Panel
             {
                 Background = Brushes.Transparent, MinWidth = 40, MinHeight = 120, // a finger-sized target even as a sliver
-                HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Children = { label, sliver }
+                HorizontalAlignment = edge, VerticalAlignment = VerticalAlignment.Top, Children = { label, sliver }
             };
             bool found = File.Exists(FoundPath);
             label.IsVisible = !found;
@@ -292,10 +294,17 @@ namespace Framenal
             pane.Children.Add(paneButtons);
             pane.Children.Add(new Panel { Children = { new ScrollViewer { Content = quick }, listEditor, new ScrollViewer { Content = addForm, Background = Ui.B(Ui.Bg), [!IsVisibleProperty] = addForm[!IsVisibleProperty] } } });
             var paneBox = new Border { BorderBrush = Ui.B(Ui.LineAccent), BorderThickness = new Thickness(1, 0, 0, 0), Child = pane };
-            if (L.Rtl) pane.FlowDirection = FlowDirection.RightToLeft;
             drawer.Pane = paneBox;
             SlideDrawer(paneBox);
             drawer.Content = root;
+            // Arabic mirrors the whole screen (title, buttons, the drawer comes from the left), but the terminal, its keys and
+            // the address box stay left to right: commands and addresses read that way. MainView itself stays left to right
+            // so its padding for the bars and the camera cutout lands on the right sides.
+            if (L.Rtl)
+            {
+                drawer.FlowDirection = FlowDirection.RightToLeft;
+                terminal.FlowDirection = hostBox.FlowDirection = FlowDirection.LeftToRight;
+            }
             EdgeSwipeOpens(drawer);
             // Portrait stacks the title over the address; landscape puts them side by side to save height;
             // wide screens (tablets) keep the commands drawer open beside the terminal.
@@ -304,7 +313,8 @@ namespace Framenal
                 bool wide = Bounds.Width > Bounds.Height;
                 SideBySide(topBar, title, hostRow, wide);
                 hostRow.Margin = wide ? new Thickness(16, 0, 0, 0) : new Thickness(0, 10, 0, 0);
-                root.Margin = new Thickness(Bounds.Width >= 600 ? 16 : 8); // a little more room at the edges of a tablet
+                // A little more room at the edges of a tablet, and above its taskbar's rounded top edge.
+                root.Margin = Bounds.Width >= 600 ? new Thickness(16, 16, 16, 28) : new Thickness(8);
                 bool tablet = Bounds.Width >= 900;
                 drawer.DisplayMode = tablet ? SplitViewDisplayMode.Inline : SplitViewDisplayMode.Overlay;
                 drawer.IsPaneOpen = tablet;
@@ -396,14 +406,15 @@ namespace Framenal
             Point? start = null;
             AddHandler(PointerPressedEvent, delegate(object s, PointerPressedEventArgs e)
             {
-                var p = e.GetPosition(this);
+                // Measured in the drawer's own space, which Arabic mirrors: there the drawer and its edge are on the left.
+                var p = e.GetPosition(view);
                 swiped = false;
-                start = Content == main && (view.IsPaneOpen || p.X > Bounds.Width * 0.8) ? p : (Point?)null;
+                start = Content == main && (view.IsPaneOpen || p.X > view.Bounds.Width * 0.8) ? p : (Point?)null;
             }, RoutingStrategies.Tunnel, true);
             AddHandler(PointerMovedEvent, delegate(object s, PointerEventArgs e)
             {
                 if (start == null || view.DisplayMode == SplitViewDisplayMode.Inline) return;
-                var d = e.GetPosition(this) - start.Value;
+                var d = e.GetPosition(view) - start.Value;
                 if (Math.Abs(d.X) < 60 || Math.Abs(d.Y) > Math.Abs(d.X)) return;
                 if (d.X < 0 != view.IsPaneOpen) { view.IsPaneOpen = d.X < 0; swiped = true; }
                 start = null;
@@ -545,8 +556,11 @@ namespace Framenal
                 double bottomGap = decor.Height - at[1] - view.Height;
                 Padding = new Thickness(over(bars.Left, at[0]), over(bars.Top, at[1]),
                                         over(bars.Right, decor.Width - at[0] - view.Width), over(Math.Max(bars.Bottom, ime), (int)bottomGap));
-                // Landscape with the keyboard up leaves a strip: give it all to the terminal and the typing box.
-                topBar.IsVisible = ime == 0 || Bounds.Height - Padding.Top - Padding.Bottom > 330;
+                // Landscape with the keyboard up leaves a strip: give it to the terminal and the typing box. On a phone that
+                // means the key row goes too (it comes back when the keyboard goes), or the terminal had no room at all.
+                double left = Bounds.Height - Padding.Top - Padding.Bottom;
+                topBar.IsVisible = ime == 0 || left > 330;
+                terminal.Keys.IsVisible = ime == 0 || left > 200;
             };
             // After the event's own work is done (Android updates the keyboard state just after it tells us), and once more
             // when the keyboard's slide has finished.

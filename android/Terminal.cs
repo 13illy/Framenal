@@ -40,7 +40,7 @@ namespace Framenal
             this.remote = remote;
 
             // Line editing: the line stays in the box, where it can be fixed like any text, and Enter sends it.
-            // With the box empty, keys go straight to the headset (Enter, Backspace, arrows), for prompts and programs like top.
+            // With the box empty, Keys go straight to the headset (Enter, Backspace, arrows), for prompts and programs like top.
             input.PlaceholderText = L.T("Type a line, Enter sends it");
             TextInputOptions.SetReturnKeyType(input, TextInputReturnKeyType.Send);
             input.TextChanged += delegate { OnTyped(); };
@@ -55,18 +55,17 @@ namespace Framenal
                 SendLine(seq);
             }, RoutingStrategies.Tunnel);
 
-            // Keys a phone keyboard doesn't have, like Termux's extra-keys row. Hold any of them to see what it does.
-            var keys = new Avalonia.Controls.Primitives.UniformGrid { Rows = 1 }; // one row of equal keys across the width
+            // Keys a phone keyboard doesn't have, like Termux's extra-Keys row. Hold any of them to see what it does.
             ctrlBtn = ExtraKey("Ctrl", "Ctrl: tap it, then a letter, for Ctrl+that letter (Ctrl+D ends the shell)",
                                delegate { ctrl = !ctrl; ctrlBtn.Primary = ctrl; ctrlBtn.InvalidateVisual(); });
-            keys.Children.Add(ExtraKey("Esc", "Esc: the Escape key (leaves menus, vim's insert mode)", delegate { Send("\x1b"); }));
-            keys.Children.Add(ExtraKey("Tab", "Tab: finishes the name you're typing", delegate { SendLine("\t"); }));
-            keys.Children.Add(ctrlBtn);
-            keys.Children.Add(ExtraKey("Stop", "Stop: sends Ctrl+C, which cancels the command that's running", AskStop));
-            keys.Children.Add(ExtraKey("Enter", "Enter: sends the line", delegate { SendLine("\r"); }));
+            Keys.Children.Add(ExtraKey("Esc", "Esc: the Escape key (leaves menus, vim's insert mode)", delegate { Send("\x1b"); }));
+            Keys.Children.Add(ExtraKey("Tab", "Tab: finishes the name you're typing", delegate { SendLine("\t"); }));
+            Keys.Children.Add(ctrlBtn);
+            Keys.Children.Add(ExtraKey("Stop", "Stop: sends Ctrl+C, which cancels the command that's running", AskStop));
+            Keys.Children.Add(ExtraKey("Enter", "Enter: sends the line", delegate { SendLine("\r"); }));
             // On the right, under the thumb, with where you are in the history ("3/12") over it while going back.
-            keys.Children.Add(new Panel { Margin = new Thickness(1, 0), Children = { new Wheel(d => { Prefs.Buzz(true); ArrowPressed(d); }), counter } });
-            foreach (var k in keys.Children) if (k is FlatButton) { k.Width = double.NaN; k.Margin = new Thickness(1, 0); }
+            Keys.Children.Add(new Panel { Margin = new Thickness(1, 0), Children = { new Wheel(d => { Prefs.Buzz(true); ArrowPressed(d); }), counter } });
+            foreach (var k in Keys.Children) if (k is FlatButton) { k.Width = double.NaN; k.Margin = new Thickness(1, 0); }
 
             // Stop explains itself the first time, until you've said yes once.
             var stopText = Ui.Label(L.T("Stop sends Ctrl+C to the headset. It cancels the command that's running now (a download, a loop, " +
@@ -79,7 +78,7 @@ namespace Framenal
             stopAsk = new StackPanel { Spacing = 8, IsVisible = false, Children = { stopText,
                 new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Children = { stopNo, stopYes } } } };
 
-            var bottom = new StackPanel { Spacing = 6, Margin = new Thickness(0, 8, 0, 0), Children = { stopAsk, choices, keys, new Panel { ClipToBounds = true, Children = { input, overlay } } } };
+            var bottom = new StackPanel { Spacing = 6, Margin = new Thickness(0, 8, 0, 0), Children = { stopAsk, choices, Keys, new Panel { ClipToBounds = true, Children = { input, overlay } } } };
             input.CaretBrush = Ui.B(Ui.Amber);
             input.LayoutUpdated += delegate { if (overlay.IsVisible) PlaceOverlay(); };
             view.Changed += OnScreenChanged;
@@ -100,7 +99,8 @@ namespace Framenal
                 MainView.Item("Copy screen", async delegate { var c = Clipboard(); if (c != null) await c.SetTextAsync(view.ScreenText()); }) });
         }
 
-        public readonly Panel Screen = new Panel(); // the terminal's screen, without the keys under it, for things laid over it
+        public readonly Panel Screen = new Panel();
+        public readonly Avalonia.Controls.Primitives.UniformGrid Keys = new Avalonia.Controls.Primitives.UniformGrid { Rows = 1 }; // one row of equal keys across the width
 
         bool atPassword;
         readonly TextBlock counter = new TextBlock
