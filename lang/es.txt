@@ -212,3 +212,88 @@ SteamOS version	Versión de SteamOS
 Recent system log	Registro del sistema
 Live process monitor	Procesos en directo
 Reboot headset	Reiniciar el visor
+Paste	Pegar
+Select all	Seleccionar todo
++ Add another headset	+ Añadir otro visor
+Forget this headset	Olvidar este visor
+Headset IP address, e.g. 192.168.1.50	Dirección IP del visor, p. ej. 192.168.1.50
+Name, e.g. Restart Steam	Nombre, p. ej. Reiniciar Steam
+Command (hold to paste)	Comando (mantén pulsado para pegar)
+Privacy	Privacidad
+Scroll wheel and keys	Rueda y teclas
+Show passwords	Mostrar contraseñas
+Show secrets	Mostrar secretos
+Show IP addresses	Mostrar direcciones IP
+History counter	Contador del historial
+Wheel buzz	Vibración de la rueda
+Key buzz	Vibración de las teclas
+Off: prompts like sudo's Password: show dots, and password=… in a line shows ███.	Desactivado: preguntas como Password: de sudo muestran puntos, y password=… en una línea se ve como ███.
+Off: tokens and keys in a line (token=…, api_key=…) show as ███. Copy still gives the real text.	Desactivado: los tokens y claves de una línea (token=…, api_key=…) se ven como ███. Copiar sigue dando el texto real.
+Off: IP addresses show as ███, in the typing box and the address box. Handy for screen recording.	Desactivado: las direcciones IP se ven como ███, en el cuadro de escritura y en el de la dirección. Útil para grabar la pantalla.
+Shows where you are, like 3/12, on the wheel.	Muestra dónde estás, como 3/12, en la rueda.
+A light tick for each step of the wheel.	Un toque suave por cada paso de la rueda.
+A light tap when you press Esc, Tab, Ctrl, Stop or Enter.	Un toque suave al pulsar Esc, Tab, Ctrl, Detener o Intro.
+not connected	sin conexión
+Update	Actualizar
+[the shell closed. Tap Connect to open a new one.]	[el shell se cerró. Toca Conectar para abrir uno nuevo.]
+Name	Nombre
+Command	Comando
+Commands	Comandos
+Swipe in from the right for quick commands.	Desliza desde la derecha para ver los comandos rápidos.
+Settings	Ajustes
+Same as phone	Igual que el teléfono
+Check the headset is awake, on the same Wi-Fi, and Developer Mode is on.	Comprueba que el visor esté activo, en la misma red Wi-Fi y con el Modo desarrollador activado.
+Framenal {0} - a shell on your Steam Frame over SSH.	Framenal {0}: un shell en tu Steam Frame por SSH.
+Framenal for Android {0} is out. Tap Update to download it.	Ya está disponible Framenal para Android {0}. Toca Actualizar para descargarlo.
+Couldn't read the quick commands: {0}	No se pudieron leer los comandos rápidos: {0}
+Tap again: {0}	Toca otra vez: {0}
+Couldn't save the quick commands: {0}	No se pudieron guardar los comandos rápidos: {0}
+Framenal for Android {0}	Framenal para Android {0}
+Couldn't open a shell: {0}	No se pudo abrir un shell: {0}
+Shell open on {0}	Shell abierto en {0}
+Copy screen	Copiar pantalla
+Type here (sent as you type)	Escribe aquí (se envía mientras escribes)
+Ctrl: tap it, then a letter, for Ctrl+that letter (Ctrl+D ends the shell)	Ctrl: tócalo y luego una letra para Ctrl+esa letra (Ctrl+D cierra el shell)
+Esc: the Escape key (leaves menus, vim's insert mode)	Esc: la tecla Escape (sale de menús y del modo inserción de vim)
+Tab: finishes the name you're typing	Tab: completa el nombre que estás escribiendo
+Stop: sends Ctrl+C, which cancels the command that's running	Detener: envía Ctrl+C, que cancela el comando en ejecución
+Enter: sends the line	Intro: envía la línea
+Type a line, Enter sends it	Escribe una línea; Intro la envía
+Stop sends Ctrl+C to the headset. It cancels the command that's running now (a download, a loop, an install). The shell stays connected.	Detener envía Ctrl+C al visor. Cancela el comando que se está ejecutando (una descarga, un bucle, una instalación). El shell sigue conectado.
+STOP IT	DETENERLO
+Name or IP address	Nombre o dirección IP
+Headset password	Contraseña del visor
+Check the headset is awake and on the same Wi-Fi, then tap Search. If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's list of devices.	Comprueba que el visor esté activo y en la misma red Wi-Fi, y toca Buscar. Si sigue sin aparecer, escribe su dirección IP: está en los ajustes de Wi-Fi del visor o en la lista de dispositivos de tu router.
+Check Developer Mode is on (previous step), then tap Search again.	Comprueba que el Modo desarrollador esté activado (paso anterior) y vuelve a tocar Buscar.
+Already paired: this phone logs in to the headset without a password.	Ya emparejado: este teléfono inicia sesión en el visor sin contraseña.
+Pairing...	Emparejando...
+Done: this phone now logs in without a password.	Hecho: este teléfono ya inicia sesión sin contraseña.
+The headset said the password is wrong. Check it on the headset (Developer > Set User Password) and try again.	El visor dice que la contraseña es incorrecta. Compruébala en el visor (Desarrollador > Establecer contraseña de usuario) e inténtalo de nuevo.
+PAIR	EMPAREJAR
+{0} setup	Configuración de {0}
+Step {0} of {1}: {2}	Paso {0} de {1}: {2}
+All set. This phone logs in to the headset at {0} without a password.\n\nTap a quick command or type your own. You can run setup again from the Setup button.	Todo listo. Este teléfono inicia sesión en el visor en {0} sin contraseña.\n\nToca un comando rápido o escribe el tuyo. Puedes volver a configurarlo con el botón Configurar.
+"{0}" doesn't look like a host name or IP address, like frame.local or 192.168.1.50.	"{0}" no parece un nombre de host ni una dirección IP, como frame.local o 192.168.1.50.
+Found {0}. SSH is answering.	Encontrado {0}. SSH responde.
+Found {0} headsets. Tap the one to set up:	Se encontraron {0} visores. Toca el que quieras configurar:
+Setting up {0} at {1}.	Configurando {0} en {1}.
+Found {0}, but it isn't accepting SSH connections.	Encontrado {0}, pero no acepta conexiones SSH.
+the headset at {0}	el visor en {0}
+{0} at {1}	{0} en {1}
+That didn't work: {0}	No funcionó: {0}
+Framenal sends commands to your Steam Frame's Linux terminal over SSH, a secure remote login. This connects this phone to the headset. It takes a couple of minutes:	Framenal envía comandos a la terminal Linux de tu Steam Frame por SSH, un inicio de sesión remoto seguro. Esto conecta este teléfono al visor. Tarda un par de minutos:
+1. Turn on Developer Mode on the headset\n2. Find the headset on your Wi-Fi\n3. Pair this phone with the headset password	1. Activa el Modo desarrollador en el visor\n2. Busca el visor en tu Wi-Fi\n3. Empareja este teléfono con la contraseña del visor
+1. Open Steam Settings (the cog) > System.\n\n2. Turn on Enable Developer Mode. This allows SSH, adb and remote desktop.	1. Abre Ajustes de Steam (el engranaje) > Sistema.\n\n2. Activa Habilitar Modo desarrollador. Esto permite SSH, adb y escritorio remoto.
+3. In the list on the left, scroll down to Developer. On that page, choose Set User Password.\n\n4. Pick a password and remember it. You'll type it once in a later step.	3. En la lista de la izquierda, baja hasta Desarrollador. En esa página, elige Establecer contraseña de usuario.\n\n4. Elige una contraseña y recuérdala. La escribirás una vez en un paso posterior.
+Show me how (Valve's guide, with pictures)	Enséñame cómo (guía de Valve, con imágenes)
+Make sure the headset is on and on the same Wi-Fi as this phone. Its network name is "frame" unless you changed it in Steam Settings > System > Hostname.	Asegúrate de que el visor esté encendido y en la misma red Wi-Fi que este teléfono. Su nombre de red es "frame" salvo que lo cambiaras en Ajustes de Steam > Sistema > Nombre del host.
+Checking whether this phone can already log in...	Comprobando si este teléfono ya puede iniciar sesión...
+Type the headset password you set in step 2 and tap Pair. It's used once to add this phone's own key to the headset, and it's never stored. After that, the phone logs in with the key.	Escribe la contraseña del visor que pusiste en el paso 2 y toca Emparejar. Se usa una sola vez para añadir la clave propia de este teléfono al visor y nunca se guarda. Después, el teléfono inicia sesión con la clave.
+Close	Cerrar
+Pair this phone	Emparejar este teléfono
+The headset's identity changed since last time. If you reset or replaced it, delete {0} from {1} (or clear the app's data) and connect again.	La identidad del visor cambió desde la última vez. Si lo restableciste o lo cambiaste, borra {0} de {1} (o borra los datos de la app) y vuelve a conectar.
+Couldn't add the key on the headset: {0}	No se pudo añadir la clave en el visor: {0}
+While the shell on the headset is open	Mientras el shell del visor está abierto
+connecting...	conectando...
+needs pairing	falta emparejar
+Save	Guardar

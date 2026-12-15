@@ -212,3 +212,88 @@ SteamOS version	إصدار SteamOS
 Recent system log	سجل النظام الأخير
 Live process monitor	مراقب العمليات المباشر
 Reboot headset	إعادة تشغيل النظارة
+Paste	لصق
+Select all	تحديد الكل
++ Add another headset	+ إضافة نظارة أخرى
+Forget this headset	نسيان هذه النظارة
+Headset IP address, e.g. 192.168.1.50	عنوان IP للنظارة، مثل 192.168.1.50
+Name, e.g. Restart Steam	الاسم، مثل إعادة تشغيل Steam
+Command (hold to paste)	الأمر (اضغط مطولًا للصق)
+Privacy	الخصوصية
+Scroll wheel and keys	العجلة والمفاتيح
+Show passwords	إظهار كلمات المرور
+Show secrets	إظهار الأسرار
+Show IP addresses	إظهار عناوين IP
+History counter	عدّاد السجل
+Wheel buzz	اهتزاز العجلة
+Key buzz	اهتزاز المفاتيح
+Off: prompts like sudo's Password: show dots, and password=… in a line shows ███.	عند الإيقاف: تظهر طلبات مثل Password: من sudo نقاطًا، ويظهر password=… في السطر هكذا ███.
+Off: tokens and keys in a line (token=…, api_key=…) show as ███. Copy still gives the real text.	عند الإيقاف: تظهر الرموز والمفاتيح في السطر (token=…، api_key=…) هكذا ███. النسخ يعطي النص الحقيقي.
+Off: IP addresses show as ███, in the typing box and the address box. Handy for screen recording.	عند الإيقاف: تظهر عناوين IP هكذا ███ في مربع الكتابة ومربع العنوان. مفيد لتسجيل الشاشة.
+Shows where you are, like 3/12, on the wheel.	يُظهر موضعك على العجلة، مثل 3/12.
+A light tick for each step of the wheel.	نقرة خفيفة مع كل خطوة للعجلة.
+A light tap when you press Esc, Tab, Ctrl, Stop or Enter.	نقرة خفيفة عند الضغط على Esc أو Tab أو Ctrl أو إيقاف أو Enter.
+not connected	غير متصل
+Update	تحديث
+[the shell closed. Tap Connect to open a new one.]	[أُغلقت الصدفة. اضغط اتصال لفتح واحدة جديدة.]
+Name	الاسم
+Command	الأمر
+Commands	الأوامر
+Swipe in from the right for quick commands.	اسحب من الحافة اليمنى لفتح الأوامر السريعة.
+Settings	الإعدادات
+Same as phone	مثل الهاتف
+Check the headset is awake, on the same Wi-Fi, and Developer Mode is on.	تأكد أن النظارة مستيقظة وعلى شبكة Wi-Fi نفسها وأن وضع المطوّر مفعّل.
+Framenal {0} - a shell on your Steam Frame over SSH.	Framenal {0}: صدفة على Steam Frame عبر SSH.
+Framenal for Android {0} is out. Tap Update to download it.	صدر Framenal لأندرويد {0}. اضغط تحديث لتنزيله.
+Couldn't read the quick commands: {0}	تعذّرت قراءة الأوامر السريعة: {0}
+Tap again: {0}	اضغط مرة أخرى: {0}
+Couldn't save the quick commands: {0}	تعذّر حفظ الأوامر السريعة: {0}
+Framenal for Android {0}	Framenal لأندرويد {0}
+Couldn't open a shell: {0}	تعذّر فتح صدفة: {0}
+Shell open on {0}	الصدفة مفتوحة على {0}
+Copy screen	نسخ الشاشة
+Type here (sent as you type)	اكتب هنا (يُرسل أثناء الكتابة)
+Ctrl: tap it, then a letter, for Ctrl+that letter (Ctrl+D ends the shell)	Ctrl: اضغطه ثم حرفًا للحصول على Ctrl+ذلك الحرف (Ctrl+D ينهي الصدفة)
+Esc: the Escape key (leaves menus, vim's insert mode)	Esc: مفتاح الهروب (يخرج من القوائم ومن وضع الإدراج في vim)
+Tab: finishes the name you're typing	Tab: يكمل الاسم الذي تكتبه
+Stop: sends Ctrl+C, which cancels the command that's running	إيقاف: يرسل Ctrl+C الذي يلغي الأمر الجاري
+Enter: sends the line	Enter: يرسل السطر
+Type a line, Enter sends it	اكتب سطرًا، و Enter يرسله
+Stop sends Ctrl+C to the headset. It cancels the command that's running now (a download, a loop, an install). The shell stays connected.	زر إيقاف يرسل Ctrl+C إلى النظارة. يلغي الأمر الجاري الآن (تنزيل أو حلقة أو تثبيت). تبقى الصدفة متصلة.
+STOP IT	أوقفه
+Name or IP address	الاسم أو عنوان IP
+Headset password	كلمة مرور النظارة
+Check the headset is awake and on the same Wi-Fi, then tap Search. If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's list of devices.	تأكد أن النظارة مستيقظة وعلى شبكة Wi-Fi نفسها، ثم اضغط بحث. إن لم يُعثر عليها بعد، فاكتب عنوان IP الخاص بها: تجده في إعدادات Wi-Fi في النظارة أو في قائمة الأجهزة في الموجّه.
+Check Developer Mode is on (previous step), then tap Search again.	تأكد أن وضع المطوّر مفعّل (الخطوة السابقة)، ثم اضغط بحث مرة أخرى.
+Already paired: this phone logs in to the headset without a password.	مقترن بالفعل: يدخل هذا الهاتف إلى النظارة بلا كلمة مرور.
+Pairing...	جارٍ الاقتران...
+Done: this phone now logs in without a password.	تم: يدخل هذا الهاتف الآن بلا كلمة مرور.
+The headset said the password is wrong. Check it on the headset (Developer > Set User Password) and try again.	تقول النظارة إن كلمة المرور خاطئة. تحقق منها على النظارة (المطوّر > تعيين كلمة مرور المستخدم) وحاول مجددًا.
+PAIR	اقتران
+{0} setup	إعداد {0}
+Step {0} of {1}: {2}	الخطوة {0} من {1}: {2}
+All set. This phone logs in to the headset at {0} without a password.\n\nTap a quick command or type your own. You can run setup again from the Setup button.	كل شيء جاهز. يدخل هذا الهاتف إلى النظارة على {0} بلا كلمة مرور.\n\nاضغط أمرًا سريعًا أو اكتب أمرك. يمكنك إعادة الإعداد من زر الإعداد.
+"{0}" doesn't look like a host name or IP address, like frame.local or 192.168.1.50.	"{0}" لا يبدو اسم مضيف أو عنوان IP، مثل frame.local أو 192.168.1.50.
+Found {0}. SSH is answering.	عُثر على {0}. SSH يستجيب.
+Found {0} headsets. Tap the one to set up:	عُثر على {0} نظارات. اضغط على التي تريد إعدادها:
+Setting up {0} at {1}.	جارٍ إعداد {0} على {1}.
+Found {0}, but it isn't accepting SSH connections.	عُثر على {0}، لكنها لا تقبل اتصالات SSH.
+the headset at {0}	النظارة على {0}
+{0} at {1}	{0} على {1}
+That didn't work: {0}	لم ينجح ذلك: {0}
+Framenal sends commands to your Steam Frame's Linux terminal over SSH, a secure remote login. This connects this phone to the headset. It takes a couple of minutes:	يرسل Framenal الأوامر إلى طرفية Linux في Steam Frame عبر SSH، وهو تسجيل دخول آمن عن بُعد. هنا يُربط هذا الهاتف بالنظارة. يستغرق ذلك دقيقتين تقريبًا:
+1. Turn on Developer Mode on the headset\n2. Find the headset on your Wi-Fi\n3. Pair this phone with the headset password	1. فعّل وضع المطوّر على النظارة\n2. اعثر على النظارة في شبكة Wi-Fi\n3. اقرن هذا الهاتف بكلمة مرور النظارة
+1. Open Steam Settings (the cog) > System.\n\n2. Turn on Enable Developer Mode. This allows SSH, adb and remote desktop.	1. افتح إعدادات Steam (الترس) > النظام.\n\n2. فعّل تمكين وضع المطوّر. يتيح ذلك SSH و adb وسطح المكتب البعيد.
+3. In the list on the left, scroll down to Developer. On that page, choose Set User Password.\n\n4. Pick a password and remember it. You'll type it once in a later step.	3. في القائمة على اليسار، مرّر لأسفل إلى المطوّر. في تلك الصفحة، اختر تعيين كلمة مرور المستخدم.\n\n4. اختر كلمة مرور وتذكّرها. ستكتبها مرة في خطوة لاحقة.
+Show me how (Valve's guide, with pictures)	أرني الطريقة (دليل Valve بالصور)
+Make sure the headset is on and on the same Wi-Fi as this phone. Its network name is "frame" unless you changed it in Steam Settings > System > Hostname.	تأكد أن النظارة تعمل وعلى شبكة Wi-Fi نفسها مثل هذا الهاتف. اسمها في الشبكة "frame" ما لم تغيّره من إعدادات Steam > النظام > اسم المضيف.
+Checking whether this phone can already log in...	جارٍ التحقق مما إذا كان هذا الهاتف يستطيع الدخول بالفعل...
+Type the headset password you set in step 2 and tap Pair. It's used once to add this phone's own key to the headset, and it's never stored. After that, the phone logs in with the key.	اكتب كلمة مرور النظارة التي عيّنتها في الخطوة 2 واضغط اقتران. تُستخدم مرة واحدة لإضافة مفتاح هذا الهاتف إلى النظارة، ولا تُحفظ أبدًا. بعدها يدخل الهاتف بالمفتاح.
+Close	إغلاق
+Pair this phone	اقرن هذا الهاتف
+The headset's identity changed since last time. If you reset or replaced it, delete {0} from {1} (or clear the app's data) and connect again.	تغيّرت هوية النظارة منذ المرة الماضية. إن أعدت ضبطها أو استبدلتها، فاحذف {0} من {1} (أو امسح بيانات التطبيق) واتصل مجددًا.
+Couldn't add the key on the headset: {0}	تعذّرت إضافة المفتاح على النظارة: {0}
+While the shell on the headset is open	أثناء فتح الصدفة على النظارة
+connecting...	جارٍ الاتصال...
+needs pairing	يحتاج اقترانًا
+Save	حفظ

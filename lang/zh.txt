@@ -212,3 +212,88 @@ SteamOS version	SteamOS 版本
 Recent system log	最近的系统日志
 Live process monitor	实时进程监视器
 Reboot headset	重启头显
+Paste	粘贴
+Select all	全选
++ Add another headset	+ 添加另一台头显
+Forget this headset	忘记这台头显
+Headset IP address, e.g. 192.168.1.50	头显 IP 地址，例如 192.168.1.50
+Name, e.g. Restart Steam	名称，例如 重启 Steam
+Command (hold to paste)	命令（长按粘贴）
+Privacy	隐私
+Scroll wheel and keys	滚轮和按键
+Show passwords	显示密码
+Show secrets	显示密钥
+Show IP addresses	显示 IP 地址
+History counter	历史计数
+Wheel buzz	滚轮振动
+Key buzz	按键振动
+Off: prompts like sudo's Password: show dots, and password=… in a line shows ███.	关闭时：sudo 的 Password: 等提示显示为圆点，行中的 password=… 显示为 ███。
+Off: tokens and keys in a line (token=…, api_key=…) show as ███. Copy still gives the real text.	关闭时：行中的令牌和密钥（token=…、api_key=…）显示为 ███。复制时仍得到真实文本。
+Off: IP addresses show as ███, in the typing box and the address box. Handy for screen recording.	关闭时：IP 地址在输入框和地址框中显示为 ███。录屏时很方便。
+Shows where you are, like 3/12, on the wheel.	在滚轮上显示你的位置，例如 3/12。
+A light tick for each step of the wheel.	滚轮每转一格轻微振动一下。
+A light tap when you press Esc, Tab, Ctrl, Stop or Enter.	按 Esc、Tab、Ctrl、停止或 Enter 时轻微振动。
+not connected	未连接
+Update	更新
+[the shell closed. Tap Connect to open a new one.]	[shell 已关闭。点击连接打开一个新的。]
+Name	名称
+Command	命令
+Commands	命令
+Swipe in from the right for quick commands.	从右侧向内滑动打开快捷命令。
+Settings	设置
+Same as phone	跟随手机
+Check the headset is awake, on the same Wi-Fi, and Developer Mode is on.	请检查头显已唤醒、在同一 Wi-Fi 上，并已打开开发者模式。
+Framenal {0} - a shell on your Steam Frame over SSH.	Framenal {0}：通过 SSH 在 Steam Frame 上使用的 shell。
+Framenal for Android {0} is out. Tap Update to download it.	Framenal Android 版 {0} 已发布。点击更新进行下载。
+Couldn't read the quick commands: {0}	无法读取快捷命令：{0}
+Tap again: {0}	再点一次：{0}
+Couldn't save the quick commands: {0}	无法保存快捷命令：{0}
+Framenal for Android {0}	Framenal Android 版 {0}
+Couldn't open a shell: {0}	无法打开 shell：{0}
+Shell open on {0}	已在 {0} 上打开 shell
+Copy screen	复制屏幕
+Type here (sent as you type)	在这里输入（边输入边发送）
+Ctrl: tap it, then a letter, for Ctrl+that letter (Ctrl+D ends the shell)	Ctrl：点一下，再点一个字母，即 Ctrl+该字母（Ctrl+D 会结束 shell）
+Esc: the Escape key (leaves menus, vim's insert mode)	Esc：Escape 键（退出菜单、vim 的插入模式）
+Tab: finishes the name you're typing	Tab：补全你正在输入的名称
+Stop: sends Ctrl+C, which cancels the command that's running	停止：发送 Ctrl+C，取消正在运行的命令
+Enter: sends the line	Enter：发送这一行
+Type a line, Enter sends it	输入一行，按 Enter 发送
+Stop sends Ctrl+C to the headset. It cancels the command that's running now (a download, a loop, an install). The shell stays connected.	“停止”会向头显发送 Ctrl+C，取消当前正在运行的命令（下载、循环、安装）。shell 保持连接。
+STOP IT	停止它
+Name or IP address	名称或 IP 地址
+Headset password	头显密码
+Check the headset is awake and on the same Wi-Fi, then tap Search. If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's list of devices.	请检查头显已唤醒并在同一 Wi-Fi 上，然后点击搜索。如果仍然找不到，请直接输入它的 IP 地址：可以在头显的 Wi-Fi 设置或路由器的设备列表中找到。
+Check Developer Mode is on (previous step), then tap Search again.	请检查开发者模式已打开（上一步），然后再次点击搜索。
+Already paired: this phone logs in to the headset without a password.	已配对：这部手机登录头显无需密码。
+Pairing...	正在配对...
+Done: this phone now logs in without a password.	完成：这部手机现在登录无需密码。
+The headset said the password is wrong. Check it on the headset (Developer > Set User Password) and try again.	头显提示密码错误。请在头显上检查（开发者 > 设置用户密码）后重试。
+PAIR	配对
+{0} setup	{0} 设置
+Step {0} of {1}: {2}	第 {0} 步，共 {1} 步：{2}
+All set. This phone logs in to the headset at {0} without a password.\n\nTap a quick command or type your own. You can run setup again from the Setup button.	全部完成。这部手机登录 {0} 上的头显无需密码。\n\n点击快捷命令或输入你自己的命令。可以通过“设置”按钮再次运行设置。
+"{0}" doesn't look like a host name or IP address, like frame.local or 192.168.1.50.	"{0}" 看起来不像主机名或 IP 地址（例如 frame.local 或 192.168.1.50）。
+Found {0}. SSH is answering.	已找到 {0}。SSH 有响应。
+Found {0} headsets. Tap the one to set up:	找到 {0} 台头显。点击要设置的那一台：
+Setting up {0} at {1}.	正在设置 {0}（{1}）。
+Found {0}, but it isn't accepting SSH connections.	已找到 {0}，但它不接受 SSH 连接。
+the headset at {0}	位于 {0} 的头显
+{0} at {1}	{0}（{1}）
+That didn't work: {0}	没有成功：{0}
+Framenal sends commands to your Steam Frame's Linux terminal over SSH, a secure remote login. This connects this phone to the headset. It takes a couple of minutes:	Framenal 通过 SSH（一种安全的远程登录）把命令发送到 Steam Frame 的 Linux 终端。这里会把这部手机连接到头显，只需几分钟：
+1. Turn on Developer Mode on the headset\n2. Find the headset on your Wi-Fi\n3. Pair this phone with the headset password	1. 在头显上打开开发者模式\n2. 在 Wi-Fi 上找到头显\n3. 用头显密码配对这部手机
+1. Open Steam Settings (the cog) > System.\n\n2. Turn on Enable Developer Mode. This allows SSH, adb and remote desktop.	1. 打开 Steam 设置（齿轮）> 系统。\n\n2. 打开“启用开发者模式”。这会允许 SSH、adb 和远程桌面。
+3. In the list on the left, scroll down to Developer. On that page, choose Set User Password.\n\n4. Pick a password and remember it. You'll type it once in a later step.	3. 在左侧列表中向下滚动到开发者。在该页面选择设置用户密码。\n\n4. 设一个密码并记住它。之后的步骤里你要输入一次。
+Show me how (Valve's guide, with pictures)	教我怎么做（Valve 图文指南）
+Make sure the headset is on and on the same Wi-Fi as this phone. Its network name is "frame" unless you changed it in Steam Settings > System > Hostname.	确保头显已开机，并与这部手机在同一个 Wi-Fi 上。它的网络名称是 "frame"，除非你在 Steam 设置 > 系统 > 主机名 中改过。
+Checking whether this phone can already log in...	正在检查这部手机能否登录...
+Type the headset password you set in step 2 and tap Pair. It's used once to add this phone's own key to the headset, and it's never stored. After that, the phone logs in with the key.	输入你在第 2 步设置的头显密码，然后点击配对。密码只用一次，用来把这部手机自己的密钥添加到头显，不会被保存。之后手机用密钥登录。
+Close	关闭
+Pair this phone	配对这部手机
+The headset's identity changed since last time. If you reset or replaced it, delete {0} from {1} (or clear the app's data) and connect again.	头显的身份与上次不同。如果你重置或更换了它，请从 {1} 中删除 {0}（或清除应用数据），然后重新连接。
+Couldn't add the key on the headset: {0}	无法在头显上添加密钥：{0}
+While the shell on the headset is open	头显上的 shell 打开期间
+connecting...	正在连接...
+needs pairing	需要配对
+Save	保存

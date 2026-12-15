@@ -212,3 +212,88 @@ SteamOS version	SteamOS-Version
 Recent system log	Aktuelles Systemprotokoll
 Live process monitor	Live-Prozessmonitor
 Reboot headset	Headset neu starten
+Paste	Einfügen
+Select all	Alles auswählen
++ Add another headset	+ Weiteres Headset hinzufügen
+Forget this headset	Dieses Headset vergessen
+Headset IP address, e.g. 192.168.1.50	IP-Adresse des Headsets, z. B. 192.168.1.50
+Name, e.g. Restart Steam	Name, z. B. Steam neu starten
+Command (hold to paste)	Befehl (lange drücken zum Einfügen)
+Privacy	Datenschutz
+Scroll wheel and keys	Scrollrad und Tasten
+Show passwords	Passwörter zeigen
+Show secrets	Geheimnisse zeigen
+Show IP addresses	IP-Adressen zeigen
+History counter	Verlaufszähler
+Wheel buzz	Vibration beim Rad
+Key buzz	Vibration bei Tasten
+Off: prompts like sudo's Password: show dots, and password=… in a line shows ███.	Aus: Abfragen wie Password: von sudo zeigen Punkte, und password=… in einer Zeile erscheint als ███.
+Off: tokens and keys in a line (token=…, api_key=…) show as ███. Copy still gives the real text.	Aus: Tokens und Schlüssel in einer Zeile (token=…, api_key=…) erscheinen als ███. Kopieren liefert trotzdem den echten Text.
+Off: IP addresses show as ███, in the typing box and the address box. Handy for screen recording.	Aus: IP-Adressen erscheinen als ███, im Eingabefeld und im Adressfeld. Praktisch für Bildschirmaufnahmen.
+Shows where you are, like 3/12, on the wheel.	Zeigt auf dem Rad, wo du bist, etwa 3/12.
+A light tick for each step of the wheel.	Ein leichtes Ticken bei jedem Schritt des Rads.
+A light tap when you press Esc, Tab, Ctrl, Stop or Enter.	Ein leichtes Tippen, wenn du Esc, Tab, Strg, Stopp oder Enter drückst.
+not connected	nicht verbunden
+Update	Update
+[the shell closed. Tap Connect to open a new one.]	[die Shell wurde geschlossen. Tippe auf Verbinden, um eine neue zu öffnen.]
+Name	Name
+Command	Befehl
+Commands	Befehle
+Swipe in from the right for quick commands.	Wische von rechts herein für die Schnellbefehle.
+Settings	Einstellungen
+Same as phone	Wie das Handy
+Check the headset is awake, on the same Wi-Fi, and Developer Mode is on.	Prüfe, ob das Headset wach ist, im selben WLAN ist und der Entwicklermodus an ist.
+Framenal {0} - a shell on your Steam Frame over SSH.	Framenal {0}: eine Shell auf deinem Steam Frame per SSH.
+Framenal for Android {0} is out. Tap Update to download it.	Framenal für Android {0} ist da. Tippe auf Update, um es herunterzuladen.
+Couldn't read the quick commands: {0}	Konnte die Schnellbefehle nicht lesen: {0}
+Tap again: {0}	Nochmal tippen: {0}
+Couldn't save the quick commands: {0}	Konnte die Schnellbefehle nicht speichern: {0}
+Framenal for Android {0}	Framenal für Android {0}
+Couldn't open a shell: {0}	Konnte keine Shell öffnen: {0}
+Shell open on {0}	Shell offen auf {0}
+Copy screen	Bildschirm kopieren
+Type here (sent as you type)	Hier tippen (wird beim Tippen gesendet)
+Ctrl: tap it, then a letter, for Ctrl+that letter (Ctrl+D ends the shell)	Strg: antippen, dann einen Buchstaben, für Strg+diesen Buchstaben (Strg+D beendet die Shell)
+Esc: the Escape key (leaves menus, vim's insert mode)	Esc: die Escape-Taste (verlässt Menüs, den Einfügemodus von vim)
+Tab: finishes the name you're typing	Tab: vervollständigt den Namen, den du tippst
+Stop: sends Ctrl+C, which cancels the command that's running	Stopp: sendet Strg+C, das den laufenden Befehl abbricht
+Enter: sends the line	Enter: sendet die Zeile
+Type a line, Enter sends it	Zeile tippen, Enter sendet sie
+Stop sends Ctrl+C to the headset. It cancels the command that's running now (a download, a loop, an install). The shell stays connected.	Stopp sendet Strg+C an das Headset. Das bricht den gerade laufenden Befehl ab (einen Download, eine Schleife, eine Installation). Die Shell bleibt verbunden.
+STOP IT	STOPPEN
+Name or IP address	Name oder IP-Adresse
+Headset password	Headset-Passwort
+Check the headset is awake and on the same Wi-Fi, then tap Search. If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's list of devices.	Prüfe, ob das Headset wach und im selben WLAN ist, und tippe dann auf Suchen. Wird es weiter nicht gefunden, gib stattdessen seine IP-Adresse ein: Sie steht in den WLAN-Einstellungen des Headsets oder in der Geräteliste deines Routers.
+Check Developer Mode is on (previous step), then tap Search again.	Prüfe, ob der Entwicklermodus an ist (vorheriger Schritt), und tippe dann erneut auf Suchen.
+Already paired: this phone logs in to the headset without a password.	Schon gekoppelt: Dieses Handy meldet sich ohne Passwort am Headset an.
+Pairing...	Kopple...
+Done: this phone now logs in without a password.	Fertig: Dieses Handy meldet sich jetzt ohne Passwort an.
+The headset said the password is wrong. Check it on the headset (Developer > Set User Password) and try again.	Das Headset sagt, das Passwort ist falsch. Prüfe es auf dem Headset (Entwickler > Benutzerpasswort festlegen) und versuche es erneut.
+PAIR	KOPPELN
+{0} setup	{0}-Einrichtung
+Step {0} of {1}: {2}	Schritt {0} von {1}: {2}
+All set. This phone logs in to the headset at {0} without a password.\n\nTap a quick command or type your own. You can run setup again from the Setup button.	Alles bereit. Dieses Handy meldet sich ohne Passwort am Headset unter {0} an.\n\nTippe auf einen Schnellbefehl oder gib deinen eigenen ein. Über den Knopf Einrichtung kannst du das hier erneut starten.
+"{0}" doesn't look like a host name or IP address, like frame.local or 192.168.1.50.	„{0}“ sieht nicht wie ein Hostname oder eine IP-Adresse aus, etwa frame.local oder 192.168.1.50.
+Found {0}. SSH is answering.	{0} gefunden. SSH antwortet.
+Found {0} headsets. Tap the one to set up:	{0} Headsets gefunden. Tippe auf das, das du einrichten willst:
+Setting up {0} at {1}.	Richte {0} unter {1} ein.
+Found {0}, but it isn't accepting SSH connections.	{0} gefunden, aber es nimmt keine SSH-Verbindungen an.
+the headset at {0}	das Headset unter {0}
+{0} at {1}	{0} unter {1}
+That didn't work: {0}	Das hat nicht geklappt: {0}
+Framenal sends commands to your Steam Frame's Linux terminal over SSH, a secure remote login. This connects this phone to the headset. It takes a couple of minutes:	Framenal schickt Befehle per SSH, einer sicheren Fernanmeldung, an das Linux-Terminal deines Steam Frame. Hier wird dieses Handy mit dem Headset verbunden. Das dauert ein paar Minuten:
+1. Turn on Developer Mode on the headset\n2. Find the headset on your Wi-Fi\n3. Pair this phone with the headset password	1. Entwicklermodus auf dem Headset einschalten\n2. Das Headset im WLAN finden\n3. Dieses Handy mit dem Headset-Passwort koppeln
+1. Open Steam Settings (the cog) > System.\n\n2. Turn on Enable Developer Mode. This allows SSH, adb and remote desktop.	1. Öffne Steam-Einstellungen (das Zahnrad) > System.\n\n2. Schalte Entwicklermodus aktivieren ein. Damit gehen SSH, adb und Remote-Desktop.
+3. In the list on the left, scroll down to Developer. On that page, choose Set User Password.\n\n4. Pick a password and remember it. You'll type it once in a later step.	3. Scrolle in der Liste links nach unten zu Entwickler. Wähle auf dieser Seite Benutzerpasswort festlegen.\n\n4. Wähle ein Passwort und merke es dir. Du tippst es in einem späteren Schritt einmal ein.
+Show me how (Valve's guide, with pictures)	Zeig mir wie (Valves Anleitung, mit Bildern)
+Make sure the headset is on and on the same Wi-Fi as this phone. Its network name is "frame" unless you changed it in Steam Settings > System > Hostname.	Das Headset muss an und im selben WLAN wie dieses Handy sein. Sein Netzwerkname ist „frame“, außer du hast ihn unter Steam-Einstellungen > System > Hostname geändert.
+Checking whether this phone can already log in...	Prüfe, ob dieses Handy sich schon anmelden kann...
+Type the headset password you set in step 2 and tap Pair. It's used once to add this phone's own key to the headset, and it's never stored. After that, the phone logs in with the key.	Gib das Headset-Passwort aus Schritt 2 ein und tippe auf Koppeln. Es wird einmal benutzt, um den eigenen Schlüssel dieses Handys auf dem Headset einzutragen, und nie gespeichert. Danach meldet sich das Handy mit dem Schlüssel an.
+Close	Schließen
+Pair this phone	Dieses Handy koppeln
+The headset's identity changed since last time. If you reset or replaced it, delete {0} from {1} (or clear the app's data) and connect again.	Die Identität des Headsets hat sich seit dem letzten Mal geändert. Wenn du es zurückgesetzt oder ersetzt hast, lösche {0} aus {1} (oder die App-Daten) und verbinde dich neu.
+Couldn't add the key on the headset: {0}	Konnte den Schlüssel nicht auf dem Headset eintragen: {0}
+While the shell on the headset is open	Solange die Shell auf dem Headset offen ist
+connecting...	verbinde...
+needs pairing	Kopplung nötig
+Save	Speichern

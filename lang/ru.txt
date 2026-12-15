@@ -212,3 +212,88 @@ SteamOS version	Версия SteamOS
 Recent system log	Недавний системный журнал
 Live process monitor	Монитор процессов
 Reboot headset	Перезагрузить шлем
+Paste	Вставить
+Select all	Выделить всё
++ Add another headset	+ Добавить другой шлем
+Forget this headset	Забыть этот шлем
+Headset IP address, e.g. 192.168.1.50	IP-адрес шлема, например 192.168.1.50
+Name, e.g. Restart Steam	Название, например Перезапуск Steam
+Command (hold to paste)	Команда (удерживайте, чтобы вставить)
+Privacy	Конфиденциальность
+Scroll wheel and keys	Колесо и клавиши
+Show passwords	Показывать пароли
+Show secrets	Показывать секреты
+Show IP addresses	Показывать IP-адреса
+History counter	Счётчик истории
+Wheel buzz	Вибрация колеса
+Key buzz	Вибрация клавиш
+Off: prompts like sudo's Password: show dots, and password=… in a line shows ███.	Выкл.: запросы вроде Password: от sudo показывают точки, а password=… в строке показывается как ███.
+Off: tokens and keys in a line (token=…, api_key=…) show as ███. Copy still gives the real text.	Выкл.: токены и ключи в строке (token=…, api_key=…) показываются как ███. Копирование всё равно даёт настоящий текст.
+Off: IP addresses show as ███, in the typing box and the address box. Handy for screen recording.	Выкл.: IP-адреса показываются как ███ в поле ввода и в поле адреса. Удобно для записи экрана.
+Shows where you are, like 3/12, on the wheel.	Показывает на колесе, где вы находитесь, например 3/12.
+A light tick for each step of the wheel.	Лёгкий щелчок на каждом шаге колеса.
+A light tap when you press Esc, Tab, Ctrl, Stop or Enter.	Лёгкое касание при нажатии Esc, Tab, Ctrl, Стоп или Enter.
+not connected	не подключено
+Update	Обновить
+[the shell closed. Tap Connect to open a new one.]	[оболочка закрыта. Нажмите Подключить, чтобы открыть новую.]
+Name	Название
+Command	Команда
+Commands	Команды
+Swipe in from the right for quick commands.	Проведите от правого края, чтобы открыть быстрые команды.
+Settings	Настройки
+Same as phone	Как в телефоне
+Check the headset is awake, on the same Wi-Fi, and Developer Mode is on.	Проверьте, что шлем не спит, подключён к той же Wi-Fi сети и включён режим разработчика.
+Framenal {0} - a shell on your Steam Frame over SSH.	Framenal {0}: оболочка на вашем Steam Frame по SSH.
+Framenal for Android {0} is out. Tap Update to download it.	Вышел Framenal для Android {0}. Нажмите Обновить, чтобы скачать.
+Couldn't read the quick commands: {0}	Не удалось прочитать быстрые команды: {0}
+Tap again: {0}	Нажмите ещё раз: {0}
+Couldn't save the quick commands: {0}	Не удалось сохранить быстрые команды: {0}
+Framenal for Android {0}	Framenal для Android {0}
+Couldn't open a shell: {0}	Не удалось открыть оболочку: {0}
+Shell open on {0}	Оболочка открыта на {0}
+Copy screen	Копировать экран
+Type here (sent as you type)	Печатайте здесь (отправляется по мере ввода)
+Ctrl: tap it, then a letter, for Ctrl+that letter (Ctrl+D ends the shell)	Ctrl: нажмите, затем букву, чтобы получить Ctrl+буква (Ctrl+D закрывает оболочку)
+Esc: the Escape key (leaves menus, vim's insert mode)	Esc: клавиша Escape (выход из меню, из режима вставки vim)
+Tab: finishes the name you're typing	Tab: дописывает имя, которое вы вводите
+Stop: sends Ctrl+C, which cancels the command that's running	Стоп: отправляет Ctrl+C, что отменяет выполняемую команду
+Enter: sends the line	Enter: отправляет строку
+Type a line, Enter sends it	Введите строку, Enter отправит её
+Stop sends Ctrl+C to the headset. It cancels the command that's running now (a download, a loop, an install). The shell stays connected.	Стоп отправляет Ctrl+C на шлем. Это отменяет команду, которая выполняется сейчас (загрузку, цикл, установку). Оболочка остаётся подключённой.
+STOP IT	ОСТАНОВИТЬ
+Name or IP address	Имя или IP-адрес
+Headset password	Пароль шлема
+Check the headset is awake and on the same Wi-Fi, then tap Search. If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's list of devices.	Проверьте, что шлем не спит и подключён к той же Wi-Fi сети, затем нажмите Найти. Если он всё равно не находится, введите его IP-адрес: он есть в настройках Wi-Fi шлема или в списке устройств вашего роутера.
+Check Developer Mode is on (previous step), then tap Search again.	Проверьте, что режим разработчика включён (предыдущий шаг), затем снова нажмите Найти.
+Already paired: this phone logs in to the headset without a password.	Уже сопряжено: этот телефон входит на шлем без пароля.
+Pairing...	Сопряжение...
+Done: this phone now logs in without a password.	Готово: теперь этот телефон входит без пароля.
+The headset said the password is wrong. Check it on the headset (Developer > Set User Password) and try again.	Шлем сообщил, что пароль неверный. Проверьте его на шлеме (Разработчик > Задать пароль пользователя) и попробуйте снова.
+PAIR	СОПРЯЧЬ
+{0} setup	Настройка {0}
+Step {0} of {1}: {2}	Шаг {0} из {1}: {2}
+All set. This phone logs in to the headset at {0} without a password.\n\nTap a quick command or type your own. You can run setup again from the Setup button.	Всё готово. Этот телефон входит на шлем по адресу {0} без пароля.\n\nНажмите быструю команду или введите свою. Настройку можно запустить снова кнопкой Настройка.
+"{0}" doesn't look like a host name or IP address, like frame.local or 192.168.1.50.	«{0}» не похоже на имя хоста или IP-адрес, например frame.local или 192.168.1.50.
+Found {0}. SSH is answering.	Найден {0}. SSH отвечает.
+Found {0} headsets. Tap the one to set up:	Найдено шлемов: {0}. Нажмите тот, который нужно настроить:
+Setting up {0} at {1}.	Настраиваю {0} по адресу {1}.
+Found {0}, but it isn't accepting SSH connections.	Найден {0}, но он не принимает SSH-подключения.
+the headset at {0}	шлем по адресу {0}
+{0} at {1}	{0} по адресу {1}
+That didn't work: {0}	Не получилось: {0}
+Framenal sends commands to your Steam Frame's Linux terminal over SSH, a secure remote login. This connects this phone to the headset. It takes a couple of minutes:	Framenal отправляет команды в Linux-терминал вашего Steam Frame по SSH — защищённому удалённому входу. Здесь этот телефон подключается к шлему. Это займёт пару минут:
+1. Turn on Developer Mode on the headset\n2. Find the headset on your Wi-Fi\n3. Pair this phone with the headset password	1. Включить режим разработчика на шлеме\n2. Найти шлем в вашей Wi-Fi сети\n3. Сопрячь этот телефон с помощью пароля шлема
+1. Open Steam Settings (the cog) > System.\n\n2. Turn on Enable Developer Mode. This allows SSH, adb and remote desktop.	1. Откройте Настройки Steam (шестерёнка) > Система.\n\n2. Включите режим разработчика. Это разрешает SSH, adb и удалённый рабочий стол.
+3. In the list on the left, scroll down to Developer. On that page, choose Set User Password.\n\n4. Pick a password and remember it. You'll type it once in a later step.	3. В списке слева прокрутите вниз до раздела Разработчик. На этой странице выберите Задать пароль пользователя.\n\n4. Придумайте пароль и запомните его. Вы введёте его один раз на следующем шаге.
+Show me how (Valve's guide, with pictures)	Покажите как (руководство Valve с картинками)
+Make sure the headset is on and on the same Wi-Fi as this phone. Its network name is "frame" unless you changed it in Steam Settings > System > Hostname.	Убедитесь, что шлем включён и подключён к той же Wi-Fi сети, что и этот телефон. Его сетевое имя — «frame», если вы не меняли его в Настройки Steam > Система > Имя хоста.
+Checking whether this phone can already log in...	Проверяю, может ли этот телефон уже войти...
+Type the headset password you set in step 2 and tap Pair. It's used once to add this phone's own key to the headset, and it's never stored. After that, the phone logs in with the key.	Введите пароль шлема, заданный на шаге 2, и нажмите Сопрячь. Он используется один раз, чтобы добавить собственный ключ этого телефона на шлем, и никогда не сохраняется. После этого телефон входит по ключу.
+Close	Закрыть
+Pair this phone	Сопряжение телефона
+The headset's identity changed since last time. If you reset or replaced it, delete {0} from {1} (or clear the app's data) and connect again.	Идентификатор шлема изменился с прошлого раза. Если вы сбросили или заменили его, удалите {0} из {1} (или очистите данные приложения) и подключитесь снова.
+Couldn't add the key on the headset: {0}	Не удалось добавить ключ на шлем: {0}
+While the shell on the headset is open	Пока открыта оболочка на шлеме
+connecting...	подключение...
+needs pairing	нужно сопряжение
+Save	Сохранить
