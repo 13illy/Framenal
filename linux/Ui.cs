@@ -23,7 +23,6 @@ namespace Framenal
         public static readonly Color Amber = Color.FromRgb(232, 184, 74);
         public static readonly Color AmberHover = Color.FromRgb(243, 200, 100);
         public static readonly Color AmberDown = Color.FromRgb(204, 158, 56);
-        public static readonly Color AmberOff = Color.FromRgb(92, 76, 40);
         public static readonly Color Line = Color.FromRgb(68, 64, 56);
         public static readonly Color LineAccent = Color.FromRgb(122, 94, 38);
         public static readonly Color ButtonBorder = Color.FromRgb(96, 80, 48);
@@ -250,9 +249,10 @@ namespace Framenal
         {
             bool enabled = IsEffectivelyEnabled;
             Color fill, border, fg;
-            if (Primary)
+            // A disabled primary button is drawn as a plain outline, so it reads as "not yet", not as a dim amber button.
+            if (Primary && enabled)
             {
-                fill = !enabled ? Ui.AmberOff : down ? Ui.AmberDown : hover ? Ui.AmberHover : Ui.Amber;
+                fill = down ? Ui.AmberDown : hover ? Ui.AmberHover : Ui.Amber;
                 border = fill;
                 fg = Ui.Bg;
             }

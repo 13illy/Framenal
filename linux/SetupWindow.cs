@@ -195,6 +195,34 @@ namespace Framenal
             return l;
         }
 
+        // A list with a hanging indent, so wrapped lines line up with the text, not the number or dash.
+        // Takes the same English block as Para (one translation key per list), translates it, then splits it
+        // into items and draws the numbers or dashes itself.
+        void List(bool numbered, string block, Color color, int gapAfter)
+        {
+            const double Indent = 26;
+            var items = L.ListItems(L.T(block));
+            for (int i = 0; i < items.Length; i++)
+            {
+                var marker = new TextBlock
+                {
+                    Text = numbered ? (i + 1) + "." : "-",
+                    Width = Indent,
+                    Foreground = Ui.B(numbered ? Ui.Amber : color),
+                };
+                DockPanel.SetDock(marker, Dock.Left);
+                var row = new DockPanel
+                {
+                    MaxWidth = TextW,
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    Margin = new Thickness(0, 0, 0, i == items.Length - 1 ? gapAfter : 8),
+                };
+                row.Children.Add(marker);
+                row.Children.Add(new TextBlock { Text = items[i], TextWrapping = TextWrapping.Wrap, Foreground = Ui.B(color) });
+                content.Children.Add(row);
+            }
+        }
+
         TextBlock Status()
         {
             var l = new TextBlock
@@ -246,7 +274,7 @@ namespace Framenal
             Heading("Set up Framenal");
             Para("Framenal sends commands to your Steam Frame's Linux terminal over SSH, a secure remote login. " +
                  "This connects this computer to the headset. It takes a couple of minutes:", Ui.Text, 12);
-            Para("  1. Turn on Developer Mode on the headset\n" +
+            List(true, "  1. Turn on Developer Mode on the headset\n" +
                  "  2. Find the headset on your network\n" +
                  "  3. Set up SSH on this computer\n" +
                  "  4. Let this computer log in without typing a password", Ui.Muted, 20);
@@ -263,7 +291,7 @@ namespace Framenal
         {
             Heading("Turn on Developer Mode");
             Para("On the headset, do this once:", Ui.Text, 12);
-            Para("1. Open Steam Settings > System.\n\n" +
+            List(true, "1. Open Steam Settings > System.\n\n" +
                  "2. Turn on Developer Mode. This allows SSH, adb and remote desktop.\n\n" +
                  "3. In the list on the left, scroll down to Developer. Near the bottom of that page, choose Set User Password.\n\n" +
                  "4. Pick a password and remember it. You'll type it once in a later step, and the headset asks for it when a command uses sudo.",
@@ -345,6 +373,42 @@ namespace Framenal
             findStatus2.IsVisible = false;
             findHint.IsVisible = false;
 
+            foreach (var b in picks) content.Children.Remove(b);
+            picks.Clear();
+            bool everyFrame = input.Equals("frame.local", StringComparison.OrdinalIgnoreCase) || input.Equals("frame", StringComparison.OrdinalIgnoreCase);
+            OffThread(() => everyFrame ? Ssh.FindFrames() : new List<FindResult>(), all =>
+            {
+                if (seq != searchSeq) return;
+                if (all != null && all.Count > 1)
+                {
+                    // More than one Frame on this network: pick the one to set up.
+                    Set(findStatus1, "ok", L.F("Found {0} headsets. Click the one to set up:", all.Count));
+                    int at = content.Children.IndexOf(findStatus1);
+                    foreach (var f in all)
+                    {
+                        var r = f;
+                        var b = new FlatButton(r.Name + "   " + r.Ip, false) { Margin = new Thickness(0, 0, 0, 6), HorizontalAlignment = HorizontalAlignment.Left };
+                        b.Click += delegate
+                        {
+                            foreach (var other in picks) { other.Primary = other == b; other.InvalidateVisual(); }
+                            Set(findStatus2, "ok", L.F("Setting up {0} (SSH is answering)", r.Name));
+                            hostName = r.Name;
+                            found = true;
+                            UpdateNav();
+                        };
+                        picks.Add(b);
+                        content.Children.Insert(at + picks.Count, b);
+                    }
+                    return;
+                }
+                SearchOne(input, names, seq);
+            });
+        }
+
+        readonly List<FlatButton> picks = new List<FlatButton>(); // the headsets to choose from, when the search finds several
+
+        void SearchOne(string input, List<string> names, int seq)
+        {
             OffThread(() => Ssh.FindHost(names), r =>
             {
                 if (seq != searchSeq) return;
@@ -374,7 +438,7 @@ namespace Framenal
         {
             Heading("Set up SSH on this computer");
             Para("This step:", Ui.Text, 6);
-            Para(L.F("- checks that the SSH client (OpenSSH) is installed\n\n" +
+            List(false, L.F("- checks that the SSH client (OpenSSH) is installed\n\n" +
                  "- creates an SSH key for this computer if it doesn't have one. The key is how the headset recognises this computer, " +
                  "so it doesn't ask for the password every time.\n\n" +
                  "- adds a shortcut called \"frame\" to your SSH settings (~/.ssh/config), pointing at {0}. The old file is backed up first.", "steamos@" + hostName), Ui.Muted, 14);
@@ -529,7 +593,7 @@ finish 31 ""That didn't work (exit code $code). Check the password and try again
             Set(Status(), "ok", "This computer logs in without a password");
             content.Children.Add(new Border { Height = 10 });
             Para("Using Framenal:", Ui.Text, 6);
-            Para("- Type a command at the bottom and press Enter. The output appears in the big box.\n\n" +
+            List(false, "- Type a command at the bottom and press Enter. The output appears in the big box.\n\n" +
                  "- Commands that need a real terminal (sudo, installers that ask questions, live programs like top) open in their own window by themselves. Ctrl+Enter forces a window; Ctrl+Shift+Enter forces running here.\n\n" +
                  "- If you're in another window when a long command finishes, Framenal pops up a notification. If the headset sleeps, it reconnects by itself.\n\n" +
                  "- Quick commands are on the right. Edit list adds your own.\n\n" +

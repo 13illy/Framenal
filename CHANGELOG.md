@@ -18,6 +18,12 @@ and Framenal shows them in its update prompt). The version number lives in VERSI
 - Add and Edit list now work inside Framenal: Add asks for a name and the command (with options for its own window and "ask first"), and Edit list opens the whole list in a window of its own. No more Notepad and Reload.
 - New Copy button next to Clear: copies the output you've selected, or all of it.
 - Framenal speaks Spanish, French, German, Portuguese, Russian, Chinese (Simplified), Japanese, Korean and Arabic. It follows your system language; the Language link under the quick commands changes it. Arabic lays the window out right to left. These are machine translations, so corrections from native speakers are very welcome (see lang/README.md).
+- More than one Steam Frame: every headset you connect to is remembered. The new ▾ next to HOST lists them; pick one to switch to it, add another, or forget one.
+- Setup's search finds every Frame on your network (a second one answers as frame-2), and lets you pick which to set up.
+- New Hide button: shows IP addresses and/or secrets (passwords, tokens, keys) in the output as blocks, handy for screen recording. Copy still gives the real text.
+- Setup: a greyed-out NEXT (or any main button you can't press yet) is now a plain outline, so it reads as "not yet" instead of a dim amber button.
+- Setup: the Developer Mode check box is amber, matching the rest of the wizard (Windows).
+- Setup: lists in the wizard share one style, and long lines wrap in line with the text.
 
 ## 1.2.0
 

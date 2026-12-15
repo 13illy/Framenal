@@ -79,6 +79,19 @@ namespace Framenal
             return new string('\n', lead) + to + new string('\n', trail);
         }
 
+        // Splits a list block ("1. a\n2. b" or "- a\n\n- b", already translated) into its items, without the
+        // numbers or dashes, for the setup wizard's lists that draw their own.
+        public static string[] ListItems(string block)
+        {
+            var items = new List<string>();
+            foreach (string line in (block ?? "").Split('\n'))
+            {
+                string t = System.Text.RegularExpressions.Regex.Replace(line.Trim(), @"^(?:[-•・*]|\d+[.)．、])\s*", "");
+                if (t.Length > 0) items.Add(t);
+            }
+            return items.ToArray();
+        }
+
         // T, then string.Format: L.F("Update to {0} available", v).
         public static string F(string en, params object[] args) { return string.Format(T(en), args); }
 
