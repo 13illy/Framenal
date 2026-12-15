@@ -229,7 +229,6 @@ Wheel buzz	Vibração da roda
 Key buzz	Vibração das teclas
 Off: prompts like sudo's Password: show dots, and password=… in a line shows ███.	Desligado: pedidos como o Password: do sudo mostram pontos, e password=… numa linha aparece como ███.
 Off: tokens and keys in a line (token=…, api_key=…) show as ███. Copy still gives the real text.	Desligado: tokens e chaves numa linha (token=…, api_key=…) aparecem como ███. Copiar ainda dá o texto real.
-Off: IP addresses show as ███, in the typing box and the address box. Handy for screen recording.	Desligado: endereços IP aparecem como ███, na caixa de digitação e na de endereço. Útil para gravar a tela.
 Shows where you are, like 3/12, on the wheel.	Mostra onde você está, como 3/12, na roda.
 A light tick for each step of the wheel.	Um toque leve a cada passo da roda.
 A light tap when you press Esc, Tab, Ctrl, Stop or Enter.	Um toque leve ao apertar Esc, Tab, Ctrl, Parar ou Enter.
