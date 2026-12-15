@@ -34,7 +34,7 @@ namespace Framenal
         protected AndroidApp(IntPtr javaReference, JniHandleOwnership transfer) : base(javaReference, transfer) { }
     }
 
-    [Activity(Label = "Framenal", Theme = "@style/Theme.AppCompat.NoActionBar", Icon = "@drawable/icon", MainLauncher = true,
+    [Activity(Label = "Framenal", Theme = "@style/Theme.Framenal", Icon = "@drawable/icon", MainLauncher = true,
         ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.UiMode | ConfigChanges.KeyboardHidden)]
     class MainActivity : AvaloniaMainActivity
     {

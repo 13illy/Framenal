@@ -1,76 +1,69 @@
-// The startup splash, in the promo video's "compliance wing" style: hazard stripes, the icon flickering on, FRAMENAL,
-// a crimson stamp, a deadpan status line, then a fade into the app (already loading underneath). About 2 seconds; a tap
-// skips it.
+// The startup splash: between two strips of hazard tape, the logo builds itself on black (the bracket draws in, the amber quarter pops up, the >_ prompt
+// blinks), then fades into the app, which is already loading underneath. About 1.4 seconds; a tap skips it.
 using System;
 using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input;
+using Avalonia.Controls.Shapes;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 
 namespace Framenal
 {
     class Splash : UserControl
     {
-        static readonly Color Crimson = Color.FromRgb(196, 30, 58);
-        const double End = 2.1, FadeTime = 0.3; // seconds
+        static readonly Color Crimson = Color.FromRgb(204, 34, 60);
+        const double End = 1.15, FadeTime = 0.3; // seconds
 
         readonly Panel root = new Panel();
-        readonly Grid cover;
-        readonly Image icon = new Image { Width = 112, Height = 112, Opacity = 0 };
-        readonly TextBlock name, tagline, facts, status;
-        readonly Border stamp;
-        readonly ScaleTransform stampScale = new ScaleTransform(1.6, 1.6);
+        readonly Panel cover;
+        // The logo, in the icon's own 256 x 256 units.
+        readonly Rectangle top = new Rectangle { Height = 22, Fill = Ui.B(Crimson) };
+        readonly Rectangle side = new Rectangle
+        {
+            Width = 22,
+            Fill = new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+                GradientStops = { new GradientStop(Crimson, 0), new GradientStop(Ui.Amber, 1) }
+            }
+        };
+        readonly Control topStripe = Stripes(VerticalAlignment.Top), bottomStripe = Stripes(VerticalAlignment.Bottom);
+        readonly ScaleTransform pop = new ScaleTransform(0, 0);
+        readonly TextBlock prompt, cursor;
         readonly Stopwatch clock = Stopwatch.StartNew();
         readonly DispatcherTimer timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
-        const string StatusText = "CONFIRMING SUBJECT IS SEATED... OK";
 
         public Splash(Control app)
         {
             Content = root;
             root.Children.Add(app);
 
-            using (var s = typeof(Splash).Assembly.GetManifestResourceStream("icon.png"))
-                if (s != null) icon.Source = new Bitmap(s);
-
-            name = Text("FRAMENAL", Ui.Text, 40, true, 10);
-            name.Opacity = 0;
-            stamp = new Border
+            var quarter = new Path
             {
-                BorderBrush = Ui.B(Crimson), BorderThickness = new Thickness(3), Padding = new Thickness(14, 4),
-                HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 14, 0, 0), Opacity = 0,
-                RenderTransform = new TransformGroup { Children = { stampScale, new RotateTransform(-2) } },
-                Child = Text(MainView.AppName == "Framenal" ? "FOR ANDROID" : "SIMULATED", Crimson, 20, true, 5)
+                Data = Geometry.Parse("M236,236 L118,236 A118,118 0 0 1 236,118 Z"), Fill = Ui.B(Ui.Amber),
+                RenderTransform = pop, RenderTransformOrigin = new RelativePoint(1, 1, RelativeUnit.Relative)
             };
-            tagline = Text("The easy remote SSH terminal for your Steam Frame. Now in your pocket.", Ui.Amber, 16, false, 0);
-            tagline.Margin = new Thickness(24, 18, 24, 0);
-            tagline.Opacity = 0;
-            facts = Text("ANDROID 7+ · PREVIEW " + AppVersion.Current + " · NO TERMUX REQUIRED", Ui.Dim, 10, false, 2);
-            facts.Margin = new Thickness(0, 18, 0, 0);
-            facts.Opacity = 0;
-            status = Text("", Ui.Muted, 11, false, 1);
-            status.Margin = new Thickness(0, 28, 0, 0);
-
-            var middle = new StackPanel
+            prompt = Glyph(">", 148);
+            cursor = Glyph("_", 180);
+            var logo = new Canvas { Width = 256, Height = 256, Children = { top, side, quarter, prompt, cursor } };
+            Canvas.SetLeft(top, 20); Canvas.SetTop(top, 20);
+            Canvas.SetLeft(side, 20); Canvas.SetTop(side, 20);
+            cover = new Panel
             {
-                VerticalAlignment = VerticalAlignment.Center,
-                Children = { icon, new Border { Height = 22 }, name, stamp, tagline, facts, status }
+                Background = Ui.B(Ui.Bg),
+                Children =
+                {
+                    topStripe, bottomStripe,
+                    new Viewbox { Width = 150, Height = 150, Child = logo, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+                }
             };
-            var top = Bar(Text("■ FRAMENAL // MOBILE COMPLIANCE WING", Ui.Amber, 10, true, 2), Text("TEST 00/04", Ui.Dim, 10, false, 2));
-            var bottom = Bar(Text("SUBJECT: YOU (SEATED)", Ui.Dim, 9, false, 2), Text("OBSERVATION IN PROGRESS", Ui.Dim, 9, false, 2));
-            cover = new Grid
-            {
-                Background = Ui.B(Ui.Bg), RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto,Auto"),
-                Children = { top, Stripes(), middle, Stripes(), bottom }
-            };
-            for (int i = 0; i < cover.Children.Count; i++) Grid.SetRow(cover.Children[i], i);
             root.Children.Add(cover);
 
-            cover.PointerPressed += delegate { Finish(); };
+            cover.PointerPressed += delegate { Done(); };
             timer.Tick += delegate { Step(clock.Elapsed.TotalSeconds); };
+            Step(0);
             timer.Start();
         }
 
@@ -78,43 +71,18 @@ namespace Framenal
         {
             base.OnAttachedToVisualTree(e);
             var t = TopLevel.GetTopLevel(this);
-            if (t != null && t.InsetsManager != null)
-            {
-                var p = t.InsetsManager.SafeAreaPadding; // keep the text clear of the system bars
-                cover.Children[0].Margin = new Thickness(16, p.Top + 14, 16, 8);
-                cover.Children[4].Margin = new Thickness(16, 8, 16, p.Bottom + 14);
-            }
+            if (t == null || t.InsetsManager == null) return;
+            var p = t.InsetsManager.SafeAreaPadding; // the stripes sit just inside the system bars
+            topStripe.Margin = new Thickness(0, p.Top + 18, 0, 0);
+            bottomStripe.Margin = new Thickness(0, 0, 0, p.Bottom + 18);
         }
 
-        static TextBlock Text(string s, Color c, double size, bool bold, double spacing)
-        {
-            return new TextBlock
-            {
-                Text = s, Foreground = Ui.B(c), FontFamily = Ui.Font, FontSize = size, LetterSpacing = spacing,
-                FontWeight = bold ? FontWeight.Bold : FontWeight.Normal, TextWrapping = TextWrapping.Wrap,
-                TextAlignment = TextAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center
-            };
-        }
-
-        static Control Bar(TextBlock left, TextBlock right)
-        {
-            left.TextWrapping = right.TextWrapping = TextWrapping.NoWrap;
-            left.TextTrimming = TextTrimming.CharacterEllipsis;
-            var d = new DockPanel { Margin = new Thickness(16, 14, 16, 8) };
-            DockPanel.SetDock(right, Dock.Right);
-            right.Margin = new Thickness(12, 0, 0, 0);
-            left.HorizontalAlignment = HorizontalAlignment.Left;
-            d.Children.Add(right);
-            d.Children.Add(left);
-            return d;
-        }
-
-        // A strip of slanted amber dashes, like the tape on the promo's frame.
-        static Control Stripes()
+        // A strip of slanted amber dashes, like hazard tape.
+        static Control Stripes(VerticalAlignment where)
         {
             return new Border
             {
-                Height = 6,
+                Height = 6, VerticalAlignment = where, Margin = new Thickness(0, 36),
                 Background = new LinearGradientBrush
                 {
                     StartPoint = new RelativePoint(0, 0, RelativeUnit.Absolute), EndPoint = new RelativePoint(20, 8, RelativeUnit.Absolute),
@@ -128,25 +96,30 @@ namespace Framenal
             };
         }
 
+        static TextBlock Glyph(string s, double left)
+        {
+            var t = new TextBlock { Text = s, FontFamily = Ui.Font, FontWeight = FontWeight.Bold, FontSize = 64, Foreground = Ui.B(Ui.Bg), Opacity = 0 };
+            Canvas.SetLeft(t, left);
+            Canvas.SetTop(t, 138);
+            return t;
+        }
+
         static double Ramp(double t, double from, double length) { return Math.Max(0, Math.Min(1, (t - from) / length)); }
+        static double EaseOut(double x) { return 1 - (1 - x) * (1 - x) * (1 - x); }
 
         void Step(double t)
         {
-            // The icon flickers on like a tired fluorescent tube.
-            icon.Opacity = t < 0.1 ? 0 : t < 0.16 ? 1 : t < 0.22 ? 0.15 : t < 0.27 ? 0.9 : t < 0.31 ? 0.3 : 1;
-            name.Opacity = Ramp(t, 0.35, 0.2);
-            double s = Ramp(t, 0.7, 0.12); // the stamp slams down
-            stamp.Opacity = s;
-            stampScale.ScaleX = stampScale.ScaleY = 1.6 - 0.6 * s;
-            tagline.Opacity = Ramp(t, 0.95, 0.25);
-            facts.Opacity = Ramp(t, 1.1, 0.25);
-            int typed = (int)(StatusText.Length * Ramp(t, 1.2, 0.6));
-            status.Text = StatusText.Substring(0, typed) + (typed < StatusText.Length && (int)(t * 8) % 2 == 0 ? "_" : "");
+            // The bracket draws in from its corner.
+            top.Width = side.Height = 216 * EaseOut(Ramp(t, 0.05, 0.3));
+            // The quarter pops up from the bottom-right corner, overshooting a little.
+            double q = Ramp(t, 0.3, 0.25);
+            pop.ScaleX = pop.ScaleY = q < 0.8 ? 1.08 * EaseOut(q / 0.8) : 1.08 - 0.08 * (q - 0.8) / 0.2;
+            // Then the prompt, with a blinking cursor.
+            prompt.Opacity = t >= 0.6 ? 1 : 0;
+            cursor.Opacity = t >= 0.7 && (int)((t - 0.7) / 0.15) % 2 == 0 ? 1 : 0;
             cover.Opacity = 1 - Ramp(t, End, FadeTime);
             if (t >= End + FadeTime) Done();
         }
-
-        void Finish() { if (clock.Elapsed.TotalSeconds < End) { timer.Stop(); cover.Opacity = 0; Done(); } }
 
         void Done()
         {
