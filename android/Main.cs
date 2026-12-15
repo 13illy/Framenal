@@ -616,25 +616,36 @@ namespace Framenal
 
         void MaskHost() { hostBox.PasswordChar = Prefs.ShowIps ? '\0' : '\u2588'; }
 
-        // The cog: settings as phone-style rows (a short title, a line under it, a switch on the right; tap anywhere on the
+        // The cog: settings as phone-style rows (a short title, a line under it, a square box on the right; tap anywhere on the
         // row), in two groups. Saved straight away.
         void OpenSettings()
         {
             var page = new StackPanel { Margin = new Thickness(16, 8, 16, 24) };
             Control Row(string title, string sub, bool on, Action<bool> set)
             {
-                var sw = new ToggleSwitch { IsChecked = on, OnContent = "", OffContent = "", VerticalAlignment = VerticalAlignment.Center };
-                sw.IsCheckedChanged += delegate { set(sw.IsChecked == true); Prefs.Save(); terminal.PrefsChanged(); };
+                // A flat square box on the right (amber with a tick when on), not a round switch. Tap anywhere on the row.
+                bool state = on;
+                var tick = Ui.Label("\u2713", Ui.Bg, true, 18);
+                tick.HorizontalAlignment = HorizontalAlignment.Center;
+                tick.VerticalAlignment = VerticalAlignment.Center;
+                var box = new Border { Width = 28, Height = 28, BorderThickness = new Thickness(2), VerticalAlignment = VerticalAlignment.Center,
+                                       Margin = new Thickness(12, 0, 0, 0), Child = tick };
+                Action show = delegate
+                {
+                    box.Background = state ? Ui.B(Ui.Amber) : Brushes.Transparent;
+                    box.BorderBrush = Ui.B(state ? Ui.Amber : Ui.Muted);
+                    tick.IsVisible = state;
+                };
+                show();
                 var subText = Ui.Label(sub, Ui.Muted, false, 12);
                 subText.TextWrapping = TextWrapping.Wrap;
                 var text = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center,
                                             Children = { Ui.Label(title, Ui.Text, true, Ui.TitleSize), subText } };
                 var row = new DockPanel { MinHeight = 64, Background = Brushes.Transparent };
-                DockPanel.SetDock(sw, Dock.Right);
-                sw.Margin = new Thickness(12, 0, 0, 0);
-                row.Children.Add(sw);
+                DockPanel.SetDock(box, Dock.Right);
+                row.Children.Add(box);
                 row.Children.Add(text);
-                row.Tapped += delegate(object s, TappedEventArgs e) { if (!(e.Source is Visual v && sw.IsVisualAncestorOf(v)) && e.Source != sw) sw.IsChecked = sw.IsChecked != true; };
+                row.Tapped += delegate { state = !state; show(); set(state); Prefs.Save(); terminal.PrefsChanged(); };
                 return new Border { BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(0, 8), Child = row };
             }
             TextBlock Group(string name)
@@ -661,12 +672,6 @@ namespace Framenal
             var ver = Ui.Label("Framenal for Android " + AppVersion.Current, Ui.Dim, false, 12);
             ver.Margin = new Thickness(0, 24, 0, 0);
             page.Children.Add(ver);
-            page.Resources["ToggleSwitchFillOn"] = Ui.B(Ui.Amber);
-            page.Resources["ToggleSwitchFillOnPointerOver"] = Ui.B(Ui.AmberHover);
-            page.Resources["ToggleSwitchFillOnPressed"] = Ui.B(Ui.AmberDown);
-            page.Resources["ToggleSwitchKnobFillOn"] = Ui.B(Ui.Bg);
-            page.Resources["ToggleSwitchKnobFillOnPointerOver"] = Ui.B(Ui.Bg);
-            page.Resources["ToggleSwitchKnobFillOnPressed"] = Ui.B(Ui.Bg);
             settingsPage = new ScrollViewer { Content = page, Background = Ui.B(Ui.Bg) };
             Content = settingsPage;
         }
