@@ -1,8 +1,0 @@
-<Project>
-  <!-- Keep the Android builds under build\Framenal.Android and build\Framenal.Android.Tests (ignored by git). -->
-  <PropertyGroup>
-    <SimSuffix Condition="'$(FramenalSim)' == 'true'">.Sim</SimSuffix>
-    <BaseOutputPath>$(MSBuildThisFileDirectory)..\build\$(MSBuildProjectName)$(SimSuffix)\bin\</BaseOutputPath>
-    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)..\build\$(MSBuildProjectName)$(SimSuffix)\obj\</BaseIntermediateOutputPath>
-  </PropertyGroup>
-</Project>

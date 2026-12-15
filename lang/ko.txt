@@ -229,6 +229,7 @@ Wheel buzz	휠 진동
 Key buzz	키 진동
 Off: prompts like sudo's Password: show dots, and password=… in a line shows ███.	끄면: sudo의 Password: 같은 입력은 점으로 보이고, 줄 안의 password=…는 ███로 보입니다.
 Off: tokens and keys in a line (token=…, api_key=…) show as ███. Copy still gives the real text.	끄면: 줄 안의 토큰과 키(token=…, api_key=…)가 ███로 보입니다. 복사하면 실제 텍스트가 복사됩니다.
+Off: IP addresses show as ███, in the typing box and the address box. Handy for screen recording.	끄면: IP 주소가 입력 상자와 주소 상자에서 ███로 보입니다. 화면 녹화할 때 편합니다.
 Shows where you are, like 3/12, on the wheel.	휠에 현재 위치를 3/12처럼 표시합니다.
 A light tick for each step of the wheel.	휠을 한 칸 돌릴 때마다 가볍게 진동합니다.
 A light tap when you press Esc, Tab, Ctrl, Stop or Enter.	Esc, Tab, Ctrl, 중지, Enter를 누르면 가볍게 진동합니다.
@@ -308,7 +309,6 @@ SSH is set up on this PC	이 PC에서는 SSH 기능이 설정되어 있습니다
 SSH is set up on this computer	이 컴퓨터에서는 SSH 기능이 설정되어 있습니다
 This PC logs in without a password	이 PC는 비밀번호 없이 자동으로 로그인됩니다
 This computer logs in without a password	이 컴퓨터는 비밀번호 없이 자동으로 로그인됩니다
-Up and down wheel	위/아래 스크롤 휠
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-15, then corrected by hand (headset, Frame, du/tu). Needs a review by a native speaker.
 Found {0} headsets. Click the one to set up:	헤드셋 {0}대를 찾았습니다. 설정할 헤드셋을 클릭하세요:
@@ -322,7 +322,6 @@ Your headsets: switch to another Frame, add one, or forget one.	내 헤드셋: �
 switched to {0}	{0}(으)로 전환됨
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
-A light tap when you press a key, button or switch.	키, 버튼 또는 스위치를 누를 때 느껴지는 가벼운 촉감.
 Check for updates when Framenal opens	Framenal이 열릴 때 업데이트 사항이 있는지 확인하세요
 Forget	지우기
 Framenal restarts in the language you pick.	Framenal은 사용자가 선택한 언어로 다시 시작됩니다.
