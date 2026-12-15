@@ -324,3 +324,18 @@ switched to {0}	mudou para {0}
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
 A light tap when you press a key, button or switch.	Um leve clique quando se pressiona uma tecla, um botão ou um interruptor.
+Check for updates when Framenal opens	Verifique se há atualizações quando a Framenal for aberta
+Forget	Esquecer
+Framenal restarts in the language you pick.	O Framenal é reiniciado no idioma que você selecionou.
+Headsets	Headsets
+Hide IP addresses or secrets in the output, for screen recording. Ctrl+C still copies the real text.	Oculte endereços IP ou informações confidenciais na saída, para gravação de tela. A combinação de teclas Ctrl+C continua a copiar o texto original.
+IP addresses show as ███ in the output and the HOST box, for screen recording. Ctrl+C still copies the real text.	Os endereços IP aparecem como ███ na saída e na caixa "HOST" durante a gravação da tela. A combinação de teclas Ctrl+C continua a copiar o texto real.
+In use	Em uso
+Its name in your list. Type to rename it.	O nome dele na sua lista. Digite para renomeá-lo.
+Looks for a newer version on GitHub. Clicking the version number checks any time.	Procure por uma versão mais recente no GitHub. Clicar no número da versão verifica a disponibilidade de atualizações a qualquer momento.
+No headsets yet. Each Frame that connects is added here.	Ainda não há fones de ouvido disponíveis. Cada dispositivo Frame que se conecta é adicionado aqui.
+Switch to this headset.	Mudar para este headset.
+Updates	Atualizações
+Use	Usar
+Your headsets, privacy, updates and language.	Seus fones de ouvido, privacidade, atualizações e idioma.
+password=…, token=… and api_key=… in the output show as ███.	password=…, token=… e api_key=… aparecem como ███ na saída.

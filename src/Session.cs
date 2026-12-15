@@ -136,7 +136,18 @@ namespace Framenal
             var list = Load(path);
             var old = list.FirstOrDefault(h => h[0] == address);
             list.RemoveAll(h => h[0] == address);
-            list.Insert(0, new[] { address, name ?? (old != null ? old[1] : address) });
+            // A name already given (by a rename, or an earlier hostname) stays; the hostname only fills in a missing one.
+            bool named = old != null && old[1] != old[0];
+            list.Insert(0, new[] { address, named ? old[1] : name ?? address });
+            Save(path, list);
+        }
+
+        // Settings: gives a headset the name shown in the list ("" puts the address back, so the hostname can fill it in).
+        public static void Rename(string path, string address, string name)
+        {
+            name = (name ?? "").Replace("\t", " ").Trim();
+            var list = Load(path);
+            foreach (var h in list) if (h[0] == address) h[1] = name.Length > 0 ? name : address;
             Save(path, list);
         }
 

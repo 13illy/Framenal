@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/logo-256.png" width="96" alt="Framenal logo"></p>
 
-<h1 align="center">Framenal</h1>
+<h1 align="center">Framenal: Easy remote SSH terminal for your Steam Frame</h1>
 
 Send commands to a Steam Frame's Linux terminal from Windows or Linux, over SSH.
 
@@ -61,7 +61,7 @@ Framenal checks for a newer release each time it opens. When one is out it shows
 **Update now**, which downloads the new installer, checks it against the release's SHA-256, and runs it.
 Updating keeps your settings and quick commands. **Later** asks again next time; **Skip this version**
 stays quiet until the version after. The version number under the quick commands checks by hand.
-To turn the automatic check off, add a line `updates=off` to `settings.txt` in the install folder
+To turn the automatic check off, switch off **Check for updates when Framenal opens** in Settings; that writes `updates=off` to `settings.txt` in the install folder
 (`~/.config/framenal` on Linux). On Linux, **Update now** replaces the copy that `install.sh` put in place and restarts it.
 
 ## What it changes on your PC
