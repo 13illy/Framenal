@@ -3,6 +3,8 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
@@ -22,7 +24,7 @@ namespace Framenal
         const int MaxOutputChars = 400000;
 
         // Header
-        FlatButton connectBtn, shellBtn, setupBtn;
+        FlatButton connectBtn, shellBtn, setupBtn, pickBtn;
         TextBox hostBox;
         Dot statusDot;
         TextBlock statusLabel;
@@ -32,7 +34,10 @@ namespace Framenal
         SelectableTextBlock output;
         StackPanel quickList;
         TextBox cmdBox;
-        FlatButton runBtn, stopBtn, copyBtn, clearBtn;
+        FlatButton runBtn, stopBtn, copyBtn, clearBtn, privacyBtn;
+        // The output as it really is, and as shown (IPs and secrets as blocks when hidden). Same length, so a position in
+        // one is the same position in the other and in the text block.
+        readonly StringBuilder realOut = new StringBuilder(), shownOut = new StringBuilder();
 
         SshRun run;  // the command running in the output pane, or null
         Settings settings;
@@ -40,6 +45,7 @@ namespace Framenal
 
         readonly string commandsFile;
         readonly string settingsFile;
+        readonly string headsetsFile;
 
         // Output arrives on background threads; it's queued and drawn in batches.
         readonly ConcurrentQueue<KeyValuePair<string, Color>> pending = new ConcurrentQueue<KeyValuePair<string, Color>>();
@@ -57,6 +63,7 @@ namespace Framenal
             var cfg = AppInfo.ConfigDir;
             commandsFile = Path.Combine(cfg, "commands.txt");
             settingsFile = Path.Combine(cfg, "settings.txt");
+            headsetsFile = Path.Combine(cfg, "headsets.txt");
 
             Title = "Framenal";
             Icon = AppInfo.Icon;
@@ -85,6 +92,9 @@ namespace Framenal
 
             settings = Settings.Load(settingsFile);
             hostBox.Text = settings.Host;
+            MaskHost();
+            pickBtn.IsVisible = Headsets.Load(headsetsFile).Count > 0;
+            privacyBtn.Text = settings.HideIps || settings.HideSecrets ? "Hidden" : "Hide";
             LoadQuickCommands();
 
             Opened += delegate
@@ -126,8 +136,12 @@ namespace Framenal
             hostLabel.Margin = new Thickness(12, 0, 6, 0);
             hostBox = Ui.MakeInput(Ui.UiSize);
             hostBox.Width = 130;
-            hostBox.Margin = new Thickness(0, 0, 14, 0);
+            hostBox.Margin = new Thickness(0, 0, 4, 0);
             ToolTip.SetTip(hostBox, "SSH host: 'frame' (from your SSH config), or steamos@<ip address>");
+            hostBox.TextChanged += delegate { MaskHost(); };
+            pickBtn = new FlatButton("\u25BE", false) { Margin = new Thickness(0, 0, 14, 0), MinWidth = 32 };
+            pickBtn.Click += delegate { PickHeadset(); };
+            ToolTip.SetTip(pickBtn, "Your headsets: switch to another Frame, add one, or forget one.");
 
             shellBtn = new FlatButton("Shell", false) { Margin = new Thickness(0, 0, 8, 0) };
             shellBtn.Click += delegate { OpenShell(); };
@@ -137,8 +151,8 @@ namespace Framenal
             setupBtn.Click += delegate { OpenSetup(); };
             ToolTip.SetTip(setupBtn, "Walk through connecting this computer to the headset (Developer Mode, SSH, password-free login).");
 
-            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,Auto,Auto,*,Auto,Auto,Auto,Auto") };
-            Control[] cells = { logo, title, statusDot, name, connectBtn, statusLabel, hostLabel, hostBox, shellBtn, setupBtn };
+            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,Auto,Auto,*,Auto,Auto,Auto,Auto,Auto") };
+            Control[] cells = { logo, title, statusDot, name, connectBtn, statusLabel, hostLabel, hostBox, pickBtn, shellBtn, setupBtn };
             for (int i = 0; i < cells.Length; i++)
             {
                 Grid.SetColumn(cells[i], i);
@@ -232,9 +246,12 @@ namespace Framenal
             ToolTip.SetTip(copyBtn, "Copy the selected output, or all of it if nothing is selected.");
             clearBtn = new FlatButton("Clear", false) { Margin = new Thickness(0, 0, 16, 0) };
             clearBtn.Click += delegate { ClearOutput(); };
+            privacyBtn = new FlatButton("Hidden", false) { Margin = new Thickness(0, 0, 8, 0) }; // sized for the longer label
+            privacyBtn.Click += delegate { PrivacyMenu(); };
+            ToolTip.SetTip(privacyBtn, "Hide IP addresses or secrets in the output, for screen recording. Copy still gives the real text.");
 
-            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto,Auto") };
-            Control[] cells = { prompt, cmdBox, runBtn, stopBtn, copyBtn, clearBtn };
+            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto,Auto,Auto") };
+            Control[] cells = { prompt, cmdBox, runBtn, stopBtn, privacyBtn, copyBtn, clearBtn };
             for (int i = 0; i < cells.Length; i++)
             {
                 Grid.SetColumn(cells[i], i);
@@ -387,6 +404,7 @@ namespace Framenal
             if (o.Status != null) SetStatus(o.Status, Ui.Of(o.StatusTone));
             if (o.Message != null) Append(o.Message, Ui.Of(o.MessageTone));
             if (o.Reachable.HasValue) lastReachable = o.Reachable;
+            if (r.Command == SshRun.TestCommand && code == 0) RememberHeadset(Host());
             if (o.RerunInWindow) RunCommand(r.Command, true);
             else if (o.Notify) NotifyIfBackground(r, code);
         }
@@ -501,7 +519,9 @@ namespace Framenal
 
         async void CopyOutput()
         {
-            string text = !string.IsNullOrEmpty(output.SelectedText) ? output.SelectedText : output.Inlines.Text;
+            // The real text, even where the output shows blocks.
+            int a = Math.Min(output.SelectionStart, output.SelectionEnd), b = Math.Max(output.SelectionStart, output.SelectionEnd);
+            string text = b > a && b <= realOut.Length ? realOut.ToString(a, b - a) : realOut.ToString();
             var top = TopLevel.GetTopLevel(this);
             if (string.IsNullOrEmpty(text) || top == null || top.Clipboard == null) return;
             try { await top.Clipboard.SetTextAsync(text); } catch { }
@@ -513,6 +533,7 @@ namespace Framenal
             while (pending.TryDequeue(out drop)) { }
             output.Inlines.Clear();
             outputChars = 0;
+            realOut.Length = shownOut.Length = 0;
         }
 
         // Safe from any thread.
@@ -529,9 +550,12 @@ namespace Framenal
             var inlines = output.Inlines;
             KeyValuePair<string, Color> item;
             bool any = false;
+            int lineStart = realOut.ToString().LastIndexOf('\n') + 1; // a secret can arrive split across chunks: re-check its line
             while (pending.TryDequeue(out item))
             {
                 any = true;
+                realOut.Append(item.Key);
+                shownOut.Append(item.Key);
                 Run last = inlines.Count > 0 ? inlines[inlines.Count - 1] as Run : null;
                 var lastBrush = last != null ? last.Foreground as SolidColorBrush : null;
                 if (last != null && lastBrush != null && lastBrush.Color == item.Value) last.Text += item.Key;
@@ -539,6 +563,7 @@ namespace Framenal
                 outputChars += item.Key.Length;
             }
             if (!any) return;
+            Remask(lineStart);
             // Keep memory and layout time bounded on very long sessions: drop the oldest output.
             if (outputChars > MaxOutputChars)
             {
@@ -550,6 +575,8 @@ namespace Framenal
                     if (len <= excess || first == null)
                     {
                         inlines.RemoveAt(0);
+                        realOut.Remove(0, len);
+                        shownOut.Remove(0, len);
                         outputChars -= len;
                         excess -= len;
                     }
@@ -559,12 +586,130 @@ namespace Framenal
                         int cut = first.Text.IndexOf('\n', excess);
                         cut = cut < 0 ? excess : cut + 1;
                         first.Text = first.Text.Substring(cut);
+                        realOut.Remove(0, cut);
+                        shownOut.Remove(0, cut);
                         outputChars -= cut;
                         excess = 0;
                     }
                 }
             }
             Dispatcher.UIThread.Post(delegate { outputScroll.ScrollToEnd(); }, DispatcherPriority.Background);
+        }
+
+        // Shows the output from position 'from' on with IPs and secrets hidden or not, as the settings say: the runs
+        // whose characters change get their text redone, so colours stay.
+        void Remask(int from)
+        {
+            if (from >= realOut.Length) return;
+            string want = Privacy.Mask(realOut.ToString(from, realOut.Length - from), settings.HideIps, settings.HideSecrets);
+            int lo = -1, hi = -1;
+            for (int i = 0; i < want.Length; i++)
+                if (want[i] != shownOut[from + i])
+                {
+                    shownOut[from + i] = want[i];
+                    if (lo < 0) lo = from + i;
+                    hi = from + i;
+                }
+            if (lo < 0) return;
+            int pos = 0;
+            foreach (var inline in output.Inlines)
+            {
+                var run = inline as Run;
+                int len = run != null && run.Text != null ? run.Text.Length : 0;
+                if (run != null && pos + len > lo && pos <= hi) run.Text = shownOut.ToString(pos, len);
+                pos += len;
+            }
+        }
+
+        void PrivacyMenu()
+        {
+            var menu = new MenuFlyout();
+            menu.Items.Add(Check("Hide IP addresses", settings.HideIps, delegate(bool v) { settings.HideIps = v; }));
+            menu.Items.Add(Check("Hide secrets (passwords, tokens, keys)", settings.HideSecrets, delegate(bool v) { settings.HideSecrets = v; }));
+            menu.ShowAt(privacyBtn);
+        }
+
+        MenuItem Check(string text, bool on, Action<bool> set)
+        {
+            var item = new MenuItem { Header = (on ? "\u2713  " : "     ") + text };
+            item.Click += delegate
+            {
+                set(!on);
+                SaveSettings();
+                Remask(0);
+                MaskHost();
+                privacyBtn.Text = settings.HideIps || settings.HideSecrets ? "Hidden" : "Hide";
+            };
+            return item;
+        }
+
+        void MaskHost()
+        {
+            string t = hostBox.Text ?? "";
+            hostBox.PasswordChar = settings != null && settings.HideIps && Privacy.Mask(t, true, false) != t ? Privacy.Block : '\0';
+        }
+
+        // ---------- more than one headset ----------
+
+        // After a good connection check: remember this headset (its address from the SSH settings, and its hostname).
+        void RememberHeadset(string host)
+        {
+            Task.Run(delegate
+            {
+                string address, name = null, said;
+                int port;
+                Ssh.ResolveTarget(host, out address, out port);
+                if (address == null) address = host;
+                try { if (Ssh.RunQuiet(Ssh.SshPath(), Ssh.BatchArgs(host, "hostname", 6), out said) == 0 && said.Length > 0) name = said.Split('\n')[0].Trim(); }
+                catch { }
+                Headsets.Remember(headsetsFile, address, name);
+                Dispatcher.UIThread.Post(delegate { pickBtn.IsVisible = true; });
+            });
+        }
+
+        // The \u25BE beside the host box: each remembered headset (pick one to switch the "frame" shortcut to it), add, forget.
+        void PickHeadset()
+        {
+            var menu = new MenuFlyout();
+            string current;
+            int port;
+            Ssh.ResolveTarget(Host(), out current, out port);
+            var list = Headsets.Load(headsetsFile);
+            foreach (var h in list)
+            {
+                string address = h[0];
+                string shown = settings.HideIps ? Privacy.Mask(address, true, false) : address;
+                var item = new MenuItem { Header = (address == current ? "\u2713  " : "     ") + h[1] + "   " + shown };
+                item.Click += delegate { SwitchHeadset(address); };
+                menu.Items.Add(item);
+            }
+            menu.Items.Add(new Separator());
+            var add = new MenuItem { Header = "+ Add another headset" };
+            add.Click += delegate { OpenSetup(); };
+            menu.Items.Add(add);
+            if (current != null && list.Any(h => h[0] == current))
+            {
+                var forget = new MenuItem { Header = "Forget this headset" };
+                forget.Click += delegate
+                {
+                    Headsets.Forget(headsetsFile, current);
+                    pickBtn.IsVisible = Headsets.Load(headsetsFile).Count > 0;
+                };
+                menu.Items.Add(forget);
+            }
+            menu.ShowAt(pickBtn);
+        }
+
+        // Points the "frame" shortcut in ~/.ssh/config at another headset (as setup does), then checks the connection.
+        void SwitchHeadset(string address)
+        {
+            if (!Ssh.IsSafeHost(address)) return;
+            try { Ssh.WriteSshConfig(Path.Combine(Ssh.SshDir, "config"), address); }
+            catch (Exception ex) { Append("Couldn't update the SSH settings: " + ex.Message + "\n", Ui.ErrText); return; }
+            hostBox.Text = Ssh.Alias;
+            SaveSettings();
+            Append("\n--- switched to " + (settings.HideIps ? Privacy.Mask(address, true, false) : address) + " ---\n", Ui.Muted);
+            TestConnection();
         }
     }
 }
