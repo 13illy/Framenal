@@ -229,6 +229,7 @@ Wheel buzz	Vibration beim Rad
 Key buzz	Vibration bei Tasten
 Off: prompts like sudo's Password: show dots, and password=… in a line shows ███.	Aus: Abfragen wie Password: von sudo zeigen Punkte, und password=… in einer Zeile erscheint als ███.
 Off: tokens and keys in a line (token=…, api_key=…) show as ███. Copy still gives the real text.	Aus: Tokens und Schlüssel in einer Zeile (token=…, api_key=…) erscheinen als ███. Kopieren liefert trotzdem den echten Text.
+Off: IP addresses show as ███, in the typing box and the address box. Handy for screen recording.	Aus: IP-Adressen erscheinen als ███, im Eingabefeld und im Adressfeld. Praktisch für Bildschirmaufnahmen.
 Shows where you are, like 3/12, on the wheel.	Zeigt auf dem Rad, wo du bist, etwa 3/12.
 A light tick for each step of the wheel.	Ein leichtes Ticken bei jedem Schritt des Rads.
 A light tap when you press Esc, Tab, Ctrl, Stop or Enter.	Ein leichtes Tippen, wenn du Esc, Tab, Strg, Stopp oder Enter drückst.
@@ -308,7 +309,6 @@ SSH is set up on this PC	SSH ist auf diesem Computer eingerichtet
 SSH is set up on this computer	SSH ist auf diesem Computer eingerichtet
 This PC logs in without a password	Dieser Computer meldet sich ohne Passwort an
 This computer logs in without a password	Dieser Computer meldet sich ohne Passwort an
-Up and down wheel	Scrollrad (hoch/runter)
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-15, then corrected by hand (headset, Frame, du/tu). Needs a review by a native speaker.
 Found {0} headsets. Click the one to set up:	{0} Headsets gefunden. Klicke auf das, das du einrichten willst:
@@ -322,7 +322,6 @@ Your headsets: switch to another Frame, add one, or forget one.	Deine Headsets: 
 switched to {0}	zu {0} gewechselt
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
-A light tap when you press a key, button or switch.	Ein leichtes Klicken, wenn man eine Taste, einen Knopf oder einen Schalter betätigt.
 Check for updates when Framenal opens	Überprüfen Sie bei der Ersteinrichtung von Framenal, ob Updates verfügbar sind
 Forget	Vergessen
 Framenal restarts in the language you pick.	Framenal wird in der von Ihnen gewählten Sprache neu gestartet.

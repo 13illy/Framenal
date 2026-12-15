@@ -229,6 +229,7 @@ Wheel buzz	Vibración de la rueda
 Key buzz	Vibración de las teclas
 Off: prompts like sudo's Password: show dots, and password=… in a line shows ███.	Desactivado: preguntas como Password: de sudo muestran puntos, y password=… en una línea se ve como ███.
 Off: tokens and keys in a line (token=…, api_key=…) show as ███. Copy still gives the real text.	Desactivado: los tokens y claves de una línea (token=…, api_key=…) se ven como ███. Copiar sigue dando el texto real.
+Off: IP addresses show as ███, in the typing box and the address box. Handy for screen recording.	Desactivado: las direcciones IP se ven como ███, en el cuadro de escritura y en el de la dirección. Útil para grabar la pantalla.
 Shows where you are, like 3/12, on the wheel.	Muestra dónde estás, como 3/12, en la rueda.
 A light tick for each step of the wheel.	Un toque suave por cada paso de la rueda.
 A light tap when you press Esc, Tab, Ctrl, Stop or Enter.	Un toque suave al pulsar Esc, Tab, Ctrl, Detener o Intro.
@@ -308,7 +309,6 @@ SSH is set up on this PC	SSH está configurado en esta computadora
 SSH is set up on this computer	SSH está configurado en esta computadora
 This PC logs in without a password	Esta computadora se conecta sin necesidad de contraseña
 This computer logs in without a password	Esta computadora se conecta sin necesidad de una contraseña
-Up and down wheel	Rueda arriba/abajo
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-15, then corrected by hand (headset, Frame, du/tu). Needs a review by a native speaker.
 Found {0} headsets. Click the one to set up:	Se encontraron {0} visores. Haz clic en el que quieras configurar:
@@ -322,7 +322,6 @@ Your headsets: switch to another Frame, add one, or forget one.	Tus visores: cam
 switched to {0}	cambiado a {0}
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
-A light tap when you press a key, button or switch.	Un ligero clic al presionar una tecla, un botón o un interruptor.
 Check for updates when Framenal opens	Verifique si hay actualizaciones cuando Framenal se abra
 Forget	Olvidar
 Framenal restarts in the language you pick.	Framenal se reinicia en el idioma que haya seleccionado.

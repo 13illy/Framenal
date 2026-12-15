@@ -229,6 +229,7 @@ Wheel buzz	اهتزاز العجلة
 Key buzz	اهتزاز المفاتيح
 Off: prompts like sudo's Password: show dots, and password=… in a line shows ███.	عند الإيقاف: تظهر طلبات مثل Password: من sudo نقاطًا، ويظهر password=… في السطر هكذا ███.
 Off: tokens and keys in a line (token=…, api_key=…) show as ███. Copy still gives the real text.	عند الإيقاف: تظهر الرموز والمفاتيح في السطر (token=…، api_key=…) هكذا ███. النسخ يعطي النص الحقيقي.
+Off: IP addresses show as ███, in the typing box and the address box. Handy for screen recording.	عند الإيقاف: تظهر عناوين IP هكذا ███ في مربع الكتابة ومربع العنوان. مفيد لتسجيل الشاشة.
 Shows where you are, like 3/12, on the wheel.	يُظهر موضعك على العجلة، مثل 3/12.
 A light tick for each step of the wheel.	نقرة خفيفة مع كل خطوة للعجلة.
 A light tap when you press Esc, Tab, Ctrl, Stop or Enter.	نقرة خفيفة عند الضغط على Esc أو Tab أو Ctrl أو إيقاف أو Enter.
@@ -308,7 +309,6 @@ SSH is set up on this PC	تم تفعيل بروتوكول SSH على هذا ال
 SSH is set up on this computer	تم تفعيل بروتوكول SSH على هذا الجهاز
 This PC logs in without a password	يقوم هذا الكمبيوتر بتسجيل الدخول دون الحاجة إلى كلمة مرور
 This computer logs in without a password	يقوم هذا الكمبيوتر بتسجيل الدخول دون الحاجة إلى كلمة مرور
-Up and down wheel	عجلة تمرير للأعلى والأسفل
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-15, then corrected by hand (headset, Frame, du/tu). Needs a review by a native speaker.
 Found {0} headsets. Click the one to set up:	تم العثور على {0} من سماعات الرأس. انقر على التي تريد إعدادها:
@@ -322,7 +322,6 @@ Your headsets: switch to another Frame, add one, or forget one.	سماعات ا�
 switched to {0}	تم التبديل إلى {0}
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
-A light tap when you press a key, button or switch.	لمسة خفيفة تصاحب الضغط على مفتاح أو زر أو مقبض.
 Check for updates when Framenal opens	تحقق من وجود تحديثات عند فتح برنامج Framenal
 Forget	نسيان
 Framenal restarts in the language you pick.	يبدأ تطبيق Framenal العمل باللغة التي تختارها.

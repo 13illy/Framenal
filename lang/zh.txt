@@ -229,6 +229,7 @@ Wheel buzz	滚轮振动
 Key buzz	按键振动
 Off: prompts like sudo's Password: show dots, and password=… in a line shows ███.	关闭时：sudo 的 Password: 等提示显示为圆点，行中的 password=… 显示为 ███。
 Off: tokens and keys in a line (token=…, api_key=…) show as ███. Copy still gives the real text.	关闭时：行中的令牌和密钥（token=…、api_key=…）显示为 ███。复制时仍得到真实文本。
+Off: IP addresses show as ███, in the typing box and the address box. Handy for screen recording.	关闭时：IP 地址在输入框和地址框中显示为 ███。录屏时很方便。
 Shows where you are, like 3/12, on the wheel.	在滚轮上显示你的位置，例如 3/12。
 A light tick for each step of the wheel.	滚轮每转一格轻微振动一下。
 A light tap when you press Esc, Tab, Ctrl, Stop or Enter.	按 Esc、Tab、Ctrl、停止或 Enter 时轻微振动。
@@ -308,7 +309,6 @@ SSH is set up on this PC	此电脑上已配置了SSH
 SSH is set up on this computer	此计算机已配置了 SSH 服务
 This PC logs in without a password	这台电脑可以无需密码进行登录
 This computer logs in without a password	这台电脑可以在不输入密码的情况下自动登录
-Up and down wheel	上下滚动轮
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-15, then corrected by hand (headset, Frame, du/tu). Needs a review by a native speaker.
 Found {0} headsets. Click the one to set up:	找到 {0} 台头显。点击要设置的那一台：
@@ -322,7 +322,6 @@ Your headsets: switch to another Frame, add one, or forget one.	你的头显：�
 switched to {0}	已切换到 {0}
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
-A light tap when you press a key, button or switch.	按下按键、按钮或开关时，会发出轻微的点击声。
 Check for updates when Framenal opens	打开Framenal时，请检查是否有更新
 Forget	忘记
 Framenal restarts in the language you pick.	Framenal 会以您选择的语言重新启动。
