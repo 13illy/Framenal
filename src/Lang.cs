@@ -18,6 +18,7 @@ namespace Framenal
 
         public static string Code = "en";
         public static bool Rtl { get { return Code == "ar"; } }
+        public static string CurrentName { get { return Names[Array.IndexOf(Codes, Code)]; } }
         static Dictionary<string, string> map = new Dictionary<string, string>();
 
         // choice: a code from Codes, or "" to follow the system. system: the OS language when the caller knows it (Android).
