@@ -321,3 +321,6 @@ Hide secrets (passwords, tokens, keys)	Masquer les secrets (mots de passe, jeton
 Setting up {0} (SSH is answering)	Configuration de {0} (SSH répond)
 Your headsets: switch to another Frame, add one, or forget one.	Vos casques : passez à un autre Frame, ajoutez-en un ou oubliez-en un.
 switched to {0}	passé à {0}
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
+A light tap when you press a key, button or switch.	Un léger clic lorsque vous appuyez sur une touche, un bouton ou un interrupteur.

@@ -321,3 +321,6 @@ Hide secrets (passwords, tokens, keys)	隐藏机密信息（密码、令牌、�
 Setting up {0} (SSH is answering)	正在设置 {0}（SSH 正在响应）
 Your headsets: switch to another Frame, add one, or forget one.	你的头显：切换到另一台 Frame、添加一台，或忘记一台。
 switched to {0}	已切换到 {0}
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
+A light tap when you press a key, button or switch.	按下按键、按钮或开关时，会发出轻微的点击声。

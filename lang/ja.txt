@@ -321,3 +321,6 @@ Hide secrets (passwords, tokens, keys)	シークレット（パスワード、�
 Setting up {0} (SSH is answering)	{0} をセットアップ中（SSHが応答しています）
 Your headsets: switch to another Frame, add one, or forget one.	あなたのヘッドセット: 別のFrameに切り替える、追加する、または削除する。
 switched to {0}	{0} に切り替えました
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
+A light tap when you press a key, button or switch.	キー、ボタン、またはスイッチを押したときに、軽く触れる感覚。

@@ -202,7 +202,8 @@ namespace Framenal
 
         static FlatButton ExtraKey(string text, string help, Action act)
         {
-            var b = MainView.KeepsKeyboard(MainView.Big(new FlatButton(L.T(text), false) { Margin = new Thickness(0, 0, 6, 6) }));
+            // Not Big(): its buzz would also fire when a hold shows the help. This key buzzes only when it's pressed.
+            var b = MainView.KeepsKeyboard(new FlatButton(L.T(text), false) { Height = MainView.Touch, Margin = new Thickness(0, 0, 6, 6) });
             bool held = false;
             IDisposable timer = null;
             b.Click += delegate { if (held) held = false; else { Prefs.Buzz(false); act(); } }; // a hold shows the help instead of pressing the key
