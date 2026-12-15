@@ -387,9 +387,10 @@ namespace Framenal
             bool closing = false;
             drawer.PaneOpening += delegate
             {
-                if (drawer.DisplayMode != SplitViewDisplayMode.Overlay) return;
                 paneBox.Transitions = null;
-                paneBox.RenderTransform = outside;
+                bool slides = drawer.DisplayMode == SplitViewDisplayMode.Overlay;
+                paneBox.RenderTransform = slides ? outside : home; // a tablet's inline drawer doesn't slide
+                if (!slides) return;
                 Dispatcher.UIThread.Post(delegate { paneBox.Transitions = slide; paneBox.RenderTransform = home; }, DispatcherPriority.Render);
             };
             drawer.PaneClosing += delegate(object s, CancelRoutedEventArgs e)
@@ -398,7 +399,8 @@ namespace Framenal
                 e.Cancel = true; // close for real once it has slid out
                 paneBox.Transitions = slide;
                 paneBox.RenderTransform = outside;
-                DispatcherTimer.RunOnce(delegate { closing = true; drawer.IsPaneOpen = false; closing = false; paneBox.Transitions = null; paneBox.RenderTransform = home; },
+                // It stays slid out (opening puts it back): moving it home here showed it whole for a frame before the pane hid.
+                DispatcherTimer.RunOnce(delegate { closing = true; drawer.IsPaneOpen = false; closing = false; paneBox.Transitions = null; },
                                         TimeSpan.FromMilliseconds(230));
             };
         }

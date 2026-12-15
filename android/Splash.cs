@@ -117,14 +117,17 @@ namespace Framenal
 
         void Step(double t)
         {
+            // Read fresh every frame: the app pads itself for the status bar, cutout and navigation bar only after its first
+            // layout (and by different amounts on each phone), so a first-frame snapshot drew the wireframe off the real screen.
+            var p = Panels();
             if (blockout.Panels == null)
             {
                 // The clock starts once the app is laid out underneath: the first frames after launch come in a rush.
-                var p = Panels();
                 if (p.Count > 0 || ++waits > 120) blockout.Panels = p;
                 clock.Restart();
                 t = 0;
             }
+            else if (p.Count > 0) blockout.Panels = p;
             if (blockout.Panels != null && !shown)
             {
                 shown = true; // drawn at least once by the next frame: Android's launch screen can go now
