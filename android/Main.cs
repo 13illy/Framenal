@@ -245,7 +245,8 @@ namespace Framenal
             label.IsVisible = !found;
             sliver.IsVisible = found;
             // On press, not tap: with the keyboard up, a tap's first touch only takes focus from the typing box.
-            tab.AddHandler(PointerPressedEvent, delegate(object s, PointerPressedEventArgs e) { e.Handled = true; drawer.IsPaneOpen = true; },
+            // The finger lifting afterwards lands on the drawer's dismiss layer: skip that release, or it closes again at once.
+            tab.AddHandler(PointerPressedEvent, delegate(object s, PointerPressedEventArgs e) { e.Handled = true; drawer.IsPaneOpen = true; swiped = true; },
                            RoutingStrategies.Tunnel, true);
             terminal.Screen.Children.Add(tab);
             // A quarter down; with the keyboard up (a short terminal) nearer the top.
@@ -332,10 +333,11 @@ namespace Framenal
 
         // Swipe left from the right side of the screen to open the drawer, swipe right to close it. The open swipe starts
         // a little in from the edge, because the very edge belongs to Android's back gesture.
+        bool swiped; // the drawer just opened by a swipe or a press on its tab: the release that follows isn't a tap
+
         void EdgeSwipeOpens(SplitView view)
         {
             Point? start = null;
-            bool swiped = false;
             AddHandler(PointerPressedEvent, delegate(object s, PointerPressedEventArgs e)
             {
                 var p = e.GetPosition(this);
