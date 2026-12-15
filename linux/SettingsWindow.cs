@@ -161,13 +161,12 @@ namespace Framenal
             return Underlined(row);
         }
 
-        // After Hide IP addresses or Hide secrets changes (the Hide button or Settings).
+        // After Hide IP addresses or Hide secrets changes in Settings.
         void PrivacyChanged()
         {
             SaveSettings();
             Remask(0);
             MaskHost();
-            privacyBtn.Text = settings.HideIps || settings.HideSecrets ? L.T("Hidden") : L.T("Hide");
         }
 
         // Picking a language saves it and restarts Framenal in it.

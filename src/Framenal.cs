@@ -60,7 +60,7 @@ namespace Framenal
         BufferedPanel bottom;
         Panel cmdInput;
         TextBox cmdBox;
-        FlatButton runBtn, stopBtn, clearBtn, privacyBtn;
+        FlatButton runBtn, stopBtn, clearBtn;
         // The output as it really is, and as shown (IPs and secrets as blocks when hidden). Same length, so a position in
         // one is the same position in the other and in the box.
         readonly StringBuilder realOut = new StringBuilder(), shownOut = new StringBuilder();
@@ -112,7 +112,6 @@ namespace Framenal
             hostBox.Text = settings.Host;
             MaskHost();
             pickBtn.Visible = Headsets.Load(headsetsFile).Count > 0;
-            privacyBtn.Text = settings.HideIps || settings.HideSecrets ? L.T("Hidden") : L.T("Hide");
             LoadQuickCommands();
 
             flushTimer = new System.Windows.Forms.Timer();
@@ -370,15 +369,10 @@ namespace Framenal
             stopBtn.Enabled = false;
             clearBtn = new FlatButton(L.T("Clear"), false);
             clearBtn.Click += delegate { ClearOutput(); };
-            privacyBtn = new FlatButton(L.T("Hidden"), false); // sized for the longer label
-            privacyBtn.Click += delegate { PrivacyMenu(); };
-            tips.SetToolTip(privacyBtn, L.T("Hide IP addresses or secrets in the output, for screen recording. Ctrl+C still copies the real text."));
-
             bottom.Controls.Add(cmdInput);
             bottom.Controls.Add(runBtn);
             bottom.Controls.Add(stopBtn);
             bottom.Controls.Add(clearBtn);
-            bottom.Controls.Add(privacyBtn);
         }
 
         void LayoutBottom()
@@ -386,8 +380,7 @@ namespace Framenal
             if (bottom == null) return;
             int by = (bottom.Height - 32) / 2 + 1;
             clearBtn.Location = new Point(bottom.Width - 16 - clearBtn.Width, by);
-            privacyBtn.Location = new Point(clearBtn.Left - 8 - privacyBtn.Width, by);
-            stopBtn.Location = new Point(privacyBtn.Left - 8 - stopBtn.Width, by);
+            stopBtn.Location = new Point(clearBtn.Left - 8 - stopBtn.Width, by);
             runBtn.Location = new Point(stopBtn.Left - 8 - runBtn.Width, by);
             cmdInput.Location = new Point(38, by);
             cmdInput.Size = new Size(Math.Max(100, runBtn.Left - 12 - 38), 32);
@@ -726,21 +719,6 @@ namespace Framenal
             if (!changed) return;
             output.ReadOnly = true;
             output.Select(selStart, selLen);
-        }
-
-        void PrivacyMenu()
-        {
-            var menu = DarkMenu();
-            Check(menu, L.T("Hide IP addresses"), settings.HideIps, delegate(bool v) { settings.HideIps = v; });
-            Check(menu, L.T("Hide secrets (passwords, tokens, keys)"), settings.HideSecrets, delegate(bool v) { settings.HideSecrets = v; });
-            menu.Show(privacyBtn, new Point(0, -menu.PreferredSize.Height));
-        }
-
-        void Check(ContextMenuStrip menu, string text, bool on, Action<bool> set)
-        {
-            var item = new ToolStripMenuItem((on ? "\u2713 " : "    ") + text) { ForeColor = Theme.Text }; // own tick: the check margin paints a white square
-            item.Click += delegate { set(!on); PrivacyChanged(); };
-            menu.Items.Add(item);
         }
 
         static ContextMenuStrip DarkMenu()

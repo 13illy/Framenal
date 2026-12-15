@@ -7,7 +7,7 @@ and Framenal shows them in its update prompt). The version number lives in VERSI
 
 - New Settings button (top right), like the Android app's settings: your headsets, privacy, updates and language in one place. Changes save straight away.
 - Headsets in Settings: switch to one with Use, type a new name to rename it, Forget any of them (not only the current one), or add another. A name you give stays when it reconnects.
-- Hide IP addresses, Hide secrets and "check for updates when Framenal opens" are square on/off switches in Settings. The Hide button stays for a quick toggle while recording.
+- Hide IP addresses, Hide secrets and "check for updates when Framenal opens" are square on/off switches in Settings. The Hide button next to Clear is gone: its two options live in Settings now.
 - Language moved from the link under the quick commands into Settings.
 - The Copy button is gone. Select output and press Ctrl+C (or right-click > Copy on Linux): it still copies the real text where IPs or secrets show as blocks.
 

@@ -34,7 +34,7 @@ namespace Framenal
         SelectableTextBlock output;
         StackPanel quickList;
         TextBox cmdBox;
-        FlatButton runBtn, stopBtn, clearBtn, privacyBtn;
+        FlatButton runBtn, stopBtn, clearBtn;
         // The output as it really is, and as shown (IPs and secrets as blocks when hidden). Same length, so a position in
         // one is the same position in the other and in the text block.
         readonly StringBuilder realOut = new StringBuilder(), shownOut = new StringBuilder();
@@ -96,7 +96,6 @@ namespace Framenal
             hostBox.Text = settings.Host;
             MaskHost();
             pickBtn.IsVisible = Headsets.Load(headsetsFile).Count > 0;
-            privacyBtn.Text = settings.HideIps || settings.HideSecrets ? L.T("Hidden") : L.T("Hide");
             LoadQuickCommands();
 
             Opened += delegate
@@ -261,12 +260,8 @@ namespace Framenal
             stopBtn.Click += delegate { if (run != null) run.Stop(); };
             clearBtn = new FlatButton(L.T("Clear"), false) { Margin = new Thickness(0, 0, 16, 0) };
             clearBtn.Click += delegate { ClearOutput(); };
-            privacyBtn = new FlatButton(L.T("Hidden"), false) { Margin = new Thickness(0, 0, 8, 0) }; // sized for the longer label
-            privacyBtn.Click += delegate { PrivacyMenu(); };
-            ToolTip.SetTip(privacyBtn, L.T("Hide IP addresses or secrets in the output, for screen recording. Ctrl+C still copies the real text."));
-
-            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto,Auto,Auto") };
-            Control[] cells = { prompt, cmdBox, runBtn, stopBtn, privacyBtn, clearBtn };
+            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto") };
+            Control[] cells = { prompt, cmdBox, runBtn, stopBtn, clearBtn };
             for (int i = 0; i < cells.Length; i++)
             {
                 Grid.SetColumn(cells[i], i);
@@ -635,21 +630,6 @@ namespace Framenal
                 if (run != null && pos + len > lo && pos <= hi) run.Text = shownOut.ToString(pos, len);
                 pos += len;
             }
-        }
-
-        void PrivacyMenu()
-        {
-            var menu = new MenuFlyout();
-            menu.Items.Add(Check(L.T("Hide IP addresses"), settings.HideIps, delegate(bool v) { settings.HideIps = v; }));
-            menu.Items.Add(Check(L.T("Hide secrets (passwords, tokens, keys)"), settings.HideSecrets, delegate(bool v) { settings.HideSecrets = v; }));
-            menu.ShowAt(privacyBtn);
-        }
-
-        MenuItem Check(string text, bool on, Action<bool> set)
-        {
-            var item = new MenuItem { Header = (on ? "\u2713  " : "     ") + text };
-            item.Click += delegate { set(!on); PrivacyChanged(); };
-            return item;
         }
 
         void MaskHost()
