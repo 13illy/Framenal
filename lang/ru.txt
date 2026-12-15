@@ -320,3 +320,20 @@ Hide secrets (passwords, tokens, keys)	Скрыть секреты (пароли
 Setting up {0} (SSH is answering)	Настройка {0} (SSH отвечает)
 Your headsets: switch to another Frame, add one, or forget one.	Ваши шлемы: переключитесь на другой Frame, добавьте новый или забудьте один.
 switched to {0}	переключено на {0}
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
+Check for updates when Framenal opens	Проверяйте наличие обновлений при запуске программы Framenal
+Forget	Забыть
+Framenal restarts in the language you pick.	Framenal перезагружается на выбранном вами языке.
+Headsets	Шлемы
+Hide IP addresses or secrets in the output, for screen recording. Ctrl+C still copies the real text.	Скрывайте IP-адреса или конфиденциальную информацию в выходных данных, если вы записываете экран. Сочетание клавиш Ctrl+C по-прежнему копирует исходный текст.
+IP addresses show as ███ in the output and the HOST box, for screen recording. Ctrl+C still copies the real text.	В результатах и в поле "HOST" при записи экрана IP-адреса отображаются как ███. Однако сочетание клавиш Ctrl+C по-прежнему позволяет скопировать исходный текст.
+In use	Используется
+Its name in your list. Type to rename it.	Его название в вашем списке. Введите новое название, чтобы его изменить.
+Looks for a newer version on GitHub. Clicking the version number checks any time.	Поищите более новую версию на GitHub. Нажатие на номер версии позволяет проверить наличие обновлений в любое время.
+No headsets yet. Each Frame that connects is added here.	Пока что нет информации об используемых гарнитурах. Каждый подключенный Frame добавляется в этот список.
+Switch to this headset.	Переключиться на этот шлем.
+Updates	Обновления
+Use	Выбрать
+Your headsets, privacy, updates and language.	Ваши наушники, конфиденциальность, обновления и язык.
+password=…, token=… and api_key=… in the output show as ███.	password=…, token=… и api_key=… в выводе показываются как ███.

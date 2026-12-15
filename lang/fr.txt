@@ -320,3 +320,20 @@ Hide secrets (passwords, tokens, keys)	Masquer les secrets (mots de passe, jeton
 Setting up {0} (SSH is answering)	Configuration de {0} (SSH répond)
 Your headsets: switch to another Frame, add one, or forget one.	Vos casques : passez à un autre Frame, ajoutez-en un ou oubliez-en un.
 switched to {0}	passé à {0}
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
+Check for updates when Framenal opens	Vérifiez s'il y a des mises à jour lorsque Framenal sera disponible
+Forget	Oublier
+Framenal restarts in the language you pick.	Framenal redémarre dans la langue que vous avez sélectionnée.
+Headsets	Casques
+Hide IP addresses or secrets in the output, for screen recording. Ctrl+C still copies the real text.	Masquez les adresses IP ou les informations sensibles dans la sortie, pour l'enregistrement d'écran. La combinaison Ctrl+C permet toujours de copier le texte original.
+IP addresses show as ███ in the output and the HOST box, for screen recording. Ctrl+C still copies the real text.	Les adresses IP apparaissent sous la forme de ███ dans la sortie et dans le champ "Hôte" lors de l'enregistrement d'écran. La combinaison de touches Ctrl+C permet toujours de copier le texte réel.
+In use	En cours d'utilisation
+Its name in your list. Type to rename it.	Son nom dans votre liste. Tapez pour le renommer.
+Looks for a newer version on GitHub. Clicking the version number checks any time.	Recherchez une version plus récente sur GitHub. Cliquer sur le numéro de version permet de vérifier sa disponibilité à tout moment.
+No headsets yet. Each Frame that connects is added here.	Pas encore de casques. Chaque appareil Frame connecté est ajouté ici.
+Switch to this headset.	Passez à cet casque.
+Updates	Mises à jour
+Use	Utiliser
+Your headsets, privacy, updates and language.	Vos casques, votre confidentialité, les mises à jour et la langue.
+password=…, token=… and api_key=… in the output show as ███.	password=…, token=… et api_key=… s'affichent ███ dans la sortie.
