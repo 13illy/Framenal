@@ -56,7 +56,10 @@ namespace Framenal
             RegexOptions.IgnoreCase);
         // Other secrets in a line (Show secrets off): token ..., secret=..., api_key=..., bearer ... (the value only).
         static readonly Regex Secret = new Regex(@"\b(?:token|secret|api[_-]?key|bearer)\b\s*[=: ]\s*(?<v>[^\s'""]+)", RegexOptions.IgnoreCase);
-        static readonly Regex Ip = new Regex(@"(?<v>\b\d{1,3}(?:\.\d{1,3}){3}\b|\b[0-9a-f]{1,4}(?::[0-9a-f]{0,4}){2,7}\b)", RegexOptions.IgnoreCase);
+        // IPv4, and IPv6 written in full or with :: (not clock times like 08:30:53). Same as Privacy.Ip in src/Session.cs.
+        static readonly Regex Ip = new Regex(
+            @"(?<v>\b\d{1,3}(?:\.\d{1,3}){3}\b|\b(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}\b|\b[0-9a-f]{1,4}(?::[0-9a-f]{1,4})*::(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4})*)?\b)",
+            RegexOptions.IgnoreCase);
 
         // The line as it should show: each character of a secret (and of an IP address, if asked) as a block. Same length.
         public static string Mask(string line)
