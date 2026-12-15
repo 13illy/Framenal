@@ -18,27 +18,19 @@ namespace Framenal
 {
     class Splash : UserControl
     {
-        static readonly Color Crimson = Color.FromRgb(204, 34, 60);
+        // The icon's own shapes (assets/icon/framenal.svg, 256 x 256 units), so the splash matches Android's launch logo.
+        static readonly Color FrameTop = Color.FromRgb(196, 30, 58), Gold = Color.FromRgb(230, 181, 74);
+        const string BracketPath = "M20,20 L236,20 L236,42 L42,42 L42,236 L20,236 Z";
+        const string GoldPath = "M236,236 L120,236 L120.01,232.23 L120.05,229.29 L120.12,226.59 L120.21,224.05 L120.32,221.61 L120.47,219.26 L120.63,216.97 L120.83,214.74 L121.05,212.56 L121.29,210.43 L121.56,208.34 L121.86,206.28 L122.18,204.26 L122.53,202.28 L122.9,200.32 L123.3,198.39 L123.73,196.49 L124.18,194.62 L124.65,192.77 L125.15,190.95 L125.68,189.15 L126.23,187.38 L126.81,185.63 L127.41,183.9 L128.03,182.2 L128.68,180.52 L129.36,178.86 L130.06,177.22 L130.78,175.61 L131.53,174.02 L132.31,172.45 L133.1,170.9 L133.93,169.37 L134.77,167.87 L135.64,166.38 L136.54,164.92 L137.45,163.48 L138.4,162.06 L139.36,160.67 L140.35,159.29 L141.36,157.94 L142.4,156.61 L143.46,155.3 L144.54,154.02 L145.65,152.75 L146.77,151.51 L147.92,150.29 L149.1,149.1 L150.29,147.92 L151.51,146.77 L152.75,145.65 L154.02,144.54 L155.3,143.46 L156.61,142.4 L157.94,141.36 L159.29,140.35 L160.67,139.36 L162.06,138.4 L163.48,137.45 L164.92,136.54 L166.38,135.64 L167.87,134.77 L169.37,133.93 L170.9,133.1 L172.45,132.31 L174.02,131.53 L175.61,130.78 L177.22,130.06 L178.86,129.36 L180.52,128.68 L182.2,128.03 L183.9,127.41 L185.63,126.81 L187.38,126.23 L189.15,125.68 L190.95,125.15 L192.77,124.65 L194.62,124.18 L196.49,123.73 L198.39,123.3 L200.32,122.9 L202.28,122.53 L204.26,122.18 L206.28,121.86 L208.34,121.56 L210.43,121.29 L212.56,121.05 L214.74,120.83 L216.97,120.63 L219.26,120.47 L221.61,120.32 L224.05,120.21 L226.59,120.12 L229.29,120.05 L232.23,120.01 L236,120 Z";
+        const string PromptPath = "F1 M153.8,194.28L153.8,187.38L173.95,180.59L173.95,180.09L153.8,173.3L153.8,166.4L181.34,177L181.34,183.68ZM186.2,205.84L186.2,199.91L213.8,199.91L213.8,205.84ZM154.16,195.21C153.85,195.33 153.51,195.29 153.23,195.1C152.96,194.91 152.8,194.6 152.8,194.28L152.8,187.38C152.8,186.95 153.07,186.57 153.48,186.43L173.63,179.64L172.95,180.59L172.95,180.09L173.63,181.04L153.48,174.25C153.07,174.11 152.8,173.73 152.8,173.3L152.8,166.4C152.8,166.07 152.96,165.76 153.23,165.58C153.51,165.39 153.85,165.35 154.16,165.47L181.7,176.07C182.09,176.21 182.34,176.58 182.34,177L182.34,183.68C182.34,184.09 182.09,184.46 181.7,184.61ZM180.98,182.74L180.34,183.68L180.34,177L180.98,177.93L153.44,167.33L154.8,166.4L154.8,173.3L154.12,172.35L174.27,179.14C174.67,179.28 174.95,179.66 174.95,180.09L174.95,180.59C174.95,181.02 174.67,181.4 174.27,181.53L154.12,188.32L154.8,187.38L154.8,194.28L153.44,193.34ZM186.2,206.84C185.65,206.84 185.2,206.39 185.2,205.84L185.2,199.91C185.2,199.35 185.65,198.91 186.2,198.91L213.8,198.91C214.35,198.91 214.8,199.35 214.8,199.91L214.8,205.84C214.8,206.39 214.35,206.84 213.8,206.84ZM213.8,204.84L212.8,205.84L212.8,199.91L213.8,200.91L186.2,200.91L187.2,199.91L187.2,205.84L186.2,204.84Z";
         static readonly Color Wire = Color.FromRgb(240, 140, 50);
 
         readonly Control app;
         readonly Panel root = new Panel();
         readonly Blockout blockout = new Blockout();
         readonly Viewbox logoBox;
-        // The logo, in the icon's own 256 x 256 units.
-        readonly Rectangle top = new Rectangle { Height = 22, Fill = Ui.B(Crimson) };
-        readonly Rectangle side = new Rectangle
-        {
-            Width = 22,
-            Fill = new LinearGradientBrush
-            {
-                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
-                GradientStops = { new GradientStop(Crimson, 0), new GradientStop(Ui.Amber, 1) }
-            }
-        };
+        readonly Rectangle cursorOff = new Rectangle { Width = 32, Height = 12, Fill = new SolidColorBrush(Gold), IsVisible = false };
         readonly TranslateTransform linesMove = new TranslateTransform(), bandMove = new TranslateTransform();
-        readonly ScaleTransform pop = new ScaleTransform(0, 0);
-        readonly TextBlock prompt, cursor;
         bool shown;
         int waits; // ticks spent waiting for the app's first layout
         readonly Stopwatch clock = Stopwatch.StartNew();
@@ -50,13 +42,18 @@ namespace Framenal
             Content = root;
             root.Children.Add(app);
 
-            var quarter = new Path
+            var bracket = new Path
             {
-                Data = Geometry.Parse("M236,236 L118,236 A118,118 0 0 1 236,118 Z"), Fill = Ui.B(Ui.Amber),
-                RenderTransform = pop, RenderTransformOrigin = new RelativePoint(1, 1, RelativeUnit.Relative)
+                Data = Geometry.Parse(BracketPath),
+                Fill = new LinearGradientBrush
+                {
+                    StartPoint = new RelativePoint(0, 19, RelativeUnit.Absolute), EndPoint = new RelativePoint(0, 237, RelativeUnit.Absolute),
+                    GradientStops = { new GradientStop(FrameTop, 0), new GradientStop(Gold, 1) }
+                }
             };
-            prompt = Glyph(">", 148);
-            cursor = Glyph("_", 180);
+            var gold = new Path { Data = Geometry.Parse(GoldPath), Fill = new SolidColorBrush(Gold) };
+            var prompt = new Path { Data = Geometry.Parse(PromptPath), Fill = Ui.B(Ui.Bg) };
+            Canvas.SetLeft(cursorOff, 184); Canvas.SetTop(cursorOff, 197); // covers the _ in gold while the cursor blinks off
             // Faint CRT scanlines over the logo, creeping down, and a soft bright band rolling through now and then.
             var lines = new Rectangle
             {
@@ -85,11 +82,9 @@ namespace Framenal
             var fx = new Canvas
             {
                 Width = 256, Height = 256, Children = { lines, band },
-                Clip = new GeometryGroup { Children = { new RectangleGeometry(new Rect(20, 20, 216, 22)), new RectangleGeometry(new Rect(20, 20, 22, 216)), quarter.Data } }
+                Clip = new GeometryGroup { Children = { Geometry.Parse(BracketPath), Geometry.Parse(GoldPath) } }
             };
-            var logo = new Canvas { Width = 256, Height = 256, ClipToBounds = true, Children = { top, side, quarter, prompt, cursor, fx } };
-            Canvas.SetLeft(top, 20); Canvas.SetTop(top, 20);
-            Canvas.SetLeft(side, 20); Canvas.SetTop(side, 42);
+            var logo = new Canvas { Width = 256, Height = 256, ClipToBounds = true, Children = { bracket, gold, prompt, cursorOff, fx } };
             logoBox = new Viewbox { Width = 160, Height = 160, Child = logo, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             root.Children.Add(blockout);
             root.Children.Add(logoBox);
@@ -99,14 +94,6 @@ namespace Framenal
             timer.Tick += delegate { Step(clock.Elapsed.TotalSeconds); };
             Step(0);
             timer.Start();
-        }
-
-        static TextBlock Glyph(string s, double left)
-        {
-            var t = new TextBlock { Text = s, FontFamily = Ui.Font, FontWeight = FontWeight.Bold, FontSize = 64, Foreground = Ui.B(Ui.Bg), Opacity = 0 };
-            Canvas.SetLeft(t, left);
-            Canvas.SetTop(t, 138);
-            return t;
         }
 
         static double Ramp(double t, double from, double length) { return Math.Max(0, Math.Min(1, (t - from) / length)); }
@@ -146,11 +133,7 @@ namespace Framenal
             blockout.InvalidateVisual();
 
             // The logo starts whole, as Android's launch screen left it; only its cursor blinks.
-            top.Width = 216;
-            side.Height = 194; // below the top bar, so the corner isn't drawn twice
-            pop.ScaleX = pop.ScaleY = 1;
-            prompt.Opacity = 1;
-            cursor.Opacity = (int)(t / 0.25) % 2 == 0 ? 1 : 0;
+            cursorOff.IsVisible = (int)(t / 0.25) % 2 == 1;
             linesMove.Y = -((t * 10) % 4);
             bandMove.Y = -48 + ((t % 1.2) / 1.2) * 352;
             logoBox.Opacity = 1 - Ramp(t, 1.0, 0.3);
