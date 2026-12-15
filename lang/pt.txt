@@ -309,3 +309,4 @@ SSH is set up on this PC	O SSH está configurado neste computador
 SSH is set up on this computer	O SSH está configurado neste computador
 This PC logs in without a password	Este computador faz login sem exigir uma senha
 This computer logs in without a password	Este computador faz login sem exigir uma senha
+Up and down wheel	Roda para cima/baixo

@@ -309,3 +309,4 @@ SSH is set up on this PC	Le protocole SSH est configuré sur cet ordinateur
 SSH is set up on this computer	Le protocole SSH est configuré sur cet ordinateur
 This PC logs in without a password	Cet ordinateur se connecte sans mot de passe
 This computer logs in without a password	Cet ordinateur se connecte sans mot de passe
+Up and down wheel	Molette haut/bas

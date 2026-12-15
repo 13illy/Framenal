@@ -309,3 +309,4 @@ SSH is set up on this PC	此电脑上已配置了SSH
 SSH is set up on this computer	此计算机已配置了 SSH 服务
 This PC logs in without a password	这台电脑可以无需密码进行登录
 This computer logs in without a password	这台电脑可以在不输入密码的情况下自动登录
+Up and down wheel	上下滚动轮
