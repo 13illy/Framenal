@@ -18,7 +18,6 @@ namespace Framenal
         public static readonly Color Amber = Color.FromArgb(232, 184, 74);
         public static readonly Color AmberHover = Color.FromArgb(243, 200, 100);
         public static readonly Color AmberDown = Color.FromArgb(204, 158, 56);
-        public static readonly Color AmberOff = Color.FromArgb(92, 76, 40);
         public static readonly Color Line = Color.FromArgb(68, 64, 56);
         public static readonly Color LineAccent = Color.FromArgb(122, 94, 38);
         public static readonly Color ButtonBorder = Color.FromArgb(96, 80, 48);
@@ -130,9 +129,10 @@ namespace Framenal
         {
             var g = e.Graphics;
             Color fill, border, fg;
-            if (Primary)
+            // A disabled primary button is drawn as a plain outline, so it reads as "not yet", not as a dim amber button.
+            if (Primary && Enabled)
             {
-                fill = !Enabled ? Theme.AmberOff : down ? Theme.AmberDown : hover ? Theme.AmberHover : Theme.Amber;
+                fill = down ? Theme.AmberDown : hover ? Theme.AmberHover : Theme.Amber;
                 border = fill;
                 fg = Theme.Bg;
             }
@@ -154,6 +154,57 @@ namespace Framenal
                     Enabled ? Theme.Amber : Theme.Disabled, TextFormatFlags.VerticalCenter | TextFormatFlags.Right | TextFormatFlags.SingleLine);
             if (Focused && ShowFocusCues)
                 using (var p = new Pen(Primary ? Theme.Bg : Theme.Amber)) g.DrawRectangle(p, 2, 2, Width - 5, Height - 5);
+        }
+    }
+
+    // Check box drawn to match the step list: an amber outline square, filled amber with a dark tick when checked.
+    // Clicks, Space, focus and screen readers all come from the standard CheckBox underneath.
+    class AmberCheckBox : CheckBox
+    {
+        const int Box = 14, Gap = 10;
+        bool hover;
+
+        public AmberCheckBox(string text)
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true);
+            Text = text;
+            AutoSize = false;
+            FlatStyle = FlatStyle.Flat;
+            Font = Theme.UiBold;
+            ForeColor = Theme.Text;
+            Cursor = Cursors.Hand;
+            var sz = TextRenderer.MeasureText(text, Font);
+            Size = new Size(Box + Gap + sz.Width + 4, Math.Max(Box, sz.Height) + 6);
+        }
+
+        protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { hover = false; Invalidate(); base.OnMouseLeave(e); }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            using (var b = new SolidBrush(Parent != null ? Parent.BackColor : Theme.Bg)) g.FillRectangle(b, ClientRectangle);
+            var box = new Rectangle(0, (Height - Box) / 2, Box, Box);
+            var amber = hover ? Theme.AmberHover : Theme.Amber;
+            if (Checked)
+            {
+                using (var b = new SolidBrush(amber)) g.FillRectangle(b, box);
+                var old = g.SmoothingMode;
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                using (var p = new Pen(Theme.Bg, 2f))
+                    g.DrawLines(p, new[] { new Point(box.X + 3, box.Y + 7), new Point(box.X + 6, box.Y + 10), new Point(box.X + 11, box.Y + 4) });
+                g.SmoothingMode = old;
+            }
+            else
+            {
+                using (var p = new Pen(amber)) g.DrawRectangle(p, box.X, box.Y, Box - 1, Box - 1);
+            }
+            var textRect = new Rectangle(Box + Gap, 0, Width - Box - Gap, Height);
+            TextRenderer.DrawText(g, Text, Font, textRect, Enabled ? ForeColor : Theme.Disabled,
+                TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.SingleLine);
+            if (Focused && ShowFocusCues)
+                using (var p = new Pen(Theme.Amber) { DashStyle = System.Drawing.Drawing2D.DashStyle.Dot })
+                    g.DrawRectangle(p, Box + Gap - 3, 1, Width - Box - Gap + 2, Height - 3);
         }
     }
 }
