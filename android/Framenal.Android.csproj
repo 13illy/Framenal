@@ -19,11 +19,13 @@
     <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
     <InvariantGlobalization>true</InvariantGlobalization>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <AndroidManifestPlaceholders>appLabel=Framenal;appIcon=@drawable/icon</AndroidManifestPlaceholders>
   </PropertyGroup>
   <!-- Simulator build: dotnet publish -p:FramenalSim=true. Fake headsets (Sim.cs), installs beside the real app. -->
   <PropertyGroup Condition="'$(FramenalSim)' == 'true'">
     <ApplicationId>io.github.x13illy.framenal.sim</ApplicationId>
     <ApplicationTitle>Framenal SIM</ApplicationTitle>
+    <AndroidManifestPlaceholders>appLabel=Framenal SIM;appIcon=@drawable/icon_sim</AndroidManifestPlaceholders>
     <DefineConstants>$(DefineConstants);SIM</DefineConstants>
   </PropertyGroup>
   <ItemGroup>

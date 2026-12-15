@@ -34,7 +34,11 @@ namespace Framenal
         protected AndroidApp(IntPtr javaReference, JniHandleOwnership transfer) : base(javaReference, transfer) { }
     }
 
+#if SIM
+    [Activity(Label = "Framenal SIM", Theme = "@style/Theme.Framenal", Icon = "@drawable/icon_sim", MainLauncher = true,
+#else
     [Activity(Label = "Framenal", Theme = "@style/Theme.Framenal", Icon = "@drawable/icon", MainLauncher = true,
+#endif
         ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.UiMode | ConfigChanges.KeyboardHidden)]
     class MainActivity : AvaloniaMainActivity
     {

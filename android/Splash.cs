@@ -89,7 +89,7 @@ namespace Framenal
             };
             var logo = new Canvas { Width = 256, Height = 256, ClipToBounds = true, Children = { top, side, quarter, prompt, cursor, fx } };
             Canvas.SetLeft(top, 20); Canvas.SetTop(top, 20);
-            Canvas.SetLeft(side, 20); Canvas.SetTop(side, 20);
+            Canvas.SetLeft(side, 20); Canvas.SetTop(side, 42);
             logoBox = new Viewbox { Width = 160, Height = 160, Child = logo, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             root.Children.Add(blockout);
             root.Children.Add(logoBox);
@@ -146,7 +146,8 @@ namespace Framenal
             blockout.InvalidateVisual();
 
             // The logo starts whole, as Android's launch screen left it; only its cursor blinks.
-            top.Width = side.Height = 216;
+            top.Width = 216;
+            side.Height = 194; // below the top bar, so the corner isn't drawn twice
             pop.ScaleX = pop.ScaleY = 1;
             prompt.Opacity = 1;
             cursor.Opacity = (int)(t / 0.25) % 2 == 0 ? 1 : 0;

@@ -6,5 +6,5 @@
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
   <!-- allowBackup off: the app's private SSH key must not leave the phone in a backup -->
-  <application android:label="Framenal" android:icon="@drawable/icon" android:allowBackup="false" />
+  <application android:label="${appLabel}" android:icon="${appIcon}" android:allowBackup="false" />
 </manifest>
