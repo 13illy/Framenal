@@ -38,6 +38,18 @@ namespace Framenal
         ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.UiMode | ConfigChanges.KeyboardHidden)]
     class MainActivity : AvaloniaMainActivity
     {
+        protected override void OnCreate(Android.OS.Bundle state)
+        {
+            base.OnCreate(state);
+            // Android 12+ fades its launch screen out; drop it at once instead, so its logo runs straight into the splash's.
+            if (Android.OS.Build.VERSION.SdkInt >= Android.OS.BuildVersionCodes.S) SplashScreen.SetOnExitAnimationListener(new DropLaunchScreen());
+        }
+
+        class DropLaunchScreen : Java.Lang.Object, Android.Window.ISplashScreenOnExitAnimationListener
+        {
+            public void OnSplashScreenExit(Android.Window.SplashScreenView view) { view.Remove(); }
+        }
+
         protected override void OnResume()
         {
             base.OnResume();

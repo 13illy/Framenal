@@ -172,8 +172,22 @@ namespace Framenal
 
                 foreach (var l in lit)
                 {
-                    if (l.Item2 < 0) ctx.FillRectangle(new SolidColorBrush(Color.FromRgb(255, 236, 200), 0.55), l.Item1); // the bright opening line
-                    else if (l.Item2 > 0) ctx.FillRectangle(new SolidColorBrush(Ui.Bg, l.Item2), l.Item1);
+                    if (l.Item2 < 0) // opening: dim, with scanlines, and a bright line at each edge
+                    {
+                        var r = l.Item1;
+                        ctx.FillRectangle(new SolidColorBrush(Ui.Bg, 0.6), r);
+                        var scan = new SolidColorBrush(Wire, 0.18);
+                        for (double y = r.Top; y < r.Bottom; y += 3) ctx.FillRectangle(scan, new Rect(r.X, y, r.Width, 1));
+                        var edge = new SolidColorBrush(Color.FromRgb(255, 214, 150), 0.9);
+                        ctx.FillRectangle(edge, new Rect(r.X, r.Top, r.Width, 1.5));
+                        ctx.FillRectangle(edge, new Rect(r.X, r.Bottom - 1.5, r.Width, 1.5));
+                    }
+                    else if (l.Item2 > 0)
+                    {
+                        ctx.FillRectangle(new SolidColorBrush(Ui.Bg, l.Item2), l.Item1);
+                        var scan = new SolidColorBrush(Wire, 0.1);
+                        for (double y = l.Item1.Top; y < l.Item1.Bottom; y += 3) ctx.FillRectangle(scan, new Rect(l.Item1.X, y, l.Item1.Width, 1));
+                    }
                 }
 
                 foreach (var r in panels)
