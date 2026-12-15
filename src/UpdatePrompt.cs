@@ -17,8 +17,7 @@ namespace Framenal
         Label BuildVersionLink()
         {
             versionLink = new Label();
-            versionLink.AutoSize = false;
-            versionLink.Size = new Size(230, 20);
+            versionLink.AutoSize = true; // a fixed 230 px clipped "check for updates" on scaled screens
             versionLink.Font = Theme.Ui;
             versionLink.ForeColor = Theme.Dim;
             versionLink.Cursor = Cursors.Hand;
@@ -103,7 +102,8 @@ namespace Framenal
         public UpdateDialog(ReleaseInfo release)
         {
             this.release = release;
-            Text = "Framenal update";
+            Text = L.T("Framenal update");
+            if (L.Rtl) { RightToLeft = RightToLeft.Yes; RightToLeftLayout = true; }
             ClientSize = new Size(620, 460);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
@@ -116,10 +116,10 @@ namespace Framenal
             Theme.DarkTitleBar(this);
 
             var title = new Label { AutoSize = true, Font = Theme.Title, ForeColor = Theme.Amber, Location = new Point(24, 22),
-                                    Text = "Framenal " + release.Version + " is available" };
+                                    Text = L.F("Framenal {0} is available", release.Version) };
             var sub = new Label { AutoSize = true, ForeColor = Theme.Muted, Location = new Point(24, 52),
-                                  Text = "You have " + AppVersion.Current + ". Your settings and quick commands are kept." };
-            var notesLabel = new Label { AutoSize = true, Font = Theme.UiBold, ForeColor = Theme.Muted, Location = new Point(24, 92), Text = "WHAT'S NEW" };
+                                  Text = L.F("You have {0}. Your settings and quick commands are kept.", AppVersion.Current) };
+            var notesLabel = new Label { AutoSize = true, Font = Theme.UiBold, ForeColor = Theme.Muted, Location = new Point(24, 92), Text = L.T("WHAT'S NEW") };
 
             var notesHolder = new BufferedPanel { Location = new Point(24, 116), Size = new Size(572, 236), Padding = new Padding(12, 10, 4, 10) };
             notesHolder.Paint += delegate(object s, PaintEventArgs e)
@@ -129,14 +129,14 @@ namespace Framenal
             var notes = new RichTextBox
             {
                 Dock = DockStyle.Fill, ReadOnly = true, BorderStyle = BorderStyle.None, BackColor = Theme.Bg,
-                ForeColor = Theme.Text, Font = Theme.Ui, DetectUrls = false, TabStop = false,
-                Text = string.IsNullOrEmpty(release.Notes.Trim()) ? "No release notes." : release.Notes.Replace("\r\n", "\n").Trim()
+                ForeColor = Theme.Text, Font = Theme.Ui, DetectUrls = false, TabStop = false, RightToLeft = RightToLeft.No,
+                Text = string.IsNullOrEmpty(release.Notes.Trim()) ? L.T("No release notes.") : release.Notes.Replace("\r\n", "\n").Trim()
             };
             Theme.DarkScrollbars(notes);
             notesHolder.Controls.Add(notes);
 
             var page = new Label { AutoSize = true, ForeColor = Theme.Dim, Cursor = Cursors.Hand, Location = new Point(24, 362),
-                                   Text = "See the release on GitHub" };
+                                   Text = L.T("See the release on GitHub") };
             page.Click += delegate { OpenUrl(release.PageUrl); };
             page.MouseEnter += delegate { page.ForeColor = Theme.Muted; };
             page.MouseLeave += delegate { page.ForeColor = Theme.Dim; };
@@ -150,9 +150,9 @@ namespace Framenal
                 using (var p = new Pen(Theme.Line)) e.Graphics.DrawLine(p, 0, 0, nav.Width, 0);
             };
             bool canInstall = !string.IsNullOrEmpty(release.AssetUrl);
-            updateBtn = new FlatButton(canInstall ? "UPDATE NOW" : "OPEN DOWNLOAD PAGE", true);
-            laterBtn = new FlatButton("Later", false);
-            skipBtn = new FlatButton("Skip this version", false);
+            updateBtn = new FlatButton(L.T(canInstall ? "UPDATE NOW" : "OPEN DOWNLOAD PAGE"), true);
+            laterBtn = new FlatButton(L.T("Later"), false);
+            skipBtn = new FlatButton(L.T("Skip this version"), false);
             int by = (nav.Height - 32) / 2;
             updateBtn.Location = new Point(ClientSize.Width - 24 - updateBtn.Width, by);
             laterBtn.Location = new Point(updateBtn.Left - 8 - laterBtn.Width, by);
@@ -180,22 +180,22 @@ namespace Framenal
         {
             busy = true;
             updateBtn.Enabled = laterBtn.Enabled = skipBtn.Enabled = false;
-            ShowStatus("Downloading...", Theme.Muted);
+            ShowStatus(L.T("Downloading..."), Theme.Muted);
             var t = new Thread(delegate()
             {
                 try
                 {
                     string path = Updater.Download(release, delegate(int pct)
                     {
-                        if (pct >= 0) ShowStatus("Downloading... " + pct + "%", Theme.Muted);
+                        if (pct >= 0) ShowStatus(L.T("Downloading...") + " " + pct + "%", Theme.Muted);
                     });
-                    ShowStatus("Starting the installer...", Theme.Muted);
+                    ShowStatus(L.T("Starting the installer..."), Theme.Muted);
                     Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
                     Finish(DialogResult.OK);
                 }
                 catch (Exception ex)
                 {
-                    ShowStatus("Update failed: " + ex.Message, Theme.ErrText);
+                    ShowStatus(L.F("Update failed: {0}", ex.Message), Theme.ErrText);
                     Finish(DialogResult.None);
                 }
             });

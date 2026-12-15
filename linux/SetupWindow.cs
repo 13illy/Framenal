@@ -39,7 +39,7 @@ namespace Framenal
 
         public SetupWindow()
         {
-            Title = "Framenal setup";
+            Title = L.T("Framenal setup");
             Width = 900;
             Height = 580;
             CanResize = false;
@@ -47,14 +47,15 @@ namespace Framenal
             Background = Ui.B(Ui.Bg);
             FontFamily = Ui.Font;
             FontSize = Ui.UiSize;
+            if (L.Rtl) FlowDirection = FlowDirection.RightToLeft;
 
             stepsPanel = new StepList { Width = 220 };
 
-            skipBtn = new FlatButton("Skip setup", false);
+            skipBtn = new FlatButton(L.T("Skip setup"), false);
             skipBtn.Click += delegate { MarkDone = true; Close(); };
-            backBtn = new FlatButton("Back", false) { Width = 100 };
+            backBtn = new FlatButton(L.T("Back"), false) { Width = 100 };
             backBtn.Click += delegate { if (step > 0) ShowStep(step - 1); };
-            nextBtn = new FlatButton("NEXT", true) { Width = 120 };
+            nextBtn = new FlatButton(L.T("NEXT"), true) { Width = 120 };
             nextBtn.Click += delegate { Next(); };
 
             var navGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"), Margin = new Thickness(20, 0) };
@@ -95,35 +96,40 @@ namespace Framenal
         {
             public int Step;
 
+            // Drawn by hand, so it opts out of a right-to-left window's mirroring and mirrors its own layout (X).
+            public StepList() { FlowDirection = FlowDirection.LeftToRight; }
+
             public override void Render(DrawingContext g)
             {
                 var w = Bounds.Width;
-                DrawText(g, "SETUP", false, Ui.Muted, 24, 26);
+                DrawText(g, L.T("SETUP"), false, Ui.Muted, 24, 26);
                 g.FillRectangle(Ui.B(Ui.LineAccent), new Rect(0, 51, w, 1));
                 for (int i = 0; i < StepNames.Length; i++)
                 {
                     double y = 74 + i * 44;
                     bool done = i < Step, current = i == Step;
-                    var sq = new Rect(26, y + 7, 9, 9);
+                    var sq = new Rect(X(26, 9), y + 7, 9, 9);
                     if (done) g.FillRectangle(Ui.B(Ui.Green), sq);
                     else if (current) g.FillRectangle(Ui.B(Ui.Amber), sq);
-                    else g.DrawRectangle(new Pen(Ui.B(Ui.Line), 1), new Rect(26.5, y + 7.5, 8, 8));
-                    DrawText(g, StepNames[i], current, current ? Ui.Text : done ? Ui.Muted : Ui.Dim, 46, y + 12);
+                    else g.DrawRectangle(new Pen(Ui.B(Ui.Line), 1), new Rect(X(26, 9) + 0.5, y + 7.5, 8, 8));
+                    DrawText(g, L.T(StepNames[i]), current, current ? Ui.Text : done ? Ui.Muted : Ui.Dim, 46, y + 12);
                 }
             }
 
-            static void DrawText(DrawingContext g, string text, bool bold, Color color, double x, double centerY)
+            double X(double x, double width) { return L.Rtl ? Bounds.Width - x - width : x; }
+
+            void DrawText(DrawingContext g, string text, bool bold, Color color, double x, double centerY)
             {
                 var ft = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-                    Ui.Face(bold), Ui.UiSize, Ui.B(color));
-                g.DrawText(ft, new Point(x, Math.Round(centerY - ft.Height / 2)));
+                    Ui.Face(bold), Ui.UiSize, Ui.B(color)) { MaxTextWidth = Math.Max(1, Bounds.Width - x - 8), MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };
+                g.DrawText(ft, new Point(X(x, ft.Width), Math.Round(centerY - ft.Height / 2)));
             }
         }
 
         void UpdateNav()
         {
             int last = StepNames.Length - 1;
-            nextBtn.Text = step == 0 ? "START" : step == last ? "FINISH" : "NEXT";
+            nextBtn.Text = L.T(step == 0 ? "START" : step == last ? "FINISH" : "NEXT");
             backBtn.IsVisible = step > 0 && step < last;
             skipBtn.IsVisible = step < last;
             nextBtn.IsEnabled = step == 0 || step == last ||
@@ -162,11 +168,11 @@ namespace Framenal
             stepsPanel.InvalidateVisual();
         }
 
-        // ---------- content helpers ----------
+        // ---------- content helpers (they translate their text with L.T) ----------
 
         void Heading(string text)
         {
-            var t = Ui.Label(text, Ui.Text, true, Ui.HeadingSize);
+            var t = Ui.Label(L.T(text), Ui.Text, true, Ui.HeadingSize);
             t.Margin = new Thickness(0, 0, 0, 16);
             t.HorizontalAlignment = HorizontalAlignment.Left;
             content.Children.Add(t);
@@ -178,7 +184,7 @@ namespace Framenal
         {
             var l = new TextBlock
             {
-                Text = text,
+                Text = L.T(text),
                 TextWrapping = TextWrapping.Wrap,
                 MaxWidth = TextW,
                 HorizontalAlignment = HorizontalAlignment.Left,
@@ -189,11 +195,13 @@ namespace Framenal
             return l;
         }
 
-        // A list with a hanging indent: wrapped lines line up with the text, not the number or dash.
-        // Numbered for steps to do in order, dashes otherwise.
-        void List(bool numbered, Color color, int gapAfter, params string[] items)
+        // A list with a hanging indent, so wrapped lines line up with the text, not the number or dash.
+        // Takes the same English block as Para (one translation key per list), translates it, then splits it
+        // into items and draws the numbers or dashes itself.
+        void List(bool numbered, string block, Color color, int gapAfter)
         {
             const double Indent = 26;
+            var items = L.ListItems(L.T(block));
             for (int i = 0; i < items.Length; i++)
             {
                 var marker = new TextBlock
@@ -236,13 +244,13 @@ namespace Framenal
             var color = kind == "ok" ? Ui.Green : kind == "fail" ? Ui.Red : kind == "wait" ? Ui.Amber : Ui.Muted;
             l.Foreground = Ui.B(color);
             l.Margin = kind == "info" ? new Thickness(0, 10, 0, 3) : new Thickness(0, 3);
-            l.Text = prefix + text;
+            l.Text = prefix + L.T(text);
             l.IsVisible = true;
         }
 
         FlatButton AddButton(string text, bool primary)
         {
-            var b = new FlatButton(text, primary) { Margin = new Thickness(0, 8, 0, 12), HorizontalAlignment = HorizontalAlignment.Left };
+            var b = new FlatButton(L.T(text), primary) { Margin = new Thickness(0, 8, 0, 12), HorizontalAlignment = HorizontalAlignment.Left };
             content.Children.Add(b);
             return b;
         }
@@ -266,11 +274,10 @@ namespace Framenal
             Heading("Set up Framenal");
             Para("Framenal sends commands to your Steam Frame's Linux terminal over SSH, a secure remote login. " +
                  "This connects this computer to the headset. It takes a couple of minutes:", Ui.Text, 12);
-            List(true, Ui.Muted, 20,
-                "Turn on Developer Mode on the headset",
-                "Find the headset on your network",
-                "Set up SSH on this computer",
-                "Let this computer log in without typing a password");
+            List(true, "  1. Turn on Developer Mode on the headset\n" +
+                 "  2. Find the headset on your network\n" +
+                 "  3. Set up SSH on this computer\n" +
+                 "  4. Let this computer log in without typing a password", Ui.Muted, 20);
             var st = Status();
             Set(st, "wait", "Checking whether this computer can already reach the headset...");
             OffThread(() => { string d; return Ssh.TestLogin(Ssh.Alias, out d); }, ok =>
@@ -284,14 +291,14 @@ namespace Framenal
         {
             Heading("Turn on Developer Mode");
             Para("On the headset, do this once:", Ui.Text, 12);
-            List(true, Ui.Text, 14,
-                "Open Steam Settings > System.",
-                "Turn on Developer Mode. This allows SSH, adb and remote desktop.",
-                "In the list on the left, scroll down to Developer. Near the bottom of that page, choose Set User Password.",
-                "Pick a password and remember it. You'll type it once in a later step, and the headset asks for it when a command uses sudo.");
+            List(true, "1. Open Steam Settings > System.\n\n" +
+                 "2. Turn on Developer Mode. This allows SSH, adb and remote desktop.\n\n" +
+                 "3. In the list on the left, scroll down to Developer. Near the bottom of that page, choose Set User Password.\n\n" +
+                 "4. Pick a password and remember it. You'll type it once in a later step, and the headset asks for it when a command uses sudo.",
+                 Ui.Text, 14);
             var link = new TextBlock
             {
-                Text = "Valve's guide: Steam Frame developer setup",
+                Text = L.T("Valve's guide: Steam Frame developer setup"),
                 Foreground = Ui.B(Ui.Amber),
                 Cursor = new Cursor(StandardCursorType.Hand),
                 HorizontalAlignment = HorizontalAlignment.Left,
@@ -304,7 +311,7 @@ namespace Framenal
 
             var cb = new CheckBox
             {
-                Content = "I've turned on Developer Mode and set a password",
+                Content = L.T("I've turned on Developer Mode and set a password"),
                 FontWeight = FontWeight.Bold,
                 Foreground = Ui.B(Ui.Text),
                 IsChecked = devModeDone,
@@ -320,9 +327,10 @@ namespace Framenal
             Para("Make sure the headset is on and connected to the same Wi-Fi network as this computer. " +
                  "Its network name is \"frame\" unless you changed it in Steam Settings > System > Hostname.", Ui.Text, 12);
 
-            var lbl = Ui.Label("NAME OR IP", Ui.Muted, true);
+            var lbl = Ui.Label(L.T("NAME OR IP"), Ui.Muted, true);
             lbl.Margin = new Thickness(0, 0, 10, 0);
             hostInputBox = Ui.MakeInput(Ui.UiSize);
+            hostInputBox.FlowDirection = FlowDirection.LeftToRight;
             hostInputBox.Text = hostName;
             hostInputBox.Width = 230;
             hostInputBox.Margin = new Thickness(0, 0, 8, 0);
@@ -330,7 +338,7 @@ namespace Framenal
             {
                 if (e.Key == Key.Enter || e.Key == Key.Return) { e.Handled = true; Search(); }
             }, RoutingStrategies.Tunnel);
-            var search = new FlatButton("Search", false);
+            var search = new FlatButton(L.T("Search"), false);
             search.Click += delegate { Search(); };
             content.Children.Add(new StackPanel
             {
@@ -354,29 +362,65 @@ namespace Framenal
             if (!Ssh.IsSafeHost(input) || input.Contains("@"))
             {
                 searchSeq++;
-                Set(findStatus1, "fail", "\"" + input + "\" doesn't look like a host name or IP address.");
+                Set(findStatus1, "fail", L.F("\"{0}\" doesn't look like a host name or IP address.", input));
                 findStatus2.IsVisible = false;
                 Set(findHint, "info", "Use the headset's name (like frame.local) or its IP address (like 192.168.1.50).");
                 return;
             }
             var names = Ssh.SearchNames(input);
             int seq = ++searchSeq;
-            Set(findStatus1, "wait", "Looking for " + input + " ...");
+            Set(findStatus1, "wait", L.F("Looking for {0} ...", input));
             findStatus2.IsVisible = false;
             findHint.IsVisible = false;
 
+            foreach (var b in picks) content.Children.Remove(b);
+            picks.Clear();
+            bool everyFrame = input.Equals("frame.local", StringComparison.OrdinalIgnoreCase) || input.Equals("frame", StringComparison.OrdinalIgnoreCase);
+            OffThread(() => everyFrame ? Ssh.FindFrames() : new List<FindResult>(), all =>
+            {
+                if (seq != searchSeq) return;
+                if (all != null && all.Count > 1)
+                {
+                    // More than one Frame on this network: pick the one to set up.
+                    Set(findStatus1, "ok", L.F("Found {0} headsets. Click the one to set up:", all.Count));
+                    int at = content.Children.IndexOf(findStatus1);
+                    foreach (var f in all)
+                    {
+                        var r = f;
+                        var b = new FlatButton(r.Name + "   " + r.Ip, false) { Margin = new Thickness(0, 0, 0, 6), HorizontalAlignment = HorizontalAlignment.Left };
+                        b.Click += delegate
+                        {
+                            foreach (var other in picks) { other.Primary = other == b; other.InvalidateVisual(); }
+                            Set(findStatus2, "ok", L.F("Setting up {0} (SSH is answering)", r.Name));
+                            hostName = r.Name;
+                            found = true;
+                            UpdateNav();
+                        };
+                        picks.Add(b);
+                        content.Children.Insert(at + picks.Count, b);
+                    }
+                    return;
+                }
+                SearchOne(input, names, seq);
+            });
+        }
+
+        readonly List<FlatButton> picks = new List<FlatButton>(); // the headsets to choose from, when the search finds several
+
+        void SearchOne(string input, List<string> names, int seq)
+        {
             OffThread(() => Ssh.FindHost(names), r =>
             {
                 if (seq != searchSeq) return;
                 if (r == null || r.Ip == null)
                 {
-                    Set(findStatus1, "fail", "Couldn't find \"" + input + "\" on the network.");
-                    Set(findHint, "info", "Check the headset is on, awake, and on the same Wi-Fi as this computer, then click Search. " +
-                        "If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's list of devices." +
-                        "\n\nNames ending in .local need mDNS: on most desktops that's Avahi (the avahi-daemon and nss-mdns packages).");
+                    Set(findStatus1, "fail", L.F("Couldn't find \"{0}\" on the network.", input));
+                    Set(findHint, "info", L.T("Check the headset is on, awake, and on the same Wi-Fi as this computer, then click Search. " +
+                        "If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's list of devices.") +
+                        "\n\n" + L.T("Names ending in .local need mDNS: on most desktops that's Avahi (the avahi-daemon and nss-mdns packages)."));
                     return;
                 }
-                Set(findStatus1, "ok", "Found " + r.Name + " at " + r.Ip);
+                Set(findStatus1, "ok", L.F("Found {0} at {1}", r.Name, r.Ip));
                 if (!r.PortOpen)
                 {
                     Set(findStatus2, "fail", "The headset isn't accepting SSH connections.");
@@ -394,12 +438,10 @@ namespace Framenal
         {
             Heading("Set up SSH on this computer");
             Para("This step:", Ui.Text, 6);
-            List(false, Ui.Muted, 14,
-                "checks that the SSH client (OpenSSH) is installed",
-                "creates an SSH key for this computer if it doesn't have one. The key is how the headset recognises this computer, " +
-                "so it doesn't ask for the password every time.",
-                "adds a shortcut called \"frame\" to your SSH settings (~/.ssh/config), pointing at steamos@" +
-                hostName + ". The old file is backed up first.");
+            List(false, L.F("- checks that the SSH client (OpenSSH) is installed\n\n" +
+                 "- creates an SSH key for this computer if it doesn't have one. The key is how the headset recognises this computer, " +
+                 "so it doesn't ask for the password every time.\n\n" +
+                 "- adds a shortcut called \"frame\" to your SSH settings (~/.ssh/config), pointing at {0}. The old file is backed up first.", "steamos@" + hostName), Ui.Muted, 14);
             var go = AddButton("SET UP THIS COMPUTER", true);
             var s1 = Status();
             var s2 = Status();
@@ -484,7 +526,7 @@ namespace Framenal
                     marker = Path.Combine(AppInfo.CacheDir, "setup-key.result");
                     if (File.Exists(marker)) File.Delete(marker);
                 }
-                catch (Exception ex) { Set(result, "fail", "Couldn't prepare the key window: " + ex.Message); return; }
+                catch (Exception ex) { Set(result, "fail", L.F("Couldn't prepare the key window: {0}", ex.Message)); return; }
 
                 var err = Terminal.Open(new List<string> { "bash", "-c", SetupKeyScript, "framenal", Ssh.Alias, marker });
                 if (err != null) { Set(result, "fail", err); return; }
@@ -520,8 +562,8 @@ namespace Framenal
                     else
                     {
                         Set(result, "fail", "The headset still asks for a password.");
-                        Set(hint, "info", "If the window said the password was wrong, check it on the headset (Developer > Set User Password) and click the button again." +
-                            (failure.Length > 0 ? "\n\nssh said: " + failure : ""));
+                        Set(hint, "info", L.T("If the window said the password was wrong, check it on the headset (Developer > Set User Password) and click the button again.") +
+                            (failure.Length > 0 ? "\n\n" + L.F("ssh said: {0}", failure) : ""));
                     }
                 });
             };
@@ -546,18 +588,17 @@ finish 31 ""That didn't work (exit code $code). Check the password and try again
         {
             Heading("All set");
             Set(Status(), "ok", "Developer Mode is on");
-            Set(Status(), "ok", "Found the headset: " + hostName);
+            Set(Status(), "ok", L.F("Found the headset: {0}", hostName));
             Set(Status(), "ok", "SSH is set up on this computer");
             Set(Status(), "ok", "This computer logs in without a password");
             content.Children.Add(new Border { Height = 10 });
             Para("Using Framenal:", Ui.Text, 6);
-            List(false, Ui.Muted, 10,
-                "Type a command at the bottom and press Enter. The output appears in the big box.",
-                "Commands that need a real terminal (sudo, installers that ask questions, live programs like top) open in their own window by themselves. Ctrl+Enter forces a window; Ctrl+Shift+Enter forces running here.",
-                "If you're in another window when a long command finishes, Framenal pops up a notification. If the headset sleeps, it reconnects by itself.",
-                "Quick commands are on the right. Edit list adds your own.",
-                "Shell opens a full terminal on the headset.",
-                "Setup, in the top bar, runs this again.");
+            List(false, "- Type a command at the bottom and press Enter. The output appears in the big box.\n\n" +
+                 "- Commands that need a real terminal (sudo, installers that ask questions, live programs like top) open in their own window by themselves. Ctrl+Enter forces a window; Ctrl+Shift+Enter forces running here.\n\n" +
+                 "- If you're in another window when a long command finishes, Framenal pops up a notification. If the headset sleeps, it reconnects by itself.\n\n" +
+                 "- Quick commands are on the right. Edit list adds your own.\n\n" +
+                 "- Shell opens a full terminal on the headset.\n\n" +
+                 "- Setup, in the top bar, runs this again.", Ui.Muted, 10);
         }
 
     }

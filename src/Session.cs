@@ -5,17 +5,21 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Framenal
 {
-    // settings.txt: host=, setup=done, updates=off, skip=<version>. Windows writes CRLF, Linux LF.
+    // settings.txt: host=, setup=done, updates=off, skip=<version>, language=<code> (none = system), hide-ips, hide-secrets. Windows writes CRLF, Linux LF.
     class Settings
     {
         public string Host = "frame";
         public bool SetupDone;
         public bool AutoUpdateCheck = true;  // updates=off turns the check on open off
         public string SkippedVersion = "";   // skip=<version> silences the prompt for that one version
+        public string Language = "";         // language=<code> from L.Codes; "" follows the system
+        public bool HideIps, HideSecrets;    // shown as blocks in the output (for screen recording); Copy gives the real text
 
         public static Settings Load(string path)
         {
@@ -30,6 +34,9 @@ namespace Framenal
                         if (line.Trim() == "setup=done") s.SetupDone = true;
                         if (line.Trim() == "updates=off") s.AutoUpdateCheck = false;
                         if (line.StartsWith("skip=") && line.Length > 5) s.SkippedVersion = line.Substring(5).Trim();
+                        if (line.StartsWith("language=")) s.Language = line.Substring(9).Trim();
+                        if (line.Trim() == "hide-ips") s.HideIps = true;
+                        if (line.Trim() == "hide-secrets") s.HideSecrets = true;
                     }
                 }
             }
@@ -43,9 +50,83 @@ namespace Framenal
             try
             {
                 File.WriteAllText(path, "host=" + Host + nl + (SetupDone ? "setup=done" + nl : "") +
-                    (AutoUpdateCheck ? "" : "updates=off" + nl) + (SkippedVersion.Length > 0 ? "skip=" + SkippedVersion + nl : ""));
+                    (AutoUpdateCheck ? "" : "updates=off" + nl) + (SkippedVersion.Length > 0 ? "skip=" + SkippedVersion + nl : "") +
+                    (Language.Length > 0 ? "language=" + Language + nl : "") +
+                    (HideIps ? "hide-ips" + nl : "") + (HideSecrets ? "hide-secrets" + nl : ""));
             }
             catch { }
+        }
+    }
+
+    // Hiding IP addresses and secrets in the output, for screen recording. Each hidden character becomes a block, so the
+    // text keeps its length and a position in what's shown is the same position in the real text (Copy uses that).
+    static class Privacy
+    {
+        // password=..., token ..., api_key=..., sshpass -p ..., curl -u user:..., scheme://user:...@ (the value only).
+        static readonly Regex Secret = new Regex(
+            @"\b(?:pass(?:word|wd)?|pwd|token|secret|api[_-]?key|bearer)\b\s*[=: ]\s*(?<v>[^\s'""]+)|\bsshpass\s+-p\s*(?<v>\S+)|" +
+            @"\s-u\s*[^\s:]+:(?<v>\S+)|://[^/\s:@]+:(?<v>[^@\s]+)@", RegexOptions.IgnoreCase);
+        // IPv4, and IPv6 written in full or with :: (not clock times like 08:30:53).
+        static readonly Regex Ip = new Regex(
+            @"(?<v>\b\d{1,3}(?:\.\d{1,3}){3}\b|\b(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}\b|\b[0-9a-f]{1,4}(?::[0-9a-f]{1,4})*::(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4})*)?\b)",
+            RegexOptions.IgnoreCase);
+        public const char Block = '\u2588';
+
+        public static string Mask(string text, bool ips, bool secrets)
+        {
+            if (string.IsNullOrEmpty(text) || !(ips || secrets)) return text;
+            var c = text.ToCharArray();
+            if (secrets) Hide(Secret, text, c);
+            if (ips) Hide(Ip, text, c);
+            return new string(c);
+        }
+
+        static void Hide(Regex r, string text, char[] c)
+        {
+            foreach (Match m in r.Matches(text))
+                foreach (Capture v in m.Groups["v"].Captures)
+                    for (int i = v.Index; i < v.Index + v.Length; i++) if (c[i] != '\n') c[i] = Block;
+        }
+    }
+
+    // headsets.txt: every Frame this computer has connected to, newest first: address, a tab, its hostname.
+    class Headsets
+    {
+        public static List<string[]> Load(string path)
+        {
+            var list = new List<string[]>();
+            try
+            {
+                if (File.Exists(path))
+                    foreach (var line in File.ReadAllLines(path))
+                    {
+                        var p = line.Split('\t');
+                        if (p[0].Trim().Length > 0) list.Add(new[] { p[0].Trim(), p.Length > 1 && p[1].Trim().Length > 0 ? p[1].Trim() : p[0].Trim() });
+                    }
+            }
+            catch { }
+            return list;
+        }
+
+        public static void Save(string path, List<string[]> list)
+        {
+            try { File.WriteAllLines(path, list.Select(h => h[0] + "\t" + h[1]).ToArray()); } catch { }
+        }
+
+        public static void Remember(string path, string address, string name)
+        {
+            var list = Load(path);
+            var old = list.FirstOrDefault(h => h[0] == address);
+            list.RemoveAll(h => h[0] == address);
+            list.Insert(0, new[] { address, name ?? (old != null ? old[1] : address) });
+            Save(path, list);
+        }
+
+        public static void Forget(string path, string address)
+        {
+            var list = Load(path);
+            list.RemoveAll(h => h[0] == address);
+            Save(path, list);
         }
     }
 
@@ -100,11 +181,16 @@ namespace Framenal
         volatile bool needsTty, authFailed, stopRequested;
         Process p;
 
-        public const string Intro1 = "Framenal - runs commands on your Steam Frame over SSH.\n";
-        public const string Intro2 =
-            "Type a command below and press Enter. Commands that need a real terminal (sudo, top,\n" +
-            "installers that ask questions) open in their own window by themselves.\n" +
-            "Ctrl+Enter always uses a window, Ctrl+Shift+Enter always runs here.\n";
+        public static string Intro1 { get { return L.T("Framenal - runs commands on your Steam Frame over SSH.\n"); } }
+        public static string Intro2
+        {
+            get
+            {
+                return L.T("Type a command below and press Enter. Commands that need a real terminal (sudo, top,\n" +
+                    "installers that ask questions) open in their own window by themselves.\n" +
+                    "Ctrl+Enter always uses a window, Ctrl+Shift+Enter always runs here.\n");
+            }
+        }
         public const string TestCommand = "echo \"Connected to $(hostname) as $(whoami)\"";
 
         public SshRun(string command) { Command = command; }
@@ -117,7 +203,7 @@ namespace Framenal
 
         public static string InvalidHost(string host)
         {
-            return "\"" + host + "\" isn't a valid headset name. Use \"frame\", a host name, or an IP address.\n";
+            return L.F("\"{0}\" isn't a valid headset name. Use \"frame\", a host name, or an IP address.\n", host);
         }
 
         // Starts ssh. line(text, isError) and exited(code) are called on background threads.
@@ -173,7 +259,7 @@ namespace Framenal
             var r = new RunOutcome();
             if (stopRequested)
             {
-                r.Note = "[stopped watching here. It may still be running on the headset; open Shell to check.]\n";
+                r.Note = L.T("[stopped watching here. It may still be running on the headset; open Shell to check.]\n");
                 return r;
             }
             r.Note = "[exit " + code + "]\n";
@@ -182,13 +268,13 @@ namespace Framenal
             if (code == 255 && authFailed)
             {
                 r.Status = "needs key setup";
-                r.Message = "The headset wants a password. Click Setup (top right) to set up password-free login.\n";
+                r.Message = L.T("The headset wants a password. Click Setup (top right) to set up password-free login.\n");
             }
             else if (code == 255)
             {
                 r.Status = "can't connect";
-                r.Message = "Couldn't reach the headset. Check it's awake, on the same Wi-Fi, and Developer Mode is on.\n" +
-                            "Framenal will reconnect by itself when the headset is back.\n";
+                r.Message = L.T("Couldn't reach the headset. Check it's awake, on the same Wi-Fi, and Developer Mode is on.\n" +
+                            "Framenal will reconnect by itself when the headset is back.\n");
                 r.Reachable = false; // so the watcher announces it coming back
             }
             else
@@ -200,7 +286,7 @@ namespace Framenal
                 r.RerunInWindow = code != 0 && needsTty;
                 if (r.RerunInWindow)
                 {
-                    r.Message = "(It stopped because it needs a real terminal, so it's running again in its own window.)\n";
+                    r.Message = L.T("(It stopped because it needs a real terminal, so it's running again in its own window.)\n");
                     r.MessageTone = Tone.Muted;
                 }
                 r.Notify = !r.RerunInWindow;
@@ -212,7 +298,7 @@ namespace Framenal
         public string NotifyTitle(int code)
         {
             if ((DateTime.Now - Started).TotalSeconds < 10) return null;
-            return code == 0 ? "Command finished" : "Command failed (exit " + code + ")";
+            return code == 0 ? L.T("Command finished") : L.F("Command failed (exit {0})", code);
         }
 
         public string ShortCommand
@@ -227,8 +313,8 @@ namespace Framenal
         string resolvedFor, resolvedHost;
         int resolvedPort = 22;
 
-        public const string Lost = "\nLost the headset: it's asleep, off, or off the Wi-Fi. Framenal will reconnect when it's back.\n";
-        public const string Back = "\nThe headset is back: reconnected.\n";
+        public static string Lost { get { return L.T("\nLost the headset: it's asleep, off, or off the Wi-Fi. Framenal will reconnect when it's back.\n"); } }
+        public static string Back { get { return L.T("\nThe headset is back: reconnected.\n"); } }
 
         // Resolves the ssh target once per host, then checks something answers on its port.
         public bool Check(string host)
@@ -268,9 +354,9 @@ namespace Framenal
         public string Tip;            // new tooltip for the link, or null to leave it
         public bool Offer;            // show the update dialog (if no other window is in the way, unless manual)
 
-        public static string Idle { get { return "v" + AppVersion.Current + "  ·  check for updates"; } }
-        public static string Checking { get { return "v" + AppVersion.Current + "  ·  checking..."; } }
-        public static string IdleTip { get { return "Framenal " + AppVersion.Current + ". Click to check for a newer version."; } }
+        public static string Idle { get { return "v" + AppVersion.Current + "  ·  " + L.T("check for updates"); } }
+        public static string Checking { get { return "v" + AppVersion.Current + "  ·  " + L.T("checking..."); } }
+        public static string IdleTip { get { return L.F("Framenal {0}. Click to check for a newer version.", AppVersion.Current); } }
 
         // manual: the user clicked, so report "up to date" and errors, and ignore a skipped version.
         public static UpdateCheck Decide(ReleaseInfo latest, Exception error, bool manual, string skippedVersion)
@@ -281,25 +367,25 @@ namespace Framenal
                 r.LinkText = Idle;
                 if (manual)
                 {
-                    r.Message = "\nCouldn't check for updates: " + (error != null ? error.Message : "no reply") +
-                                "\nYou can also look at " + Updater.ReleasesPage + "\n";
+                    r.Message = "\n" + L.F("Couldn't check for updates: {0}", error != null ? error.Message : L.T("no reply")) +
+                                "\n" + L.F("You can also look at {0}", Updater.ReleasesPage) + "\n";
                     r.MessageTone = Tone.Error;
                 }
                 return r;
             }
             if (!Updater.IsNewer(latest.Version))
             {
-                r.LinkText = "v" + AppVersion.Current + "  ·  up to date";
-                if (manual) r.Message = "\nFramenal " + AppVersion.Current + " is the latest version.\n";
+                r.LinkText = "v" + AppVersion.Current + "  ·  " + L.T("up to date");
+                if (manual) r.Message = L.F("\nFramenal {0} is the latest version.\n", AppVersion.Current);
                 r.MessageTone = Tone.Muted;
                 return r;
             }
             r.Pending = latest;
-            r.LinkText = "Update to " + latest.Version + " available";
-            r.Tip = "Framenal " + latest.Version + " is out (you have " + AppVersion.Current + "). Click to see what's new.";
+            r.LinkText = L.F("Update to {0} available", latest.Version);
+            r.Tip = L.F("Framenal {0} is out (you have {1}). Click to see what's new.", latest.Version, AppVersion.Current);
             bool skipped = !manual && string.Equals(skippedVersion, latest.Version, StringComparison.OrdinalIgnoreCase);
             if (skipped) return r;
-            r.Message = "\nFramenal " + latest.Version + " is available (you have " + AppVersion.Current + ").\n";
+            r.Message = L.F("\nFramenal {0} is available (you have {1}).\n", latest.Version, AppVersion.Current);
             r.MessageTone = Tone.Amber;
             r.Offer = true;
             return r;

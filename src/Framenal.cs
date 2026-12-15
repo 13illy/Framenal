@@ -8,7 +8,9 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
 using System.Reflection;
+using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Framenal")]
@@ -39,12 +41,12 @@ namespace Framenal
     {
         // Header
         BufferedPanel header;
-        FlatButton connectBtn, shellBtn, setupBtn;
+        FlatButton connectBtn, shellBtn, setupBtn, pickBtn;
         Panel hostInput;
         TextBox hostBox;
         Image logo;
         int statusX, hostLabelX;
-        string statusText = "not checked";
+        string statusText;
         Color statusColor = Theme.Dim;
 
         // Body
@@ -58,7 +60,10 @@ namespace Framenal
         BufferedPanel bottom;
         Panel cmdInput;
         TextBox cmdBox;
-        FlatButton runBtn, stopBtn, clearBtn;
+        FlatButton runBtn, stopBtn, copyBtn, clearBtn, privacyBtn;
+        // The output as it really is, and as shown (IPs and secrets as blocks when hidden). Same length, so a position in
+        // one is the same position in the other and in the box.
+        readonly StringBuilder realOut = new StringBuilder(), shownOut = new StringBuilder();
         ToolTip tips = new ToolTip();
 
         SshRun run;  // the command running in the output pane, or null
@@ -68,12 +73,17 @@ namespace Framenal
         readonly string appDir;
         readonly string commandsFile;
         readonly string settingsFile;
+        readonly string headsetsFile;
 
         public MainForm()
         {
             appDir = AppDomain.CurrentDomain.BaseDirectory;
             commandsFile = Path.Combine(appDir, "commands.txt");
             settingsFile = Path.Combine(appDir, "settings.txt");
+            settings = Settings.Load(settingsFile);
+            L.Use(settings.Language, null);
+            statusText = L.T("not checked");
+            headsetsFile = Path.Combine(appDir, "headsets.txt");
 
             Text = "Framenal";
             Width = 1140;
@@ -83,6 +93,7 @@ namespace Framenal
             BackColor = Theme.Bg;
             ForeColor = Theme.Text;
             Font = Theme.Ui;
+            if (L.Rtl) { RightToLeft = RightToLeft.Yes; RightToLeftLayout = true; }
             Theme.DarkTitleBar(this);
             LoadImages();
             SetUpTooltips();
@@ -98,8 +109,10 @@ namespace Framenal
             Controls.Add(bottom);
             Controls.Add(header);
 
-            settings = Settings.Load(settingsFile);
             hostBox.Text = settings.Host;
+            MaskHost();
+            pickBtn.Visible = Headsets.Load(headsetsFile).Count > 0;
+            privacyBtn.Text = settings.HideIps || settings.HideSecrets ? L.T("Hidden") : L.T("Hide");
             LoadQuickCommands();
 
             flushTimer = new System.Windows.Forms.Timer();
@@ -166,21 +179,28 @@ namespace Framenal
             header.Paint += Header_Paint;
             header.Resize += delegate { LayoutHeader(); };
 
-            connectBtn = new FlatButton("CONNECT", true);
+            connectBtn = new FlatButton(L.T("CONNECT"), true);
             connectBtn.Click += delegate { TestConnection(); };
-            tips.SetToolTip(connectBtn, "Check the headset is reachable and the SSH key works.");
+            tips.SetToolTip(connectBtn, L.T("Check the headset is reachable and the SSH key works."));
 
-            shellBtn = new FlatButton("Shell", false);
+            shellBtn = new FlatButton(L.T("Shell"), false);
             shellBtn.Click += delegate { OpenShell(); };
-            tips.SetToolTip(shellBtn, "Open a full interactive SSH session in its own window.");
+            tips.SetToolTip(shellBtn, L.T("Open a full interactive SSH session in its own window."));
 
-            setupBtn = new FlatButton("Setup", false);
+            setupBtn = new FlatButton(L.T("Setup"), false);
             setupBtn.Click += delegate { OpenSetup(); };
-            tips.SetToolTip(setupBtn, "Walk through connecting this PC to the headset (Developer Mode, SSH, password-free login).");
+            tips.SetToolTip(setupBtn, L.T("Walk through connecting this PC to the headset (Developer Mode, SSH, password-free login)."));
 
             hostBox = new TextBox();
+            hostBox.RightToLeft = RightToLeft.No;
             hostInput = MakeInput(hostBox, Theme.Ui);
-            tips.SetToolTip(hostBox, "SSH host: 'frame' (from your SSH config), or steamos@<ip address>");
+            tips.SetToolTip(hostBox, L.T("SSH host: 'frame' (from your SSH config), or steamos@<ip address>"));
+            hostBox.TextChanged += delegate { MaskHost(); };
+
+            pickBtn = new FlatButton("\u25BE", false);
+            pickBtn.Click += delegate { PickHeadset(); };
+            tips.SetToolTip(pickBtn, L.T("Your headsets: switch to another Frame, add one, or forget one."));
+            header.Controls.Add(pickBtn);
 
             header.Controls.Add(connectBtn);
             header.Controls.Add(hostInput);
@@ -199,8 +219,10 @@ namespace Framenal
             setupBtn.Location = new Point(header.Width - 16 - setupBtn.Width, by);
             shellBtn.Location = new Point(setupBtn.Left - 8 - shellBtn.Width, by);
             hostInput.Size = new Size(130, 32);
-            hostInput.Location = new Point(shellBtn.Left - 14 - hostInput.Width, by);
-            hostLabelX = hostInput.Left - 6 - TextRenderer.MeasureText("HOST", Theme.UiBold).Width;
+            pickBtn.Size = new Size(32, 32);
+            pickBtn.Location = new Point(shellBtn.Left - 14 - pickBtn.Width, by);
+            hostInput.Location = new Point((pickBtn.Visible ? pickBtn.Left - 4 : shellBtn.Left - 14) - hostInput.Width, by);
+            hostLabelX = hostInput.Left - 6 - TextRenderer.MeasureText(L.T("HOST"), Theme.UiBold).Width;
             header.Invalidate();
         }
 
@@ -221,7 +243,7 @@ namespace Framenal
             int detailX = connectBtn.Right + 12;
             int detailW = Math.Max(0, hostLabelX - 12 - detailX);
             TextRenderer.DrawText(g, statusText, Theme.Ui, new Rectangle(detailX, 0, detailW, h), Theme.Muted, vc | TextFormatFlags.EndEllipsis);
-            TextRenderer.DrawText(g, "HOST", Theme.UiBold, new Rectangle(hostLabelX, 0, 60, h), Theme.Muted, vc);
+            TextRenderer.DrawText(g, L.T("HOST"), Theme.UiBold, new Rectangle(hostLabelX, 0, hostInput.Left - hostLabelX, h), Theme.Muted, vc);
             using (var p = new Pen(Theme.Line)) g.DrawLine(p, 0, h - 1, header.Width, h - 1);
         }
 
@@ -247,6 +269,7 @@ namespace Framenal
             output.BorderStyle = BorderStyle.None;
             output.Font = Theme.Mono;
             output.WordWrap = false;
+            output.RightToLeft = RightToLeft.No; // commands and their output stay left to right
             output.DetectUrls = false;
             Theme.DarkScrollbars(output);
             holder.Controls.Add(output);
@@ -268,7 +291,7 @@ namespace Framenal
             title.Height = 40;
             title.Paint += delegate(object s, PaintEventArgs e)
             {
-                TextRenderer.DrawText(e.Graphics, "QUICK COMMANDS", Theme.Ui, new Rectangle(16, 0, title.Width, title.Height),
+                TextRenderer.DrawText(e.Graphics, L.T("QUICK COMMANDS"), Theme.Ui, new Rectangle(16, 0, title.Width, title.Height),
                     Theme.Muted, TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
                 using (var p = new Pen(Theme.LineAccent)) e.Graphics.DrawLine(p, 1, title.Height - 1, title.Width, title.Height - 1);
                 using (var p = new Pen(Theme.Line)) e.Graphics.DrawLine(p, 0, 0, 0, title.Height);
@@ -284,23 +307,23 @@ namespace Framenal
 
             var foot = new BufferedPanel();
             foot.Dock = DockStyle.Bottom;
-            foot.Height = 80;
-            var edit = new FlatButton("Edit list", false);
-            edit.Location = new Point(16, 10);
-            edit.Click += delegate
-            {
-                try { Process.Start("notepad.exe", "\"" + commandsFile + "\""); }
-                catch (Exception ex) { Append(ex.Message + "\n", Theme.ErrText); }
-            };
-            tips.SetToolTip(edit, "Open commands.txt in Notepad. Save it, then click Reload.");
-            var reload = new FlatButton("Reload", false);
-            reload.Location = new Point(edit.Right + 8, 10);
-            reload.Click += delegate { LoadQuickCommands(); };
+            foot.Height = 104;
+            var add = new FlatButton(L.T("Add"), false);
+            add.Location = new Point(16, 10);
+            add.Click += delegate { AddQuickCommand(); };
+            tips.SetToolTip(add, L.T("Add a quick command (what's in the command box is filled in)."));
+            var edit = new FlatButton(L.T("Edit list"), false);
+            edit.Location = new Point(add.Right + 8, 10);
+            edit.Click += delegate { EditQuickCommands(); };
+            tips.SetToolTip(edit, L.T("Edit, reorder or delete quick commands.") + "\n" + commandsFile);
+            foot.Controls.Add(add);
             foot.Controls.Add(edit);
-            foot.Controls.Add(reload);
             var ver = BuildVersionLink();
             ver.Location = new Point(16, 50);
             foot.Controls.Add(ver);
+            var lang = BuildLanguageLink();
+            lang.Location = new Point(16, 74);
+            foot.Controls.Add(lang);
             foot.Paint += delegate(object s, PaintEventArgs e)
             {
                 using (var p = new Pen(Theme.Line)) e.Graphics.DrawLine(p, 0, 0, 0, foot.Height);
@@ -328,22 +351,31 @@ namespace Framenal
 
             cmdBox = new TextBox();
             cmdBox.KeyDown += CmdBox_KeyDown;
+            cmdBox.RightToLeft = RightToLeft.No;
             cmdInput = MakeInput(cmdBox, new Font("Consolas", 11f));
-            tips.SetToolTip(cmdBox, "Enter = run (opens a window by itself when the command needs a terminal).\n" +
-                "Ctrl+Enter = always in its own window.  Ctrl+Shift+Enter = always here.  Up/Down = history.");
+            tips.SetToolTip(cmdBox, L.T("Enter = run (opens a window by itself when the command needs a terminal).\n" +
+                "Ctrl+Enter = always in its own window.  Ctrl+Shift+Enter = always here.  Up/Down = history."));
 
-            runBtn = new FlatButton("RUN", true);
+            runBtn = new FlatButton(L.T("RUN"), true);
             runBtn.Click += delegate { RunTyped(false, false); };
-            stopBtn = new FlatButton("Stop", false);
+            stopBtn = new FlatButton(L.T("Stop"), false);
             stopBtn.Click += delegate { if (run != null) run.Stop(); };
             stopBtn.Enabled = false;
-            clearBtn = new FlatButton("Clear", false);
+            copyBtn = new FlatButton(L.T("Copy"), false);
+            copyBtn.Click += delegate { CopyOutput(); };
+            tips.SetToolTip(copyBtn, L.T("Copy the selected output, or all of it if nothing is selected."));
+            clearBtn = new FlatButton(L.T("Clear"), false);
             clearBtn.Click += delegate { ClearOutput(); };
+            privacyBtn = new FlatButton(L.T("Hidden"), false); // sized for the longer label
+            privacyBtn.Click += delegate { PrivacyMenu(); };
+            tips.SetToolTip(privacyBtn, L.T("Hide IP addresses or secrets in the output, for screen recording. Copy still gives the real text."));
 
             bottom.Controls.Add(cmdInput);
             bottom.Controls.Add(runBtn);
             bottom.Controls.Add(stopBtn);
+            bottom.Controls.Add(copyBtn);
             bottom.Controls.Add(clearBtn);
+            bottom.Controls.Add(privacyBtn);
         }
 
         void LayoutBottom()
@@ -351,7 +383,9 @@ namespace Framenal
             if (bottom == null) return;
             int by = (bottom.Height - 32) / 2 + 1;
             clearBtn.Location = new Point(bottom.Width - 16 - clearBtn.Width, by);
-            stopBtn.Location = new Point(clearBtn.Left - 8 - stopBtn.Width, by);
+            copyBtn.Location = new Point(clearBtn.Left - 8 - copyBtn.Width, by);
+            privacyBtn.Location = new Point(copyBtn.Left - 8 - privacyBtn.Width, by);
+            stopBtn.Location = new Point(privacyBtn.Left - 8 - stopBtn.Width, by);
             runBtn.Location = new Point(stopBtn.Left - 8 - runBtn.Width, by);
             cmdInput.Location = new Point(38, by);
             cmdInput.Size = new Size(Math.Max(100, runBtn.Left - 12 - 38), 32);
@@ -392,6 +426,35 @@ namespace Framenal
             settings.Save(settingsFile);
         }
 
+        // "Language: English" under the version link. Picking one saves it and restarts Framenal in it.
+        Label BuildLanguageLink()
+        {
+            var link = new Label();
+            link.AutoSize = false;
+            link.Size = new Size(230, 20);
+            link.ForeColor = Theme.Dim;
+            link.Cursor = Cursors.Hand;
+            link.Text = L.T("Language") + ": " + L.Names[Array.IndexOf(L.Codes, L.Code)];
+            link.MouseEnter += delegate { link.ForeColor = Theme.Muted; };
+            link.MouseLeave += delegate { link.ForeColor = Theme.Dim; };
+            var menu = new ContextMenuStrip();
+            for (int i = -1; i < L.Codes.Length; i++)
+            {
+                string code = i < 0 ? "" : L.Codes[i];
+                var item = menu.Items.Add(i < 0 ? L.T("Same as Windows") : L.Names[i]);
+                ((ToolStripMenuItem)item).Checked = code == settings.Language;
+                item.Click += delegate
+                {
+                    if (code == settings.Language) return;
+                    settings.Language = code;
+                    SaveSettings();
+                    Application.Restart();
+                };
+            }
+            link.Click += delegate { menu.Show(link, 0, link.Height); };
+            return link;
+        }
+
         void LoadQuickCommands()
         {
             quickList.SuspendLayout();
@@ -401,7 +464,7 @@ namespace Framenal
             {
                 foreach (var qc in QuickCommands.Load(commandsFile))
                 {
-                    var b = new FlatButton(qc.Label, false);
+                    var b = new FlatButton(L.T(qc.Label), false); // the default list's labels are translated, the user's own aren't
                     if (qc.InWindow) b.Badge = ((char)0x2197).ToString(); // north-east arrow: opens in its own window
                     b.AlignLeft = true;
                     b.Font = Theme.Ui;
@@ -409,13 +472,13 @@ namespace Framenal
                     b.Margin = new Padding(0, 0, 0, 6);
                     b.Tag = qc;
                     b.Click += QuickButton_Click;
-                    tips.SetToolTip(b, qc.Command + (qc.InWindow ? "\n(opens in its own window)" : ""));
+                    tips.SetToolTip(b, qc.Command + (qc.InWindow ? "\n" + L.T("(opens in its own window)") : ""));
                     quickList.Controls.Add(b);
                 }
                 if (quickList.Controls.Count == 0)
                 {
                     var none = new Label();
-                    none.Text = "No quick commands yet";
+                    none.Text = L.T("No quick commands yet");
                     none.AutoSize = true;
                     none.ForeColor = Theme.Muted;
                     quickList.Controls.Add(none);
@@ -423,7 +486,7 @@ namespace Framenal
             }
             catch (Exception ex)
             {
-                Append("Couldn't read commands.txt: " + ex.Message + "\n", Theme.ErrText);
+                Append(L.F("Couldn't read commands.txt: {0}", ex.Message) + "\n", Theme.ErrText);
             }
             quickList.ResumeLayout();
         }
@@ -433,7 +496,7 @@ namespace Framenal
             var qc = (QuickCommand)((Control)sender).Tag;
             if (qc.Confirm)
             {
-                var answer = MessageBox.Show(this, "Run \"" + qc.Label + "\" on the headset?\n\n" + qc.Command,
+                var answer = MessageBox.Show(this, L.F("Run \"{0}\" on the headset?", L.T(qc.Label)) + "\n\n" + qc.Command,
                     "Framenal", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
                 if (answer != DialogResult.Yes) return;
             }
@@ -469,7 +532,7 @@ namespace Framenal
                 var reason = TtyDetect.Reason(cmd);
                 if (reason != null)
                 {
-                    Append("\n(" + reason + ", so this opens in its own window. Ctrl+Shift+Enter runs it here instead.)", Theme.Muted);
+                    Append("\n" + L.F("({0}, so this opens in its own window. Ctrl+Shift+Enter runs it here instead.)", reason), Theme.Muted);
                     inWindow = true;
                 }
             }
@@ -499,13 +562,13 @@ namespace Framenal
 
             if (inWindow)
             {
-                Append("\n" + host + " $ " + command + "   (opened in a new window)\n", Theme.Amber);
+                Append("\n" + host + " $ " + command + "   " + L.T("(opened in a new window)") + "\n", Theme.Amber);
                 StartWindow("-t -- " + Ssh.QuoteArg(host) + " " + Ssh.QuoteArg(SshRun.ForWindow(command)));
                 return;
             }
             if (run != null)
             {
-                Append("A command is still running. Press Stop first.\n", Theme.ErrText);
+                Append(L.T("A command is still running. Press Stop first.\n"), Theme.ErrText);
                 return;
             }
 
@@ -518,7 +581,7 @@ namespace Framenal
             }
             catch (Exception ex)
             {
-                Append("Couldn't start ssh: " + ex.Message + "\n", Theme.ErrText);
+                Append(L.F("Couldn't start ssh: {0}", ex.Message) + "\n", Theme.ErrText);
                 return;
             }
             run = r;
@@ -534,6 +597,7 @@ namespace Framenal
             if (o.Status != null) SetStatus(o.Status, Theme.Of(o.StatusTone));
             if (o.Message != null) Append(o.Message, Theme.Of(o.MessageTone));
             if (o.Reachable.HasValue) lastReachable = o.Reachable;
+            if (r.Command == SshRun.TestCommand && code == 0) RememberHeadset(Host());
             if (o.RerunInWindow) RunCommand(r.Command, true);
             else if (o.Notify) NotifyIfBackground(r, code);
         }
@@ -546,7 +610,7 @@ namespace Framenal
 
         void SetStatus(string text, Color color)
         {
-            statusText = text;
+            statusText = L.T(text);
             statusColor = color;
             header.Invalidate();
         }
@@ -560,8 +624,8 @@ namespace Framenal
 
         void OpenShell()
         {
-            Append("\nOpening an interactive shell on " + Host() + " in a new window.\n", Theme.Amber);
-            if (!Ssh.IsSafeHost(Host())) { Append("That isn't a valid headset name.\n", Theme.ErrText); return; }
+            Append("\n" + L.F("Opening an interactive shell on {0} in a new window.", Host()) + "\n", Theme.Amber);
+            if (!Ssh.IsSafeHost(Host())) { Append(L.T("That isn't a valid headset name.\n"), Theme.ErrText); return; }
             StartWindow("-- " + Ssh.QuoteArg(Host()));
         }
 
@@ -575,7 +639,7 @@ namespace Framenal
             }
             catch (Exception ex)
             {
-                Append("Couldn't open a window: " + ex.Message + "\n", Theme.ErrText);
+                Append(L.F("Couldn't open a window: {0}", ex.Message) + "\n", Theme.ErrText);
             }
         }
 
@@ -602,6 +666,16 @@ namespace Framenal
             KeyValuePair<string, Color> drop;
             while (pending.TryDequeue(out drop)) { }
             output.Clear();
+            realOut.Length = shownOut.Length = 0;
+        }
+
+        void CopyOutput()
+        {
+            // The real text, even where the box shows blocks.
+            int at = output.SelectionStart, len = output.SelectionLength;
+            string text = len > 0 && at + len <= realOut.Length ? realOut.ToString(at, len) : realOut.ToString();
+            if (text.Length == 0) return;
+            try { Clipboard.SetText(text.Replace("\n", "\r\n")); } catch { } // the clipboard can be briefly locked by another app
         }
 
         // Safe from any thread.
@@ -615,6 +689,7 @@ namespace Framenal
         {
             if (IsDisposed || pending.IsEmpty) return;
             KeyValuePair<string, Color> item;
+            int lineStart = realOut.ToString().LastIndexOf('\n') + 1; // a secret can arrive split across chunks: re-check its line
             var run = new StringBuilder();
             Color runColor = Color.Empty;
             while (pending.TryDequeue(out item))
@@ -624,17 +699,20 @@ namespace Framenal
                 run.Append(item.Key);
             }
             if (run.Length > 0) AppendRun(run.ToString(), runColor);
+            Remask(lineStart);
 
             // Keep memory and redraw time bounded on very long sessions: drop the oldest output.
             if (output.TextLength > MaxOutputChars)
             {
                 int cut = output.TextLength - MaxOutputChars * 3 / 4;
-                int nl = output.Text.IndexOf('\n', cut);
+                int nl = realOut.ToString().IndexOf('\n', cut);
                 cut = nl < 0 ? cut : nl + 1;
                 output.ReadOnly = false;
                 output.Select(0, cut);
                 output.SelectedText = "";
                 output.ReadOnly = true;
+                realOut.Remove(0, cut);
+                shownOut.Remove(0, cut);
             }
             output.SelectionStart = output.TextLength;
             output.SelectionLength = 0;
@@ -643,11 +721,138 @@ namespace Framenal
 
         void AppendRun(string text, Color color)
         {
+            text = text.Replace("\r\n", "\n").Replace('\r', '\n'); // as the box stores it, so positions match realOut
+            realOut.Append(text);
+            shownOut.Append(text);
             output.SelectionStart = output.TextLength;
             output.SelectionLength = 0;
             output.SelectionColor = color;
             output.AppendText(text);
             output.SelectionColor = output.ForeColor;
+        }
+
+        // Shows the output from position 'from' on with IPs and secrets hidden or not, as the settings say. Only the
+        // characters that change are rewritten, so colours stay.
+        void Remask(int from)
+        {
+            if (from >= realOut.Length) return;
+            string want = Privacy.Mask(realOut.ToString(from, realOut.Length - from), settings.HideIps, settings.HideSecrets);
+            int selStart = output.SelectionStart, selLen = output.SelectionLength;
+            bool changed = false;
+            for (int i = 0; i < want.Length; )
+            {
+                if (want[i] == shownOut[from + i]) { i++; continue; }
+                int j = i;
+                while (j < want.Length && want[j] != shownOut[from + j]) j++;
+                if (!changed) { output.ReadOnly = false; changed = true; }
+                output.Select(from + i, j - i);
+                output.SelectedText = want.Substring(i, j - i);
+                for (int k = i; k < j; k++) shownOut[from + k] = want[k];
+                i = j;
+            }
+            if (!changed) return;
+            output.ReadOnly = true;
+            output.Select(selStart, selLen);
+        }
+
+        void PrivacyMenu()
+        {
+            var menu = DarkMenu();
+            Check(menu, L.T("Hide IP addresses"), settings.HideIps, delegate(bool v) { settings.HideIps = v; });
+            Check(menu, L.T("Hide secrets (passwords, tokens, keys)"), settings.HideSecrets, delegate(bool v) { settings.HideSecrets = v; });
+            menu.Show(privacyBtn, new Point(0, -menu.PreferredSize.Height));
+        }
+
+        void Check(ContextMenuStrip menu, string text, bool on, Action<bool> set)
+        {
+            var item = new ToolStripMenuItem((on ? "\u2713 " : "    ") + text) { ForeColor = Theme.Text }; // own tick: the check margin paints a white square
+            item.Click += delegate
+            {
+                set(!on);
+                SaveSettings();
+                Remask(0);
+                MaskHost();
+                privacyBtn.Text = settings.HideIps || settings.HideSecrets ? L.T("Hidden") : L.T("Hide");
+                LayoutBottom();
+            };
+            menu.Items.Add(item);
+        }
+
+        static ContextMenuStrip DarkMenu()
+        {
+            var menu = new ContextMenuStrip { BackColor = Theme.Input, ForeColor = Theme.Text, ShowImageMargin = false, ShowCheckMargin = false, Font = Theme.Ui };
+            menu.Closed += delegate { menu.BeginInvoke(new Action(menu.Dispose)); };
+            return menu;
+        }
+
+        void MaskHost()
+        {
+            string t = hostBox.Text ?? "";
+            hostBox.PasswordChar = settings != null && settings.HideIps && Privacy.Mask(t, true, false) != t ? Privacy.Block : '\0';
+        }
+
+        // ---------- more than one headset ----------
+
+        // After a good connection check: remember this headset (its address from the SSH settings, and its hostname).
+        void RememberHeadset(string host)
+        {
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                string address, name = null, said;
+                int port;
+                Ssh.ResolveTarget(host, out address, out port);
+                if (address == null) address = host;
+                try { if (Ssh.RunQuiet(Ssh.SshPath(), Ssh.BatchArgs(host, "hostname", 6), out said) == 0 && said.Length > 0) name = said.Split('\n')[0].Trim(); }
+                catch { }
+                Headsets.Remember(headsetsFile, address, name);
+                try { BeginInvoke(new Action(delegate { if (!pickBtn.Visible) { pickBtn.Visible = true; LayoutHeader(); } })); } catch { }
+            });
+        }
+
+        // The \u25BE beside the host box: each remembered headset (tap to switch the "frame" shortcut to it), add, forget.
+        void PickHeadset()
+        {
+            var menu = DarkMenu();
+            string current;
+            int port;
+            Ssh.ResolveTarget(Host(), out current, out port);
+            var list = Headsets.Load(headsetsFile);
+            foreach (var h in list)
+            {
+                string address = h[0];
+                string shown = settings.HideIps ? Privacy.Mask(address, true, false) : address;
+                var item = new ToolStripMenuItem((address == current ? "\u2713 " : "    ") + h[1] + "   " + shown) { ForeColor = Theme.Text };
+                item.Click += delegate { SwitchHeadset(address); };
+                menu.Items.Add(item);
+            }
+            menu.Items.Add(new ToolStripSeparator());
+            var add = new ToolStripMenuItem(L.T("+ Add another headset")) { ForeColor = Theme.Amber };
+            add.Click += delegate { OpenSetup(); };
+            menu.Items.Add(add);
+            if (current != null && list.Any(h => h[0] == current))
+            {
+                var forget = new ToolStripMenuItem(L.T("Forget this headset")) { ForeColor = Theme.Muted };
+                forget.Click += delegate
+                {
+                    Headsets.Forget(headsetsFile, current);
+                    pickBtn.Visible = Headsets.Load(headsetsFile).Count > 0;
+                    LayoutHeader();
+                };
+                menu.Items.Add(forget);
+            }
+            menu.Show(pickBtn, new Point(0, pickBtn.Height));
+        }
+
+        // Points the "frame" shortcut in ~/.ssh/config at another headset (as setup does), then checks the connection.
+        void SwitchHeadset(string address)
+        {
+            if (!Ssh.IsSafeHost(address)) return;
+            try { Ssh.WriteSshConfig(Path.Combine(Ssh.SshDir, "config"), address); }
+            catch (Exception ex) { Append(L.F("Couldn't update the SSH settings: {0}", ex.Message) + "\n", Theme.ErrText); return; }
+            hostBox.Text = Ssh.Alias;
+            SaveSettings();
+            Append("\n--- " + L.F("switched to {0}", settings.HideIps ? Privacy.Mask(address, true, false) : address) + " ---\n", Theme.Muted);
+            TestConnection();
         }
     }
 }

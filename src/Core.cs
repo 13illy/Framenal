@@ -9,6 +9,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 
 namespace Framenal
 {
@@ -56,7 +57,7 @@ namespace Framenal
 # Put ! before the label to ask ""are you sure?"" first.
 # Put > before the label to run it in its own terminal window
 #   (needed for sudo, password prompts, or live programs like top).
-# Save this file, then click Reload in Framenal.
+# Edit list in Framenal opens this file; the buttons update when you save.
 
 Who / uptime | echo ""$(whoami)@$(hostname) - up $(uptime -p)""
 Battery | for b in /sys/class/power_supply/*; do echo ""$(basename $b): $(cat $b/capacity 2>/dev/null)% $(cat $b/status 2>/dev/null)""; done
@@ -83,6 +84,23 @@ Recent system log | journalctl -n 60 --no-pager
         {
             if (!File.Exists(path)) File.WriteAllText(path, DefaultFileText());
             return File.ReadAllLines(path).Select(Parse).Where(q => q != null).ToList();
+        }
+
+        // Adds one command to the end of the list. Returns null, or what to tell the user.
+        public static string Add(string path, string name, string command, bool confirm, bool inWindow)
+        {
+            name = (name ?? "").Replace("|", "/").Trim().TrimStart('!', '>', '#', ' ');
+            command = (command ?? "").Replace("\r", " ").Replace("\n", " ").Trim();
+            if (name.Length == 0) return L.T("Give it a name.");
+            if (command.Length == 0) return L.T("Paste or type the command.");
+            string nl = Os.IsUnix ? "\n" : "\r\n";
+            try
+            {
+                string existing = File.Exists(path) ? File.ReadAllText(path) : DefaultFileText();
+                File.WriteAllText(path, existing.TrimEnd('\r', '\n') + nl + (confirm ? "!" : "") + (inWindow ? ">" : "") + name + " | " + command + nl);
+            }
+            catch (Exception ex) { return L.F("Couldn't save it: {0}", ex.Message); }
+            return null;
         }
 
         public static QuickCommand Parse(string raw)
@@ -152,15 +170,15 @@ Recent system log | journalctl -n 60 --no-pager
                 string w0 = words[0].Substring(words[0].LastIndexOf('/') + 1);
 
                 if (w0 == "sudo" && !words.Contains("-n") && !words.Contains("--non-interactive"))
-                    return "sudo asks for your password";
-                if (w0 == "su" || w0 == "passwd") return w0 + " asks for a password";
-                if (FullScreen.Contains(w0)) return w0 + " needs a full terminal";
+                    return L.T("sudo asks for your password");
+                if (w0 == "su" || w0 == "passwd") return L.F("{0} asks for a password", w0);
+                if (FullScreen.Contains(w0)) return L.F("{0} needs a full terminal", w0);
                 if (prevSep == "|" && Shells.Contains(w0) && !words.Contains("-c"))
-                    return "scripts piped into " + w0 + " often ask questions";
-                if (w0 == "ssh" && words.Count <= 2) return "ssh opens an interactive login";
+                    return L.F("scripts piped into {0} often ask questions", w0);
+                if (w0 == "ssh" && words.Count <= 2) return L.T("ssh opens an interactive login");
                 if (w0 == "distrobox" && words.Count > 1 && words[1] == "enter" && !words.Contains("--"))
-                    return "distrobox enter opens a shell";
-                if (Repls.Contains(w0) && words.Count == 1) return w0 + " is interactive";
+                    return L.T("distrobox enter opens a shell");
+                if (Repls.Contains(w0) && words.Count == 1) return L.F("{0} is interactive", w0);
                 prevSep = "";
             }
             return null;
@@ -368,6 +386,18 @@ Recent system log | journalctl -n 60 --no-pager
             return names;
         }
 
+        // Two Frames on one network can't both be "frame": the second answers as frame-2, and so on. Asks for them all at
+        // once and returns every one that answers SSH. "frame" gets as long as it needs; the rest 1.5 s more.
+        public static List<FindResult> FindFrames()
+        {
+            var tasks = new[] { "frame", "frame-2", "frame-3", "frame-4", "frame-5" }
+                .Select(n => Task.Factory.StartNew(() => FindHost(SearchNames(n + ".local")))).ToArray();
+            try { tasks[0].Wait(); } catch (AggregateException) { }
+            try { Task.WaitAll(tasks, 1500); } catch (AggregateException) { }
+            return tasks.Where(t => t.Status == TaskStatus.RanToCompletion && t.Result.Ip != null && t.Result.PortOpen)
+                        .Select(t => t.Result).GroupBy(r => r.Ip).Select(g => g.First()).ToList();
+        }
+
         public static FindResult FindHost(List<string> names)
         {
             var r = new FindResult();
@@ -395,19 +425,19 @@ Recent system log | journalctl -n 60 --no-pager
             {
                 if (Os.IsUnix)
                 {
-                    r.Lines.Add(new[] { "fail", "The SSH client (OpenSSH) isn't installed." });
-                    r.Hint = "Install it with your package manager, for example:  sudo apt install openssh-client  " +
+                    r.Lines.Add(new[] { "fail", L.T("The SSH client (OpenSSH) isn't installed.") });
+                    r.Hint = L.T("Install it with your package manager, for example:  sudo apt install openssh-client  " +
                              "(Debian/Ubuntu),  sudo dnf install openssh-clients  (Fedora) or  sudo pacman -S openssh  (Arch). " +
-                             "Then click the button again.";
+                             "Then click the button again.");
                 }
                 else
                 {
-                    r.Lines.Add(new[] { "fail", "OpenSSH Client isn't installed on this PC." });
-                    r.Hint = "Install it from Windows Settings > System > Optional features > View features (or Add a feature) > OpenSSH Client, then click the button again.";
+                    r.Lines.Add(new[] { "fail", L.T("OpenSSH Client isn't installed on this PC.") });
+                    r.Hint = L.T("Install it from Windows Settings > System > Optional features > View features (or Add a feature) > OpenSSH Client, then click the button again.");
                 }
                 return r;
             }
-            r.Lines.Add(new[] { "ok", Os.IsUnix ? "The SSH client is installed" : "OpenSSH Client is installed" });
+            r.Lines.Add(new[] { "ok", Os.IsUnix ? L.T("The SSH client is installed") : L.T("OpenSSH Client is installed") });
 
             string sshDir = SshDir;
             string key = Path.Combine(sshDir, KeyName);
@@ -416,14 +446,14 @@ Recent system log | journalctl -n 60 --no-pager
                 Directory.CreateDirectory(sshDir);
                 if (File.Exists(key) && File.Exists(key + ".pub"))
                 {
-                    r.Lines.Add(new[] { "ok", "SSH key: Framenal's key is already here (" + KeyName + ")" });
+                    r.Lines.Add(new[] { "ok", L.F("SSH key: Framenal's key is already here ({0})", KeyName) });
                 }
                 else if (File.Exists(key))
                 {
-                    r.Lines.Add(new[] { "fail", "Found the key " + KeyName + " but not its .pub file." });
+                    r.Lines.Add(new[] { "fail", L.F("Found the key {0} but not its .pub file.", KeyName) });
                     r.Hint = Os.IsUnix
-                        ? "Recreate it in a terminal with:  ssh-keygen -y -f ~/.ssh/" + KeyName + " > ~/.ssh/" + KeyName + ".pub"
-                        : "Recreate it in a terminal with:  ssh-keygen -y -f %USERPROFILE%\\.ssh\\" + KeyName + " > %USERPROFILE%\\.ssh\\" + KeyName + ".pub";
+                        ? L.T("Recreate it in a terminal with:") + "  ssh-keygen -y -f ~/.ssh/" + KeyName + " > ~/.ssh/" + KeyName + ".pub"
+                        : L.T("Recreate it in a terminal with:") + "  ssh-keygen -y -f %USERPROFILE%\\.ssh\\" + KeyName + " > %USERPROFILE%\\.ssh\\" + KeyName + ".pub";
                     return r;
                 }
                 else
@@ -432,26 +462,26 @@ Recent system log | journalctl -n 60 --no-pager
                     int code = RunQuiet(keygen, "-q -t ed25519 -N \"\" -C framenal -f " + QuoteArg(key), out output);
                     if (code != 0 || !File.Exists(key + ".pub"))
                     {
-                        r.Lines.Add(new[] { "fail", "Couldn't create an SSH key: " + output });
+                        r.Lines.Add(new[] { "fail", L.F("Couldn't create an SSH key: {0}", output) });
                         return r;
                     }
-                    r.Lines.Add(new[] { "ok", "SSH key: created one for Framenal (" + KeyName + ")" });
+                    r.Lines.Add(new[] { "ok", L.F("SSH key: created one for Framenal ({0})", KeyName) });
                 }
             }
             catch (Exception ex)
             {
-                r.Lines.Add(new[] { "fail", "SSH key: " + ex.Message });
+                r.Lines.Add(new[] { "fail", L.T("SSH key:") + " " + ex.Message });
                 return r;
             }
 
             try
             {
                 WriteSshConfig(Path.Combine(sshDir, "config"), hostName);
-                r.Lines.Add(new[] { "ok", "SSH shortcut: \"" + Alias + "\" points at steamos@" + hostName });
+                r.Lines.Add(new[] { "ok", L.F("SSH shortcut: \"{0}\" points at {1}", Alias, "steamos@" + hostName) });
             }
             catch (Exception ex)
             {
-                r.Lines.Add(new[] { "fail", "Couldn't update the SSH settings: " + ex.Message });
+                r.Lines.Add(new[] { "fail", L.F("Couldn't update the SSH settings: {0}", ex.Message) });
                 return r;
             }
             r.Ok = true;

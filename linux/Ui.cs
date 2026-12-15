@@ -158,6 +158,7 @@ namespace Framenal
             Primary = primary;
             Cursor = new Cursor(StandardCursorType.Hand);
             Height = 32;
+            FlowDirection = FlowDirection.LeftToRight; // drawn by hand: undo a right-to-left window's mirroring (Render places the text)
             Width = Ui.TextWidth(text, true, Ui.UiSize) + 24;
             Focusable = true;
             VerticalAlignment = VerticalAlignment.Center;
@@ -273,12 +274,13 @@ namespace Framenal
             ft.MaxLineCount = 1;
             ft.Trimming = TextTrimming.CharacterEllipsis;
             double x = AlignLeft ? left : Math.Max(left, (w - ft.Width) / 2);
+            if (AlignLeft && L.Rtl) x = w - left - ft.Width; // right-to-left languages line up on the right
             g.DrawText(ft, new Point(x, Math.Round((h - ft.Height) / 2)));
             if (badgeW > 0)
             {
                 var bt = new FormattedText(badge, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
                     Ui.Face(Bold), Ui.UiSize, Ui.B(enabled ? Ui.Amber : Ui.Disabled));
-                g.DrawText(bt, new Point(w - 8 - bt.Width, Math.Round((h - bt.Height) / 2)));
+                g.DrawText(bt, new Point(L.Rtl ? 8 : w - 8 - bt.Width, Math.Round((h - bt.Height) / 2)));
             }
             if (IsFocused && keyFocus)
                 g.DrawRectangle(new Pen(Ui.B(Primary ? Ui.Bg : Ui.Amber), 1), new Rect(2.5, 2.5, Math.Max(0, w - 5), Math.Max(0, h - 5)));

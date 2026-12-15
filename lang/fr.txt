@@ -1,0 +1,311 @@
+# Framenal - Français (fr). Machine-translated: needs a review by a native speaker.
+# One line per string: English<TAB>translation. \n is a new line. {0} {1} are filled in by the app; keep them.
+# A missing or empty translation shows the English.
+Update to {0} available	Mise à jour {0} disponible
+Framenal - runs commands on your Steam Frame over SSH.	Framenal : exécute des commandes sur votre Steam Frame via SSH.
+Type a command below and press Enter. Commands that need a real terminal (sudo, top,\ninstallers that ask questions) open in their own window by themselves.\nCtrl+Enter always uses a window, Ctrl+Shift+Enter always runs here.	Tapez une commande ci-dessous et appuyez sur Entrée. Les commandes qui ont besoin d'un vrai terminal (sudo, top,\ninstallateurs qui posent des questions) s'ouvrent d'elles-mêmes dans leur propre fenêtre.\nCtrl+Entrée utilise toujours une fenêtre, Ctrl+Maj+Entrée exécute toujours ici.
+[stopped watching here. It may still be running on the headset; open Shell to check.]	[suivi arrêté ici. La commande tourne peut-être encore sur le casque ; ouvrez Shell pour vérifier.]
+The headset wants a password. Click Setup (top right) to set up password-free login.	Le casque demande un mot de passe. Cliquez sur Configuration (en haut à droite) pour configurer la connexion sans mot de passe.
+Couldn't reach the headset. Check it's awake, on the same Wi-Fi, and Developer Mode is on.\nFramenal will reconnect by itself when the headset is back.	Impossible de joindre le casque. Vérifiez qu'il est allumé, sur le même Wi-Fi et que le Mode développeur est activé.\nFramenal se reconnectera tout seul quand le casque sera de retour.
+(It stopped because it needs a real terminal, so it's running again in its own window.)	(La commande s'est arrêtée car elle a besoin d'un vrai terminal ; elle est relancée dans sa propre fenêtre.)
+Command finished	Commande terminée
+Lost the headset: it's asleep, off, or off the Wi-Fi. Framenal will reconnect when it's back.	Casque perdu : il est en veille, éteint ou hors du Wi-Fi. Framenal se reconnectera à son retour.
+The headset is back: reconnected.	Le casque est de retour : reconnecté.
+check for updates	mises à jour ?
+checking...	vérification...
+no reply	pas de réponse
+up to date	à jour
+"{0}" isn't a valid headset name. Use "frame", a host name, or an IP address.	« {0} » n'est pas un nom de casque valide. Utilisez « frame », un nom d'hôte ou une adresse IP.
+Command failed (exit {0})	La commande a échoué (code {0})
+Framenal {0}. Click to check for a newer version.	Framenal {0}. Cliquez pour rechercher une version plus récente.
+Couldn't check for updates: {0}	Impossible de rechercher des mises à jour : {0}
+You can also look at {0}	Vous pouvez aussi consulter {0}
+Framenal {0} is the latest version.	Framenal {0} est la dernière version.
+Framenal {0} is out (you have {1}). Click to see what's new.	Framenal {0} est sorti (vous avez la {1}). Cliquez pour voir les nouveautés.
+Framenal {0} is available (you have {1}).	Framenal {0} est disponible (vous avez la {1}).
+Give it a name.	Donnez-lui un nom.
+Paste or type the command.	Collez ou tapez la commande.
+sudo asks for your password	sudo demande votre mot de passe
+ssh opens an interactive login	ssh ouvre une connexion interactive
+distrobox enter opens a shell	distrobox enter ouvre un shell
+The SSH client (OpenSSH) isn't installed.	Le client SSH (OpenSSH) n'est pas installé.
+Install it with your package manager, for example:  sudo apt install openssh-client  (Debian/Ubuntu),  sudo dnf install openssh-clients  (Fedora) or  sudo pacman -S openssh  (Arch). Then click the button again.	Installez-le avec votre gestionnaire de paquets, par exemple :  sudo apt install openssh-client  (Debian/Ubuntu),  sudo dnf install openssh-clients  (Fedora) ou  sudo pacman -S openssh  (Arch). Puis cliquez à nouveau sur le bouton.
+OpenSSH Client isn't installed on this PC.	Le Client OpenSSH n'est pas installé sur ce PC.
+Install it from Windows Settings > System > Optional features > View features (or Add a feature) > OpenSSH Client, then click the button again.	Installez-le depuis Paramètres Windows > Système > Fonctionnalités facultatives > Afficher les fonctionnalités (ou Ajouter une fonctionnalité) > Client OpenSSH, puis cliquez à nouveau sur le bouton.
+The SSH client is installed	Le client SSH est installé
+OpenSSH Client is installed	Le Client OpenSSH est installé
+Recreate it in a terminal with:	Recréez-la dans un terminal avec :
+SSH key:	Clé SSH :
+Couldn't save it: {0}	Impossible de l'enregistrer : {0}
+{0} asks for a password	{0} demande un mot de passe
+{0} needs a full terminal	{0} a besoin d'un terminal complet
+scripts piped into {0} often ask questions	les scripts envoyés à {0} par un tube posent souvent des questions
+{0} is interactive	{0} est interactif
+SSH key: Framenal's key is already here ({0})	Clé SSH : la clé de Framenal est déjà là ({0})
+Found the key {0} but not its .pub file.	La clé {0} existe, mais pas son fichier .pub.
+Couldn't create an SSH key: {0}	Impossible de créer une clé SSH : {0}
+SSH key: created one for Framenal ({0})	Clé SSH : une clé a été créée pour Framenal ({0})
+SSH shortcut: "{0}" points at {1}	Raccourci SSH : « {0} » pointe vers {1}
+Couldn't update the SSH settings: {0}	Impossible de mettre à jour les paramètres SSH : {0}
+Unexpected reply from GitHub.	Réponse inattendue de GitHub.
+The latest release has no version tag.	La dernière version n'a pas d'étiquette de version.
+This release has no checksum, so it can't be checked. Download it from the website instead.	Cette version n'a pas de somme de contrôle, elle ne peut donc pas être vérifiée. Téléchargez-la plutôt depuis le site.
+The download didn't match the release's checksum. Try again, or download it from the website.	Le téléchargement ne correspond pas à la somme de contrôle de la version. Réessayez ou téléchargez-la depuis le site.
+This release has no {0} to download.	Cette version n'a pas de {0} à télécharger.
+not checked	non vérifié
+CONNECT	CONNECTER
+Check the headset is reachable and the SSH key works.	Vérifie que le casque est joignable et que la clé SSH fonctionne.
+Shell	Shell
+Open a full interactive SSH session in its own window.	Ouvre une session SSH interactive complète dans sa propre fenêtre.
+Setup	Configuration
+Walk through connecting this PC to the headset (Developer Mode, SSH, password-free login).	Guide pour connecter ce PC au casque (Mode développeur, SSH, connexion sans mot de passe).
+SSH host: 'frame' (from your SSH config), or steamos@<ip address>	Hôte SSH : 'frame' (depuis votre config SSH) ou steamos@<adresse ip>
+HOST	HÔTE
+QUICK COMMANDS	COMMANDES RAPIDES
+Add	Ajouter
+Add a quick command (what's in the command box is filled in).	Ajoute une commande rapide (le contenu de la zone de commande est prérempli).
+Edit list	Modifier
+Edit, reorder or delete quick commands.	Modifier, réordonner ou supprimer des commandes rapides.
+Enter = run (opens a window by itself when the command needs a terminal).\nCtrl+Enter = always in its own window.  Ctrl+Shift+Enter = always here.  Up/Down = history.	Entrée = exécuter (ouvre une fenêtre d'elle-même si la commande a besoin d'un terminal).\nCtrl+Entrée = toujours dans sa propre fenêtre.  Ctrl+Maj+Entrée = toujours ici.  Haut/Bas = historique.
+RUN	EXÉCUTER
+Stop	Arrêter
+Copy	Copier
+Copy the selected output, or all of it if nothing is selected.	Copie la sortie sélectionnée, ou toute la sortie si rien n'est sélectionné.
+Clear	Effacer
+Language	Langue
+Same as Windows	Comme Windows
+(opens in its own window)	(s'ouvre dans sa propre fenêtre)
+No quick commands yet	Aucune commande rapide pour l'instant
+(opened in a new window)	(ouverte dans une nouvelle fenêtre)
+A command is still running. Press Stop first.	Une commande est encore en cours. Appuyez d'abord sur Arrêter.
+That isn't a valid headset name.	Ce n'est pas un nom de casque valide.
+Couldn't read commands.txt: {0}	Impossible de lire commands.txt : {0}
+Run "{0}" on the headset?	Exécuter « {0} » sur le casque ?
+({0}, so this opens in its own window. Ctrl+Shift+Enter runs it here instead.)	({0}, elle s'ouvre donc dans sa propre fenêtre. Ctrl+Maj+Entrée l'exécute ici à la place.)
+Couldn't start ssh: {0}	Impossible de lancer ssh : {0}
+Opening an interactive shell on {0} in a new window.	Ouverture d'un shell interactif sur {0} dans une nouvelle fenêtre.
+Couldn't open a window: {0}	Impossible d'ouvrir une fenêtre : {0}
+Framenal setup	Configuration de Framenal
+Skip setup	Passer la configuration
+Back	Retour
+NEXT	SUIVANT
+SETUP	CONFIGURATION
+Valve's guide: Steam Frame developer setup	Guide de Valve : configuration développeur du Steam Frame
+I've turned on Developer Mode and set a password	J'ai activé le Mode développeur et défini un mot de passe
+NAME OR IP	NOM OU IP
+Search	Rechercher
+If the window said the password was wrong, check it on the headset (Developer > Set User Password) and click the button again.	Si la fenêtre a indiqué que le mot de passe était faux, vérifiez-le sur le casque (Développeur > Définir le mot de passe utilisateur) et cliquez à nouveau sur le bouton.
+"{0}" doesn't look like a host name or IP address.	« {0} » ne ressemble pas à un nom d'hôte ni à une adresse IP.
+Looking for {0} ...	Recherche de {0} ...
+Couldn't find "{0}" on the network.	Impossible de trouver « {0} » sur le réseau.
+Found {0} at {1}	{0} trouvé à {1}
+- checks that Windows' built-in SSH client (OpenSSH Client) is installed\n\n- creates an SSH key for this PC if it doesn't have one. The key is how the headset recognises this PC, so it doesn't ask for the password every time.\n\n- adds a shortcut called "frame" to your SSH settings (.ssh\config in your user folder), pointing at {0}. The old file is backed up first.	- vérifie que le client SSH intégré de Windows (Client OpenSSH) est installé\n\n- crée une clé SSH pour ce PC s'il n'en a pas. La clé permet au casque de reconnaître ce PC, pour ne pas demander le mot de passe à chaque fois.\n\n- ajoute un raccourci nommé « frame » à vos paramètres SSH (.ssh\config dans votre dossier utilisateur), qui pointe vers {0}. L'ancien fichier est sauvegardé d'abord.
+setup-key.ps1 is missing from {0}	setup-key.ps1 est absent de {0}
+Couldn't open the window: {0}	Impossible d'ouvrir la fenêtre : {0}
+ssh said: {0}	ssh a répondu : {0}
+Found the headset: {0}	Casque trouvé : {0}
+Framenal sends commands to your Steam Frame's Linux terminal over SSH, a secure remote login. This connects this PC to the headset. It takes a couple of minutes:	Framenal envoie des commandes au terminal Linux de votre Steam Frame via SSH, une connexion à distance sécurisée. Ceci connecte ce PC au casque. Cela prend quelques minutes :
+  1. Turn on Developer Mode on the headset\n  2. Find the headset on your network\n  3. Set up SSH on this PC\n  4. Let this PC log in without typing a password	  1. Activer le Mode développeur sur le casque\n  2. Trouver le casque sur votre réseau\n  3. Configurer SSH sur ce PC\n  4. Laisser ce PC se connecter sans taper de mot de passe
+On the headset, do this once:	Sur le casque, faites ceci une fois :
+1. Open Steam Settings > System.\n\n2. Turn on Developer Mode. This allows SSH, adb and remote desktop.\n\n3. In the list on the left, scroll down to Developer. Near the bottom of that page, choose Set User Password.\n\n4. Pick a password and remember it. You'll type it once in a later step, and the headset asks for it when a command uses sudo.	1. Ouvrez Paramètres Steam > Système.\n\n2. Activez le Mode développeur. Cela autorise SSH, adb et le bureau à distance.\n\n3. Dans la liste de gauche, descendez jusqu'à Développeur. Vers le bas de cette page, choisissez Définir le mot de passe utilisateur.\n\n4. Choisissez un mot de passe et retenez-le. Vous le taperez une fois à une étape suivante, et le casque le demande quand une commande utilise sudo.
+Make sure the headset is on and connected to the same Wi-Fi network as this PC. Its network name is "frame" unless you changed it in Steam Settings > System > Hostname.	Vérifiez que le casque est allumé et connecté au même réseau Wi-Fi que ce PC. Son nom réseau est « frame », sauf si vous l'avez changé dans Paramètres Steam > Système > Nom d'hôte.
+This step:	Cette étape :
+Click the button below. A small window opens and asks for the headset password you set earlier. Type it and press Enter. Nothing shows while you type; that's normal.\n\nThe password goes straight to the headset: Framenal never sees or stores it. After this, the headset recognises this PC by its key.	Cliquez sur le bouton ci-dessous. Une petite fenêtre s'ouvre et demande le mot de passe du casque défini plus tôt. Tapez-le et appuyez sur Entrée. Rien ne s'affiche pendant la saisie ; c'est normal.\n\nLe mot de passe va directement au casque : Framenal ne le voit ni ne l'enregistre jamais. Ensuite, le casque reconnaît ce PC grâce à sa clé.
+Using Framenal:	Utiliser Framenal :
+- Type a command at the bottom and press Enter. The output appears in the big box.\n\n- Commands that need a real terminal (sudo, installers that ask questions, live programs like top) open in their own window by themselves. Ctrl+Enter forces a window; Ctrl+Shift+Enter forces running here.\n\n- If you're in another window when a long command finishes, Framenal flashes and pops up a notification. If the headset sleeps, it reconnects by itself.\n\n- Quick commands are on the right. Edit list adds your own.\n\n- Shell opens a full terminal on the headset.\n\n- Setup, in the top bar, runs this again.	- Tapez une commande en bas et appuyez sur Entrée. La sortie s'affiche dans la grande zone.\n\n- Les commandes qui ont besoin d'un vrai terminal (sudo, installateurs qui posent des questions, programmes en direct comme top) s'ouvrent d'elles-mêmes dans leur propre fenêtre. Ctrl+Entrée force une fenêtre ; Ctrl+Maj+Entrée force l'exécution ici.\n\n- Si vous êtes dans une autre fenêtre quand une longue commande se termine, Framenal clignote et affiche une notification. Si le casque se met en veille, il se reconnecte tout seul.\n\n- Les commandes rapides sont à droite. Modifier permet d'ajouter les vôtres.\n\n- Shell ouvre un terminal complet sur le casque.\n\n- Configuration, dans la barre du haut, relance cet assistant.
+Set up Framenal	Configurer Framenal
+Turn on Developer Mode	Activer le Mode développeur
+Find the headset	Trouver le casque
+Set up SSH on this PC	Configurer SSH sur ce PC
+Log in without a password	Se connecter sans mot de passe
+All set	Tout est prêt
+Checking whether this PC can already reach the headset...	Vérification : ce PC peut-il déjà joindre le casque...
+Already connected: this PC can log in to the headset. You can skip setup, or go through it anyway.	Déjà connecté : ce PC peut se connecter au casque. Vous pouvez passer la configuration ou la faire quand même.
+Use the headset's name (like frame.local) or its IP address (like 192.168.1.50).	Utilisez le nom du casque (comme frame.local) ou son adresse IP (comme 192.168.1.50).
+Check the headset is on, awake, and on the same Wi-Fi as this PC, then click Search. If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's list of devices.	Vérifiez que le casque est allumé, sorti de veille et sur le même Wi-Fi que ce PC, puis cliquez sur Rechercher. S'il reste introuvable, tapez plutôt son adresse IP : elle figure dans les paramètres Wi-Fi du casque ou dans la liste des appareils de votre box.
+The headset isn't accepting SSH connections.	Le casque n'accepte pas les connexions SSH.
+Check Developer Mode is turned on (previous step), then click Search again.	Vérifiez que le Mode développeur est activé (étape précédente), puis cliquez à nouveau sur Rechercher.
+SSH is answering	SSH répond
+Working...	En cours...
+Something went wrong. Try again.	Un problème est survenu. Réessayez.
+Checking whether this PC can already log in...	Vérification : ce PC peut-il déjà se connecter...
+Already done: this PC logs in to the headset without a password.	Déjà fait : ce PC se connecte au casque sans mot de passe.
+Waiting for the key window. Type the password there; it closes when you press Enter at the end.	En attente de la fenêtre de la clé. Tapez-y le mot de passe ; elle se ferme quand vous appuyez sur Entrée à la fin.
+Done: this PC now logs in without a password.	Terminé : ce PC se connecte désormais sans mot de passe.
+The headset still asks for a password.	Le casque demande toujours un mot de passe.
+SET UP THIS PC	CONFIGURER CE PC
+COPY KEY TO HEADSET	COPIER LA CLÉ SUR LE CASQUE
+START	COMMENCER
+Welcome	Bienvenue
+FINISH	TERMINER
+Developer Mode	Mode développeur
+Set up this PC	Configurer le PC
+Password-free login	Sans mot de passe
+Done	Terminé
+Framenal update	Mise à jour de Framenal
+WHAT'S NEW	NOUVEAUTÉS
+No release notes.	Pas de notes de version.
+See the release on GitHub	Voir la version sur GitHub
+Later	Plus tard
+Skip this version	Ignorer cette version
+Downloading...	Téléchargement...
+Starting the installer...	Lancement de l'installateur...
+Framenal {0} is available	Framenal {0} est disponible
+You have {0}. Your settings and quick commands are kept.	Vous avez la {0}. Vos paramètres et commandes rapides sont conservés.
+Update failed: {0}	Échec de la mise à jour : {0}
+UPDATE NOW	METTRE À JOUR
+OPEN DOWNLOAD PAGE	OUVRIR LA PAGE DE TÉLÉCHARGEMENT
+SAVE	ENREGISTRER
+Cancel	Annuler
+Open it in its own terminal window (sudo, prompts, top)	L'ouvrir dans sa propre fenêtre de terminal (sudo, questions, top)
+Ask before running	Demander avant d'exécuter
+NAME	NOM
+COMMAND	COMMANDE
+Add a quick command	Ajouter une commande rapide
+Quick commands	Commandes rapides
+Couldn't find a terminal program to open. Install one (for example konsole, gnome-terminal or xterm), or set the TERMINAL environment variable. You can also run this in a terminal yourself:	Aucun programme de terminal trouvé. Installez-en un (par exemple konsole, gnome-terminal ou xterm) ou définissez la variable d'environnement TERMINAL. Vous pouvez aussi lancer ceci vous-même dans un terminal :
+Yes	Oui
+NO	NON
+Couldn't open {0} (xdg-open isn't installed).	Impossible d'ouvrir {0} (xdg-open n'est pas installé).
+Walk through connecting this computer to the headset (Developer Mode, SSH, password-free login).	Guide pour connecter cet ordinateur au casque (Mode développeur, SSH, connexion sans mot de passe).
+Same as the system	Comme le système
+Is the SSH client installed? Click Setup to check.	Le client SSH est-il installé ? Cliquez sur Configuration pour vérifier.
+Check the headset is on, awake, and on the same Wi-Fi as this computer, then click Search. If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's list of devices.	Vérifiez que le casque est allumé, sorti de veille et sur le même Wi-Fi que cet ordinateur, puis cliquez sur Rechercher. S'il reste introuvable, tapez plutôt son adresse IP : elle figure dans les paramètres Wi-Fi du casque ou dans la liste des appareils de votre box.
+Names ending in .local need mDNS: on most desktops that's Avahi (the avahi-daemon and nss-mdns packages).	Les noms en .local nécessitent mDNS : sur la plupart des bureaux, c'est Avahi (paquets avahi-daemon et nss-mdns).
+- checks that the SSH client (OpenSSH) is installed\n\n- creates an SSH key for this computer if it doesn't have one. The key is how the headset recognises this computer, so it doesn't ask for the password every time.\n\n- adds a shortcut called "frame" to your SSH settings (~/.ssh/config), pointing at {0}. The old file is backed up first.	- vérifie que le client SSH (OpenSSH) est installé\n\n- crée une clé SSH pour cet ordinateur s'il n'en a pas. La clé permet au casque de reconnaître cet ordinateur, pour ne pas demander le mot de passe à chaque fois.\n\n- ajoute un raccourci nommé « frame » à vos paramètres SSH (~/.ssh/config), qui pointe vers {0}. L'ancien fichier est sauvegardé d'abord.
+Couldn't prepare the key window: {0}	Impossible de préparer la fenêtre de la clé : {0}
+Framenal sends commands to your Steam Frame's Linux terminal over SSH, a secure remote login. This connects this computer to the headset. It takes a couple of minutes:	Framenal envoie des commandes au terminal Linux de votre Steam Frame via SSH, une connexion à distance sécurisée. Ceci connecte cet ordinateur au casque. Cela prend quelques minutes :
+  1. Turn on Developer Mode on the headset\n  2. Find the headset on your network\n  3. Set up SSH on this computer\n  4. Let this computer log in without typing a password	  1. Activer le Mode développeur sur le casque\n  2. Trouver le casque sur votre réseau\n  3. Configurer SSH sur cet ordinateur\n  4. Laisser cet ordinateur se connecter sans taper de mot de passe
+Make sure the headset is on and connected to the same Wi-Fi network as this computer. Its network name is "frame" unless you changed it in Steam Settings > System > Hostname.	Vérifiez que le casque est allumé et connecté au même réseau Wi-Fi que cet ordinateur. Son nom réseau est « frame », sauf si vous l'avez changé dans Paramètres Steam > Système > Nom d'hôte.
+Click the button below. A terminal window opens and asks for the headset password you set earlier. Type it and press Enter. Nothing shows while you type; that's normal.\n\nThe password goes straight to the headset: Framenal never sees or stores it. After this, the headset recognises this computer by its key.	Cliquez sur le bouton ci-dessous. Une fenêtre de terminal s'ouvre et demande le mot de passe du casque défini plus tôt. Tapez-le et appuyez sur Entrée. Rien ne s'affiche pendant la saisie ; c'est normal.\n\nLe mot de passe va directement au casque : Framenal ne le voit ni ne l'enregistre jamais. Ensuite, le casque reconnaît cet ordinateur grâce à sa clé.
+- Type a command at the bottom and press Enter. The output appears in the big box.\n\n- Commands that need a real terminal (sudo, installers that ask questions, live programs like top) open in their own window by themselves. Ctrl+Enter forces a window; Ctrl+Shift+Enter forces running here.\n\n- If you're in another window when a long command finishes, Framenal pops up a notification. If the headset sleeps, it reconnects by itself.\n\n- Quick commands are on the right. Edit list adds your own.\n\n- Shell opens a full terminal on the headset.\n\n- Setup, in the top bar, runs this again.	- Tapez une commande en bas et appuyez sur Entrée. La sortie s'affiche dans la grande zone.\n\n- Les commandes qui ont besoin d'un vrai terminal (sudo, installateurs qui posent des questions, programmes en direct comme top) s'ouvrent d'elles-mêmes dans leur propre fenêtre. Ctrl+Entrée force une fenêtre ; Ctrl+Maj+Entrée force l'exécution ici.\n\n- Si vous êtes dans une autre fenêtre quand une longue commande se termine, Framenal affiche une notification. Si le casque se met en veille, il se reconnecte tout seul.\n\n- Les commandes rapides sont à droite. Modifier permet d'ajouter les vôtres.\n\n- Shell ouvre un terminal complet sur le casque.\n\n- Configuration, dans la barre du haut, relance cet assistant.
+Set up SSH on this computer	Configurer SSH sur cet ordinateur
+Checking whether this computer can already reach the headset...	Vérification : cet ordinateur peut-il déjà joindre le casque...
+Already connected: this computer can log in to the headset. You can skip setup, or go through it anyway.	Déjà connecté : cet ordinateur peut se connecter au casque. Vous pouvez passer la configuration ou la faire quand même.
+Checking whether this computer can already log in...	Vérification : cet ordinateur peut-il déjà se connecter...
+Already done: this computer logs in to the headset without a password.	Déjà fait : cet ordinateur se connecte au casque sans mot de passe.
+ssh-copy-id isn't installed.	ssh-copy-id n'est pas installé.
+It comes with the SSH client: install openssh-client (Debian/Ubuntu), openssh-clients (Fedora) or openssh (Arch), then click the button again.	Il est fourni avec le client SSH : installez openssh-client (Debian/Ubuntu), openssh-clients (Fedora) ou openssh (Arch), puis cliquez à nouveau sur le bouton.
+Waiting for the key window. Type the password there; press Enter at the end to close it.	En attente de la fenêtre de la clé. Tapez-y le mot de passe ; appuyez sur Entrée à la fin pour la fermer.
+Done: this computer now logs in without a password.	Terminé : cet ordinateur se connecte désormais sans mot de passe.
+The key window didn't finish.	La fenêtre de la clé ne s'est pas terminée.
+Click the button to try again.	Cliquez sur le bouton pour réessayer.
+SET UP THIS COMPUTER	CONFIGURER CET ORDINATEUR
+Set up this computer	Configurer le PC
+Open it again from your app menu.	Rouvrez-le depuis le menu des applications.
+To update, run in a terminal:	Pour mettre à jour, lancez dans un terminal :
+Installing...	Installation...
+Updated, but couldn't restart Framenal: {0}	Mis à jour, mais impossible de relancer Framenal : {0}
+connected	connecté
+needs key setup	clé à configurer
+can't connect	connexion impossible
+offline (asleep?)	hors ligne (en veille ?)
+reconnecting...	reconnexion...
+Who / uptime	Qui / allumé depuis
+Battery	Batterie
+Temperatures	Températures
+Disk space	Espace disque
+Memory	Mémoire
+Top CPU processes	Processus gourmands
+Network addresses	Adresses réseau
+SteamOS version	Version de SteamOS
+Recent system log	Journal système récent
+Live process monitor	Processus en direct
+Reboot headset	Redémarrer le casque
+Paste	Coller
+Select all	Tout sélectionner
++ Add another headset	+ Ajouter un autre casque
+Forget this headset	Oublier ce casque
+Headset IP address, e.g. 192.168.1.50	Adresse IP du casque, ex. 192.168.1.50
+Name, e.g. Restart Steam	Nom, ex. Redémarrer Steam
+Command (hold to paste)	Commande (appui long pour coller)
+Privacy	Confidentialité
+Scroll wheel and keys	Molette et touches
+Show passwords	Afficher les mots de passe
+Show secrets	Afficher les secrets
+Show IP addresses	Afficher les adresses IP
+History counter	Compteur d'historique
+Wheel buzz	Vibration de la molette
+Key buzz	Vibration des touches
+Off: prompts like sudo's Password: show dots, and password=… in a line shows ███.	Désactivé : les invites comme Password: de sudo affichent des points, et password=… dans une ligne s'affiche ███.
+Off: tokens and keys in a line (token=…, api_key=…) show as ███. Copy still gives the real text.	Désactivé : les jetons et clés d'une ligne (token=…, api_key=…) s'affichent ███. Copier donne toujours le vrai texte.
+Off: IP addresses show as ███, in the typing box and the address box. Handy for screen recording.	Désactivé : les adresses IP s'affichent ███, dans la zone de saisie et la zone d'adresse. Pratique pour enregistrer l'écran.
+Shows where you are, like 3/12, on the wheel.	Affiche où vous en êtes, comme 3/12, sur la molette.
+A light tick for each step of the wheel.	Un léger tic à chaque cran de la molette.
+A light tap when you press Esc, Tab, Ctrl, Stop or Enter.	Un léger tapotement quand vous appuyez sur Échap, Tab, Ctrl, Arrêter ou Entrée.
+not connected	non connecté
+Update	Mettre à jour
+[the shell closed. Tap Connect to open a new one.]	[le shell s'est fermé. Touchez Connecter pour en ouvrir un nouveau.]
+Name	Nom
+Command	Commande
+Commands	Commandes
+Swipe in from the right for quick commands.	Balayez depuis la droite pour les commandes rapides.
+Settings	Paramètres
+Same as phone	Comme le téléphone
+Check the headset is awake, on the same Wi-Fi, and Developer Mode is on.	Vérifiez que le casque est sorti de veille, sur le même Wi-Fi et que le Mode développeur est activé.
+Framenal {0} - a shell on your Steam Frame over SSH.	Framenal {0} : un shell sur votre Steam Frame via SSH.
+Framenal for Android {0} is out. Tap Update to download it.	Framenal pour Android {0} est sorti. Touchez Mettre à jour pour le télécharger.
+Couldn't read the quick commands: {0}	Impossible de lire les commandes rapides : {0}
+Tap again: {0}	Touchez encore : {0}
+Couldn't save the quick commands: {0}	Impossible d'enregistrer les commandes rapides : {0}
+Framenal for Android {0}	Framenal pour Android {0}
+Couldn't open a shell: {0}	Impossible d'ouvrir un shell : {0}
+Shell open on {0}	Shell ouvert sur {0}
+Copy screen	Copier l'écran
+Type here (sent as you type)	Tapez ici (envoyé pendant la saisie)
+Ctrl: tap it, then a letter, for Ctrl+that letter (Ctrl+D ends the shell)	Ctrl : touchez-la, puis une lettre, pour Ctrl+cette lettre (Ctrl+D ferme le shell)
+Esc: the Escape key (leaves menus, vim's insert mode)	Échap : la touche Échap (quitte les menus, le mode insertion de vim)
+Tab: finishes the name you're typing	Tab : complète le nom que vous tapez
+Stop: sends Ctrl+C, which cancels the command that's running	Arrêter : envoie Ctrl+C, qui annule la commande en cours
+Enter: sends the line	Entrée : envoie la ligne
+Type a line, Enter sends it	Tapez une ligne, Entrée l'envoie
+Stop sends Ctrl+C to the headset. It cancels the command that's running now (a download, a loop, an install). The shell stays connected.	Arrêter envoie Ctrl+C au casque. Cela annule la commande en cours (un téléchargement, une boucle, une installation). Le shell reste connecté.
+STOP IT	ARRÊTER
+Name or IP address	Nom ou adresse IP
+Headset password	Mot de passe du casque
+Check the headset is awake and on the same Wi-Fi, then tap Search. If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's list of devices.	Vérifiez que le casque est sorti de veille et sur le même Wi-Fi, puis touchez Rechercher. S'il reste introuvable, tapez son adresse IP : elle figure dans les paramètres Wi-Fi du casque ou dans la liste des appareils de votre box.
+Check Developer Mode is on (previous step), then tap Search again.	Vérifiez que le Mode développeur est activé (étape précédente), puis touchez à nouveau Rechercher.
+Already paired: this phone logs in to the headset without a password.	Déjà associé : ce téléphone se connecte au casque sans mot de passe.
+Pairing...	Association...
+Done: this phone now logs in without a password.	Terminé : ce téléphone se connecte désormais sans mot de passe.
+The headset said the password is wrong. Check it on the headset (Developer > Set User Password) and try again.	Le casque indique que le mot de passe est faux. Vérifiez-le sur le casque (Développeur > Définir le mot de passe utilisateur) et réessayez.
+PAIR	ASSOCIER
+{0} setup	Configuration de {0}
+Step {0} of {1}: {2}	Étape {0} sur {1} : {2}
+All set. This phone logs in to the headset at {0} without a password.\n\nTap a quick command or type your own. You can run setup again from the Setup button.	Tout est prêt. Ce téléphone se connecte au casque à {0} sans mot de passe.\n\nTouchez une commande rapide ou tapez la vôtre. Vous pouvez relancer la configuration avec le bouton Configuration.
+"{0}" doesn't look like a host name or IP address, like frame.local or 192.168.1.50.	« {0} » ne ressemble pas à un nom d'hôte ni à une adresse IP, comme frame.local ou 192.168.1.50.
+Found {0}. SSH is answering.	{0} trouvé. SSH répond.
+Found {0} headsets. Tap the one to set up:	{0} casques trouvés. Touchez celui à configurer :
+Setting up {0} at {1}.	Configuration de {0} à {1}.
+Found {0}, but it isn't accepting SSH connections.	{0} trouvé, mais il n'accepte pas les connexions SSH.
+the headset at {0}	le casque à {0}
+{0} at {1}	{0} à {1}
+That didn't work: {0}	Ça n'a pas marché : {0}
+Framenal sends commands to your Steam Frame's Linux terminal over SSH, a secure remote login. This connects this phone to the headset. It takes a couple of minutes:	Framenal envoie des commandes au terminal Linux de votre Steam Frame via SSH, une connexion à distance sécurisée. Ceci connecte ce téléphone au casque. Cela prend quelques minutes :
+1. Turn on Developer Mode on the headset\n2. Find the headset on your Wi-Fi\n3. Pair this phone with the headset password	1. Activer le Mode développeur sur le casque\n2. Trouver le casque sur votre Wi-Fi\n3. Associer ce téléphone avec le mot de passe du casque
+1. Open Steam Settings (the cog) > System.\n\n2. Turn on Enable Developer Mode. This allows SSH, adb and remote desktop.	1. Ouvrez Paramètres Steam (la roue dentée) > Système.\n\n2. Activez Activer le Mode développeur. Cela autorise SSH, adb et le bureau à distance.
+3. In the list on the left, scroll down to Developer. On that page, choose Set User Password.\n\n4. Pick a password and remember it. You'll type it once in a later step.	3. Dans la liste de gauche, descendez jusqu'à Développeur. Sur cette page, choisissez Définir le mot de passe utilisateur.\n\n4. Choisissez un mot de passe et retenez-le. Vous le taperez une fois à une étape suivante.
+Show me how (Valve's guide, with pictures)	Montrez-moi (guide de Valve, avec images)
+Make sure the headset is on and on the same Wi-Fi as this phone. Its network name is "frame" unless you changed it in Steam Settings > System > Hostname.	Vérifiez que le casque est allumé et sur le même Wi-Fi que ce téléphone. Son nom réseau est « frame », sauf si vous l'avez changé dans Paramètres Steam > Système > Nom d'hôte.
+Checking whether this phone can already log in...	Vérification : ce téléphone peut-il déjà se connecter...
+Type the headset password you set in step 2 and tap Pair. It's used once to add this phone's own key to the headset, and it's never stored. After that, the phone logs in with the key.	Tapez le mot de passe du casque défini à l'étape 2 et touchez Associer. Il sert une seule fois à ajouter la clé de ce téléphone au casque, et n'est jamais enregistré. Ensuite, le téléphone se connecte avec la clé.
+Close	Fermer
+Pair this phone	Associer ce téléphone
+The headset's identity changed since last time. If you reset or replaced it, delete {0} from {1} (or clear the app's data) and connect again.	L'identité du casque a changé depuis la dernière fois. Si vous l'avez réinitialisé ou remplacé, supprimez {0} de {1} (ou effacez les données de l'app) et reconnectez-vous.
+Couldn't add the key on the headset: {0}	Impossible d'ajouter la clé sur le casque : {0}
+While the shell on the headset is open	Pendant que le shell du casque est ouvert
+connecting...	connexion...
+needs pairing	à associer
+Save	Enregistrer
+# Terminal key labels stay as printed on keyboards.
+Ctrl	Ctrl
+Esc	Esc
+Tab	Tab
+Enter	Enter
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
+Developer Mode is on	Le mode développeur est activé
+SSH is set up on this PC	Le protocole SSH est configuré sur cet ordinateur
+SSH is set up on this computer	Le protocole SSH est configuré sur cet ordinateur
+This PC logs in without a password	Cet ordinateur se connecte sans mot de passe
+This computer logs in without a password	Cet ordinateur se connecte sans mot de passe

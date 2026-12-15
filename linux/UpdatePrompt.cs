@@ -90,7 +90,7 @@ namespace Framenal
                 // The new version is in place: start it and get out of its way.
                 SaveSettings();
                 var err = SelfUpdate.Relaunch();
-                if (err != null) Append("Updated, but couldn't restart Framenal: " + err + "\nOpen it again from your app menu.\n", Ui.ErrText);
+                if (err != null) Append(L.F("Updated, but couldn't restart Framenal: {0}", err) + "\n" + L.T("Open it again from your app menu.") + "\n", Ui.ErrText);
                 else Close();
             }
         }
@@ -109,7 +109,7 @@ namespace Framenal
         public UpdateWindow(ReleaseInfo release)
         {
             this.release = release;
-            Title = "Framenal update";
+            Title = L.T("Framenal update");
             Width = 620;
             Height = 470;
             CanResize = false;
@@ -118,19 +118,21 @@ namespace Framenal
             Background = Ui.B(Ui.Bg);
             FontFamily = Ui.Font;
             FontSize = Ui.UiSize;
+            if (L.Rtl) FlowDirection = FlowDirection.RightToLeft;
 
             bool inPlace = SelfUpdate.CanUpdateInPlace && !string.IsNullOrEmpty(release.AssetUrl);
 
-            var title = Ui.Label("Framenal " + release.Version + " is available", Ui.Amber, true, Ui.TitleSize);
-            var sub = Ui.Label("You have " + AppVersion.Current + ". Your settings and quick commands are kept.", Ui.Muted);
+            var title = Ui.Label(L.F("Framenal {0} is available", release.Version), Ui.Amber, true, Ui.TitleSize);
+            var sub = Ui.Label(L.F("You have {0}. Your settings and quick commands are kept.", AppVersion.Current), Ui.Muted);
             sub.Margin = new Thickness(0, 8, 0, 22);
-            var notesLabel = Ui.Label("WHAT'S NEW", Ui.Muted, true);
+            var notesLabel = Ui.Label(L.T("WHAT'S NEW"), Ui.Muted, true);
             notesLabel.Margin = new Thickness(0, 0, 0, 8);
 
             var notes = new SelectableTextBlock
             {
-                Text = string.IsNullOrEmpty((release.Notes ?? "").Trim()) ? "No release notes." : release.Notes.Replace("\r\n", "\n").Trim(),
+                Text = string.IsNullOrEmpty((release.Notes ?? "").Trim()) ? L.T("No release notes.") : release.Notes.Replace("\r\n", "\n").Trim(),
                 TextWrapping = TextWrapping.Wrap,
+                FlowDirection = FlowDirection.LeftToRight, // release notes are in English
                 Foreground = Ui.B(Ui.Text),
                 SelectionBrush = Ui.B(Ui.LineAccent),
             };
@@ -142,7 +144,7 @@ namespace Framenal
                 Child = new ScrollViewer { Content = notes, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled },
             };
 
-            var page = Ui.Label("See the release on GitHub", Ui.Dim);
+            var page = Ui.Label(L.T("See the release on GitHub"), Ui.Dim);
             page.Cursor = new Cursor(StandardCursorType.Hand);
             page.PointerReleased += delegate { Shell.Open(release.PageUrl); };
             page.PointerEntered += delegate { page.Foreground = Ui.B(Ui.Muted); };
@@ -156,7 +158,7 @@ namespace Framenal
             if (!inPlace)
             {
                 // Not installed by install.sh (or no Linux download in this release): say how to update.
-                status.Text = "To update, run in a terminal:";
+                status.Text = L.T("To update, run in a terminal:");
             }
 
             var under = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(0, 10, 0, 0) };
@@ -184,9 +186,9 @@ namespace Framenal
             }
             body.Children.Add(notesBox);
 
-            updateBtn = new FlatButton(inPlace ? "UPDATE NOW" : "OPEN DOWNLOAD PAGE", true);
-            laterBtn = new FlatButton("Later", false) { Margin = new Thickness(0, 0, 8, 0) };
-            skipBtn = new FlatButton("Skip this version", false);
+            updateBtn = new FlatButton(L.T(inPlace ? "UPDATE NOW" : "OPEN DOWNLOAD PAGE"), true);
+            laterBtn = new FlatButton(L.T("Later"), false) { Margin = new Thickness(0, 0, 8, 0) };
+            skipBtn = new FlatButton(L.T("Skip this version"), false);
             updateBtn.Click += delegate { if (inPlace) StartUpdate(); else { Shell.Open(release.PageUrl); Close(); } };
             laterBtn.Click += delegate { Close(); };
             skipBtn.Click += delegate { Result = Outcome.Skip; Close(); };
@@ -213,23 +215,23 @@ namespace Framenal
         {
             busy = true;
             updateBtn.IsEnabled = laterBtn.IsEnabled = skipBtn.IsEnabled = false;
-            ShowStatus("Downloading...", Ui.Muted);
+            ShowStatus(L.T("Downloading..."), Ui.Muted);
             Task.Run(delegate
             {
                 try
                 {
                     string path = Updater.Download(release, delegate(int pct)
                     {
-                        if (pct >= 0) ShowStatus("Downloading... " + pct + "%", Ui.Muted);
+                        if (pct >= 0) ShowStatus(L.T("Downloading...") + " " + pct + "%", Ui.Muted);
                     });
-                    ShowStatus("Installing...", Ui.Muted);
+                    ShowStatus(L.T("Installing..."), Ui.Muted);
                     SelfUpdate.Install(path);
                     try { File.Delete(path); } catch { }
                     Dispatcher.UIThread.Post(delegate { busy = false; Result = Outcome.Updated; Close(); });
                 }
                 catch (Exception ex)
                 {
-                    ShowStatus("Update failed: " + ex.Message, Ui.ErrText);
+                    ShowStatus(L.F("Update failed: {0}", ex.Message), Ui.ErrText);
                     Dispatcher.UIThread.Post(delegate
                     {
                         busy = false;
