@@ -297,3 +297,15 @@ While the shell on the headset is open	ヘッドセットのシェルが開い�
 connecting...	接続中...
 needs pairing	ペアリングが必要
 Save	保存
+# Terminal key labels stay as printed on keyboards.
+Ctrl	Ctrl
+Esc	Esc
+Tab	Tab
+Enter	Enter
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
+Developer Mode is on	開発者モードが有効になっています
+SSH is set up on this PC	このPCでは、SSHが設定されています
+SSH is set up on this computer	このコンピュータでは、SSHが設定されています
+This PC logs in without a password	このパソコンは、パスワードなしでログインできます
+This computer logs in without a password	このコンピューターは、パスワードなしでログインできます

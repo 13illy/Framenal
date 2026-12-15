@@ -297,3 +297,15 @@ While the shell on the headset is open	أثناء فتح الصدفة على ا�
 connecting...	جارٍ الاتصال...
 needs pairing	يحتاج اقترانًا
 Save	حفظ
+# Terminal key labels stay as printed on keyboards.
+Ctrl	Ctrl
+Esc	Esc
+Tab	Tab
+Enter	Enter
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
+Developer Mode is on	وضع المطور مفعل
+SSH is set up on this PC	تم تفعيل بروتوكول SSH على هذا الكمبيوتر
+SSH is set up on this computer	تم تفعيل بروتوكول SSH على هذا الجهاز
+This PC logs in without a password	يقوم هذا الكمبيوتر بتسجيل الدخول دون الحاجة إلى كلمة مرور
+This computer logs in without a password	يقوم هذا الكمبيوتر بتسجيل الدخول دون الحاجة إلى كلمة مرور

@@ -297,3 +297,15 @@ While the shell on the headset is open	Пока открыта оболочка 
 connecting...	подключение...
 needs pairing	нужно сопряжение
 Save	Сохранить
+# Terminal key labels stay as printed on keyboards.
+Ctrl	Ctrl
+Esc	Esc
+Tab	Tab
+Enter	Enter
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
+Developer Mode is on	Режим разработчика включен
+SSH is set up on this PC	На этом компьютере настроен протокол SSH
+SSH is set up on this computer	На этом компьютере настроен протокол SSH
+This PC logs in without a password	Этот компьютер подключается без использования пароля
+This computer logs in without a password	Этот компьютер подключается без использования пароля

@@ -47,10 +47,12 @@ namespace Framenal
         }
 
         // "pt_BR.UTF-8", "zh-Hans", "de" -> a code from Codes, or null.
+        // Traditional Chinese (zh-TW, zh-HK, zh-MO, zh-Hant) gets English: we only have Simplified.
         static string Pick(string tag)
         {
             if (string.IsNullOrEmpty(tag)) return null;
             string two = tag.Trim().ToLowerInvariant();
+            if (two.StartsWith("zh") && !two.Contains("hans") && (two.Contains("hant") || two.Contains("tw") || two.Contains("hk") || two.Contains("mo"))) return null;
             if (two.Length > 2) two = two.Substring(0, 2);
             return Array.IndexOf(Codes, two) >= 0 ? two : null;
         }
@@ -79,5 +81,9 @@ namespace Framenal
 
         // T, then string.Format: L.F("Update to {0} available", v).
         public static string F(string en, params object[] args) { return string.Format(T(en), args); }
+
+        // For text printed into a terminal: a terminal can't join Arabic letters, so right-to-left languages get English.
+        public static string Mono(string en) { return Rtl ? en : T(en); }
+        public static string MonoF(string en, params object[] args) { return string.Format(Mono(en), args); }
     }
 }

@@ -297,3 +297,15 @@ While the shell on the headset is open	Pendant que le shell du casque est ouvert
 connecting...	connexion...
 needs pairing	à associer
 Save	Enregistrer
+# Terminal key labels stay as printed on keyboards.
+Ctrl	Ctrl
+Esc	Esc
+Tab	Tab
+Enter	Enter
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
+Developer Mode is on	Le mode développeur est activé
+SSH is set up on this PC	Le protocole SSH est configuré sur cet ordinateur
+SSH is set up on this computer	Le protocole SSH est configuré sur cet ordinateur
+This PC logs in without a password	Cet ordinateur se connecte sans mot de passe
+This computer logs in without a password	Cet ordinateur se connecte sans mot de passe
