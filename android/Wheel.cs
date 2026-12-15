@@ -25,7 +25,7 @@ namespace Framenal
             this.press = press;
             Height = MainView.Touch;
             Focusable = false; // keeps the phone keyboard open
-            Avalonia.Automation.AutomationProperties.SetName(this, "Up and down wheel");
+            Avalonia.Automation.AutomationProperties.SetName(this, L.T("Up and down wheel"));
         }
 
         protected override void OnPointerPressed(PointerPressedEventArgs e)

@@ -197,6 +197,7 @@ namespace Framenal
 
         public MainView()
         {
+            current = this;
             Background = Ui.B(Ui.Bg);
             Prefs.Load();
             hostBox.Text = settings.Host == "frame" ? "" : settings.Host; // "frame" is the PC apps' ssh shortcut; no shortcut here
@@ -205,7 +206,7 @@ namespace Framenal
             {
                 OffScreen.Running = null;
                 SetStatus("not connected", Ui.Muted);
-                Print(L.T("\n[the shell closed. Tap Connect to open a new one.]\n"), Ui.Muted);
+                Print(L.Mono("\n[the shell closed. Tap Connect to open a new one.]\n"), Ui.Muted);
             };
 
             connectBtn.Click += delegate { Connect(); };
@@ -305,8 +306,8 @@ namespace Framenal
             main = drawer;
             Content = drawer;
 
-            Print(L.F("Framenal {0} - a shell on your Steam Frame over SSH.", AppVersion.Current) + "\n" +
-                  L.T("Swipe in from the right for quick commands.") + "\n", Ui.Muted);
+            Print(L.MonoF("Framenal {0} - a shell on your Steam Frame over SSH.", AppVersion.Current) + "\n" +
+                  L.Mono("Swipe in from the right for quick commands.") + "\n", Ui.Muted);
             if (settings.AutoUpdateCheck && AppName == "Framenal") CheckForUpdate();
             StartWatching();
             if (!settings.SetupDone) OpenSetup(0, Host);
@@ -336,7 +337,7 @@ namespace Framenal
                     updateBtn.Text = L.T("Update") + " " + version;
                     updateBtn.Click += delegate { var t = TopLevel.GetTopLevel(this); if (t != null) t.Launcher.LaunchUriAsync(new Uri(page)); };
                     updateBtn.IsVisible = true;
-                    Print(L.F("Framenal for Android {0} is out. Tap Update to download it.", version) + "\n", Ui.Amber);
+                    Print(L.MonoF("Framenal for Android {0} is out. Tap Update to download it.", version) + "\n", Ui.Amber);
                     return;
                 }
             }
@@ -434,7 +435,7 @@ namespace Framenal
             quick.Children.Clear();
             List<QuickCommand> list;
             try { list = QuickCommands.Load(CommandsPath); }
-            catch (Exception ex) { Print(L.F("Couldn't read the quick commands: {0}", ex.Message) + "\n", Ui.ErrText); return; }
+            catch (Exception ex) { Print(L.MonoF("Couldn't read the quick commands: {0}", ex.Message) + "\n", Ui.ErrText); return; }
             foreach (var qc in list)
             {
                 var b = Big(new FlatButton(L.T(qc.Label), false) { AlignLeft = true, HorizontalAlignment = HorizontalAlignment.Stretch });
@@ -490,7 +491,7 @@ namespace Framenal
         void SaveList()
         {
             try { File.WriteAllText(CommandsPath, listEditor.Text ?? ""); }
-            catch (Exception ex) { Print(L.F("Couldn't save the quick commands: {0}", ex.Message) + "\n", Ui.ErrText); return; }
+            catch (Exception ex) { Print(L.MonoF("Couldn't save the quick commands: {0}", ex.Message) + "\n", Ui.ErrText); return; }
             LoadQuickCommands();
             ShowList();
         }
@@ -693,19 +694,22 @@ namespace Framenal
                 if (Settings.Load(SettingsPath).Language.Length > 0) return;
                 string before = L.Code;
                 L.Use("", phone);
+                Android.Util.Log.Info("Framenal", "Language: phone '" + phone + "', showing " + L.Code);
                 if (L.Code != before) Rebuild();
             });
         }
 
         // Draws the app's screen again from scratch, in the current language.
+        // Swaps the screen inside its parent (the splash), since Android ignores a new ISingleViewApplicationLifetime.MainView.
         static void Rebuild()
         {
-            var single = Avalonia.Application.Current.ApplicationLifetime as ISingleViewApplicationLifetime;
-            if (single == null) return;
-            var old = single.MainView as MainView;
-            if (old != null) old.terminal.Close();
-            single.MainView = new MainView();
+            var old = current;
+            var parent = old == null ? null : old.Parent as Panel;
+            if (parent == null) return;
+            old.terminal.Close();
+            parent.Children[parent.Children.IndexOf(old)] = new MainView();
         }
+        static MainView current;
 
         // Top right of Settings: the language icon (two speech bubbles, A and 文). Picking a language saves it and
         // rebuilds the app's screen in it; "Same as phone" follows Android's language.
@@ -809,7 +813,7 @@ namespace Framenal
             catch (Exception ex)
             {
                 SetStatus("can't connect", Ui.Red);
-                Print(ex.Message + "\n" + L.T("Check the headset is awake, on the same Wi-Fi, and Developer Mode is on.") + "\n", Ui.ErrText);
+                Print(ex.Message + "\n" + L.Mono("Check the headset is awake, on the same Wi-Fi, and Developer Mode is on.") + "\n", Ui.ErrText);
             }
             finally { busy = false; }
             return false;
@@ -831,7 +835,7 @@ namespace Framenal
         async Task<bool> OpenShell(string host)
         {
             try { await terminal.Open(host); }
-            catch (Exception ex) { SetStatus("can't connect", Ui.Red); Print(L.F("Couldn't open a shell: {0}", ex.Message) + "\n", Ui.ErrText); return false; }
+            catch (Exception ex) { SetStatus("can't connect", Ui.Red); Print(L.MonoF("Couldn't open a shell: {0}", ex.Message) + "\n", Ui.ErrText); return false; }
             OffScreen.AskOnce(Dir);
             OffScreen.Running = L.F("Shell open on {0}", host);
             return true;
