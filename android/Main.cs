@@ -168,11 +168,15 @@ namespace Framenal
 
         public static FlatButton Big(FlatButton b) { b.Height = Touch; return b; }
 
+        // A box's grey hint, in the app's language. Arabic hints are marked right to left, since boxes for commands and
+        // addresses are left to right and would jumble the words.
+        public static string Hint(string en) { return L.Rtl ? "\u202B" + L.T(en) + "\u202C" : L.T(en); }
+
         public static TextBox Input(string placeholder)
         {
             var box = Ui.MakeInput(Ui.CmdSize);
             box.Height = box.MinHeight = Touch;
-            box.PlaceholderText = L.T(placeholder);
+            box.PlaceholderText = Hint(placeholder);
             // Commands, not prose: no auto-capitals or autocorrect from the phone keyboard.
             TextInputOptions.SetAutoCapitalization(box, false);
             TextInputOptions.SetShowSuggestions(box, false);
@@ -324,7 +328,7 @@ namespace Framenal
             Content = drawer;
 
             Print(L.MonoF("Framenal {0} - a shell on your Steam Frame over SSH.", AppVersion.Current) + "\n" +
-                  L.Mono("Swipe in from the right for quick commands.") + "\n", Ui.Muted);
+                  (L.Rtl ? "Swipe in from the left for quick commands." : L.Mono("Swipe in from the right for quick commands.")) + "\n", Ui.Muted);
             if (settings.AutoUpdateCheck && AppName == "Framenal") CheckForUpdate();
             StartWatching();
             if (!settings.SetupDone) OpenSetup(0, Host);
@@ -561,6 +565,7 @@ namespace Framenal
                 double left = Bounds.Height - Padding.Top - Padding.Bottom;
                 topBar.IsVisible = ime == 0 || left > 330;
                 terminal.Keys.IsVisible = ime == 0 || left > 200;
+                if (ime > 0) Dispatcher.UIThread.Post(terminal.ScrollToBottom, DispatcherPriority.Background); // the prompt, not the first lines
             };
             // After the event's own work is done (Android updates the keyboard state just after it tells us), and once more
             // when the keyboard's slide has finished.

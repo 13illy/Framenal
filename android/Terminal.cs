@@ -41,7 +41,7 @@ namespace Framenal
 
             // Line editing: the line stays in the box, where it can be fixed like any text, and Enter sends it.
             // With the box empty, Keys go straight to the headset (Enter, Backspace, arrows), for prompts and programs like top.
-            input.PlaceholderText = L.T("Type a line, Enter sends it");
+            input.PlaceholderText = MainView.Hint("Type a line, Enter sends it");
             TextInputOptions.SetReturnKeyType(input, TextInputReturnKeyType.Send);
             input.TextChanged += delegate { OnTyped(); };
             input.AddHandler(KeyDownEvent, delegate(object s, KeyEventArgs e)
