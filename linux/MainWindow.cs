@@ -281,7 +281,7 @@ namespace Framenal
         // "Language: English" under the version link. Picking one saves it and restarts Framenal in it.
         Control BuildLanguageLink()
         {
-            var link = Ui.Label(L.T("Language") + ": " + L.Names[Array.IndexOf(L.Codes, L.Code)], Ui.Dim);
+            var link = Ui.Label(L.T("Language") + ": " + L.CurrentName, Ui.Dim);
             link.Cursor = new Cursor(StandardCursorType.Hand);
             link.Margin = new Thickness(16, 0, 0, 10);
             link.PointerEntered += delegate { link.Foreground = Ui.B(Ui.Muted); };
@@ -679,7 +679,7 @@ namespace Framenal
         void MaskHost()
         {
             string t = hostBox.Text ?? "";
-            hostBox.PasswordChar = settings != null && settings.HideIps && Privacy.Mask(t, true, false) != t ? Privacy.Block : '\0';
+            hostBox.PasswordChar = Privacy.HostChar(t, settings != null && settings.HideIps);
         }
 
         // ---------- more than one headset ----------
@@ -689,13 +689,7 @@ namespace Framenal
         {
             Task.Run(delegate
             {
-                string address, name = null, said;
-                int port;
-                Ssh.ResolveTarget(host, out address, out port);
-                if (address == null) address = host;
-                try { if (Ssh.RunQuiet(Ssh.SshPath(), Ssh.BatchArgs(host, "hostname", 6), out said) == 0 && said.Length > 0) name = said.Split('\n')[0].Trim(); }
-                catch { }
-                Headsets.Remember(headsetsFile, address, name);
+                Headsets.Learn(headsetsFile, host);
                 Dispatcher.UIThread.Post(delegate { pickBtn.IsVisible = true; });
             });
         }
@@ -711,7 +705,7 @@ namespace Framenal
             foreach (var h in list)
             {
                 string address = h[0];
-                string shown = settings.HideIps ? Privacy.Mask(address, true, false) : address;
+                string shown = Privacy.Mask(address, settings.HideIps, false);
                 var item = new MenuItem { Header = (address == current ? "\u2713  " : "     ") + h[1] + "   " + shown };
                 item.Click += delegate { SwitchHeadset(address); };
                 menu.Items.Add(item);
@@ -741,7 +735,7 @@ namespace Framenal
             catch (Exception ex) { Append(L.F("Couldn't update the SSH settings: {0}", ex.Message) + "\n", Ui.ErrText); return; }
             hostBox.Text = Ssh.Alias;
             SaveSettings();
-            Append("\n--- " + L.F("switched to {0}", settings.HideIps ? Privacy.Mask(address, true, false) : address) + " ---\n", Ui.Muted);
+            Append("\n--- " + L.F("switched to {0}", Privacy.Mask(address, settings.HideIps, false)) + " ---\n", Ui.Muted);
             TestConnection();
         }
     }
