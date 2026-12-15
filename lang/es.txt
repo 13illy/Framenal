@@ -302,3 +302,10 @@ Ctrl	Ctrl
 Esc	Esc
 Tab	Tab
 Enter	Enter
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
+Developer Mode is on	El modo desarrollador está activado
+SSH is set up on this PC	SSH está configurado en esta computadora
+SSH is set up on this computer	SSH está configurado en esta computadora
+This PC logs in without a password	Esta computadora se conecta sin necesidad de contraseña
+This computer logs in without a password	Esta computadora se conecta sin necesidad de una contraseña
