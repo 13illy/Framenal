@@ -229,7 +229,6 @@ Wheel buzz	Вибрация колеса
 Key buzz	Вибрация клавиш
 Off: prompts like sudo's Password: show dots, and password=… in a line shows ███.	Выкл.: запросы вроде Password: от sudo показывают точки, а password=… в строке показывается как ███.
 Off: tokens and keys in a line (token=…, api_key=…) show as ███. Copy still gives the real text.	Выкл.: токены и ключи в строке (token=…, api_key=…) показываются как ███. Копирование всё равно даёт настоящий текст.
-Off: IP addresses show as ███, in the typing box and the address box. Handy for screen recording.	Выкл.: IP-адреса показываются как ███ в поле ввода и в поле адреса. Удобно для записи экрана.
 Shows where you are, like 3/12, on the wheel.	Показывает на колесе, где вы находитесь, например 3/12.
 A light tick for each step of the wheel.	Лёгкий щелчок на каждом шаге колеса.
 A light tap when you press Esc, Tab, Ctrl, Stop or Enter.	Лёгкое касание при нажатии Esc, Tab, Ctrl, Стоп или Enter.
@@ -309,6 +308,7 @@ SSH is set up on this PC	На этом компьютере настроен п�
 SSH is set up on this computer	На этом компьютере настроен протокол SSH
 This PC logs in without a password	Этот компьютер подключается без использования пароля
 This computer logs in without a password	Этот компьютер подключается без использования пароля
+Up and down wheel	Колесо вверх/вниз
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-15, then corrected by hand (headset, Frame, du/tu). Needs a review by a native speaker.
 Found {0} headsets. Click the one to set up:	Найдено шлемов: {0}. Нажмите на тот, который нужно настроить:
@@ -322,6 +322,7 @@ Your headsets: switch to another Frame, add one, or forget one.	Ваши шле�
 switched to {0}	переключено на {0}
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
+A light tap when you press a key, button or switch.	Легкое нажатие при нажатии на клавишу, кнопку или переключатель.
 Check for updates when Framenal opens	Проверяйте наличие обновлений при запуске программы Framenal
 Forget	Забыть
 Framenal restarts in the language you pick.	Framenal перезагружается на выбранном вами языке.

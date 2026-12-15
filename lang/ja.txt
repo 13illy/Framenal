@@ -229,7 +229,6 @@ Wheel buzz	ホイールの振動
 Key buzz	キーの振動
 Off: prompts like sudo's Password: show dots, and password=… in a line shows ███.	オフ：sudo の Password: などの入力は点で表示され、行内の password=… は ███ と表示されます。
 Off: tokens and keys in a line (token=…, api_key=…) show as ███. Copy still gives the real text.	オフ：行内のトークンやキー（token=…、api_key=…）は ███ と表示されます。コピーすると本来のテキストが得られます。
-Off: IP addresses show as ███, in the typing box and the address box. Handy for screen recording.	オフ：IP アドレスは入力欄とアドレス欄で ███ と表示されます。画面録画に便利です。
 Shows where you are, like 3/12, on the wheel.	ホイールに現在位置（例：3/12）を表示します。
 A light tick for each step of the wheel.	ホイールを 1 段回すごとに軽く振動します。
 A light tap when you press Esc, Tab, Ctrl, Stop or Enter.	Esc、Tab、Ctrl、停止、Enter を押したときに軽く振動します。
@@ -309,6 +308,7 @@ SSH is set up on this PC	このPCでは、SSHが設定されています
 SSH is set up on this computer	このコンピュータでは、SSHが設定されています
 This PC logs in without a password	このパソコンは、パスワードなしでログインできます
 This computer logs in without a password	このコンピューターは、パスワードなしでログインできます
+Up and down wheel	上下スクロールホイール
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-15, then corrected by hand (headset, Frame, du/tu). Needs a review by a native speaker.
 Found {0} headsets. Click the one to set up:	{0} 台のヘッドセットが見つかりました。設定するものをクリックしてください:
@@ -322,6 +322,7 @@ Your headsets: switch to another Frame, add one, or forget one.	あなたのヘ�
 switched to {0}	{0} に切り替えました
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
+A light tap when you press a key, button or switch.	キー、ボタン、またはスイッチを押したときに、軽く触れる感覚。
 Check for updates when Framenal opens	Framenalを開いた際に、アップデートの確認を行ってください
 Forget	削除
 Framenal restarts in the language you pick.	Framenalは、選択された言語で再起動します。

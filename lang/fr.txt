@@ -229,7 +229,6 @@ Wheel buzz	Vibration de la molette
 Key buzz	Vibration des touches
 Off: prompts like sudo's Password: show dots, and password=… in a line shows ███.	Désactivé : les invites comme Password: de sudo affichent des points, et password=… dans une ligne s'affiche ███.
 Off: tokens and keys in a line (token=…, api_key=…) show as ███. Copy still gives the real text.	Désactivé : les jetons et clés d'une ligne (token=…, api_key=…) s'affichent ███. Copier donne toujours le vrai texte.
-Off: IP addresses show as ███, in the typing box and the address box. Handy for screen recording.	Désactivé : les adresses IP s'affichent ███, dans la zone de saisie et la zone d'adresse. Pratique pour enregistrer l'écran.
 Shows where you are, like 3/12, on the wheel.	Affiche où vous en êtes, comme 3/12, sur la molette.
 A light tick for each step of the wheel.	Un léger tic à chaque cran de la molette.
 A light tap when you press Esc, Tab, Ctrl, Stop or Enter.	Un léger tapotement quand vous appuyez sur Échap, Tab, Ctrl, Arrêter ou Entrée.
@@ -309,6 +308,7 @@ SSH is set up on this PC	Le protocole SSH est configuré sur cet ordinateur
 SSH is set up on this computer	Le protocole SSH est configuré sur cet ordinateur
 This PC logs in without a password	Cet ordinateur se connecte sans mot de passe
 This computer logs in without a password	Cet ordinateur se connecte sans mot de passe
+Up and down wheel	Molette haut/bas
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-15, then corrected by hand (headset, Frame, du/tu). Needs a review by a native speaker.
 Found {0} headsets. Click the one to set up:	{0} casques trouvés. Cliquez sur celui à configurer :
@@ -322,6 +322,7 @@ Your headsets: switch to another Frame, add one, or forget one.	Vos casques : pa
 switched to {0}	passé à {0}
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
+A light tap when you press a key, button or switch.	Un léger clic lorsque vous appuyez sur une touche, un bouton ou un interrupteur.
 Check for updates when Framenal opens	Vérifiez s'il y a des mises à jour lorsque Framenal sera disponible
 Forget	Oublier
 Framenal restarts in the language you pick.	Framenal redémarre dans la langue que vous avez sélectionnée.

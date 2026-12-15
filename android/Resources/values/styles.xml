@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Black from the first frame, so the launch screen runs into the splash with no grey flash. -->
+  <style name="Theme.Framenal" parent="Theme.AppCompat.NoActionBar">
+    <item name="android:windowBackground">@color/framenal_bg</item>
+    <item name="android:statusBarColor">@color/framenal_bg</item>
+    <item name="android:navigationBarColor">@color/framenal_bg</item>
+    <item name="colorAccent">#E8B84A</item> <!-- amber buttons in Android's own dialogs (the update popup) -->
+  </style>
+  <color name="framenal_bg">#0A0A0A</color>
+</resources>
