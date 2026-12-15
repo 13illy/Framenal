@@ -25,3 +25,7 @@ Wrap the English in `L.T("...")` (or `L.F("... {0}", x)`), then fill in the othe
 New lines go at the end of each file under a `# Added by tools/translate.py` comment, so a reviewer can
 find them. `--model` picks another Ollama model, `--lang de,fr` only some languages. Only text that goes
 through `L.T` / `L.F` is found, so commands and terminal output are never sent to the model.
+
+Check what the model wrote: it tends to turn "headset" into audio headphones and "Frame" (the Steam Frame) into
+"profile" or "model", to use formal "you" where the files use informal, and to offer several alternatives for a
+one-word label. Fix those lines by hand.

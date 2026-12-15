@@ -309,3 +309,14 @@ SSH is set up on this PC	此电脑上已配置了SSH
 SSH is set up on this computer	此计算机已配置了 SSH 服务
 This PC logs in without a password	这台电脑可以无需密码进行登录
 This computer logs in without a password	这台电脑可以在不输入密码的情况下自动登录
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-15, then corrected by hand (headset, Frame, du/tu). Needs a review by a native speaker.
+Found {0} headsets. Click the one to set up:	找到 {0} 台头显。点击要设置的那一台：
+Hidden	已隐藏
+Hide	隐藏
+Hide IP addresses	隐藏 IP 地址
+Hide IP addresses or secrets in the output, for screen recording. Copy still gives the real text.	在输出中隐藏 IP 地址或机密信息，便于录屏。复制仍会得到真实文本。
+Hide secrets (passwords, tokens, keys)	隐藏机密信息（密码、令牌、密钥）
+Setting up {0} (SSH is answering)	正在设置 {0}（SSH 正在响应）
+Your headsets: switch to another Frame, add one, or forget one.	你的头显：切换到另一台 Frame、添加一台，或忘记一台。
+switched to {0}	已切换到 {0}

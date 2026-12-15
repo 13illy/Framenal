@@ -200,6 +200,8 @@ def ask(model, url, code, text):
 def good(en, to):
     if not to or placeholders(en) != placeholders(to):
         return False
+    if "\\n" in to and "\\n" not in en:
+        return False  # the model offered several alternatives
     return key(en).count("\\n") == to.count("\\n") or "\\n" not in en
 
 
