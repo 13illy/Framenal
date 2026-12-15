@@ -67,7 +67,7 @@ namespace Framenal
                     SpreadMethod = GradientSpreadMethod.Repeat,
                     GradientStops =
                     {
-                        new GradientStop(Color.FromArgb(110, 10, 10, 10), 0), new GradientStop(Color.FromArgb(110, 10, 10, 10), 0.45),
+                        new GradientStop(Color.FromArgb(55, 10, 10, 10), 0), new GradientStop(Color.FromArgb(55, 10, 10, 10), 0.45),
                         new GradientStop(Colors.Transparent, 0.45), new GradientStop(Colors.Transparent, 1)
                     }
                 }
@@ -78,10 +78,16 @@ namespace Framenal
                 Fill = new LinearGradientBrush
                 {
                     StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
-                    GradientStops = { new GradientStop(Colors.Transparent, 0), new GradientStop(Color.FromArgb(28, 255, 236, 200), 0.5), new GradientStop(Colors.Transparent, 1) }
+                    GradientStops = { new GradientStop(Colors.Transparent, 0), new GradientStop(Color.FromArgb(60, 255, 236, 200), 0.5), new GradientStop(Colors.Transparent, 1) }
                 }
             };
-            var logo = new Canvas { Width = 256, Height = 256, ClipToBounds = true, Children = { top, side, quarter, prompt, cursor, lines, band } };
+            // Both only on the logo's own shapes, not the black around them.
+            var fx = new Canvas
+            {
+                Width = 256, Height = 256, Children = { lines, band },
+                Clip = new GeometryGroup { Children = { new RectangleGeometry(new Rect(20, 20, 216, 22)), new RectangleGeometry(new Rect(20, 20, 22, 216)), quarter.Data } }
+            };
+            var logo = new Canvas { Width = 256, Height = 256, ClipToBounds = true, Children = { top, side, quarter, prompt, cursor, fx } };
             Canvas.SetLeft(top, 20); Canvas.SetTop(top, 20);
             Canvas.SetLeft(side, 20); Canvas.SetTop(side, 20);
             logoBox = new Viewbox { Width = 160, Height = 160, Child = logo, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
