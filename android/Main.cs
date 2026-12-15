@@ -35,7 +35,7 @@ namespace Framenal
     }
 
 #if SIM
-    [Activity(Label = "Framenal SIM", Theme = "@style/Theme.Framenal", Icon = "@drawable/icon_sim", MainLauncher = true,
+    [Activity(Label = "SIM Framenal", Theme = "@style/Theme.Framenal", Icon = "@drawable/icon_sim", MainLauncher = true,
 #else
     [Activity(Label = "Framenal", Theme = "@style/Theme.Framenal", Icon = "@drawable/icon", MainLauncher = true,
 #endif

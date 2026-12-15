@@ -85,7 +85,8 @@ namespace Framenal
                 Clip = new GeometryGroup { Children = { Geometry.Parse(BracketPath), Geometry.Parse(GoldPath) } }
             };
             var logo = new Canvas { Width = 256, Height = 256, ClipToBounds = true, Children = { bracket, gold, prompt, cursorOff, fx } };
-            logoBox = new Viewbox { Width = 160, Height = 160, Child = logo, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            logoBox = new Viewbox { Width = 160, Height = 160, Child = logo, Margin = new Thickness(0, 0, 0, 3), // 1.5 dp up: lines up with the launch logo
+                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             root.Children.Add(blockout);
             root.Children.Add(logoBox);
 

@@ -25,7 +25,7 @@
   <PropertyGroup Condition="'$(FramenalSim)' == 'true'">
     <ApplicationId>io.github.x13illy.framenal.sim</ApplicationId>
     <ApplicationTitle>Framenal SIM</ApplicationTitle>
-    <AndroidManifestPlaceholders>appLabel=Framenal SIM;appIcon=@drawable/icon_sim</AndroidManifestPlaceholders>
+    <AndroidManifestPlaceholders>appLabel=SIM Framenal;appIcon=@drawable/icon_sim</AndroidManifestPlaceholders>
     <DefineConstants>$(DefineConstants);SIM</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
