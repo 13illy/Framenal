@@ -159,6 +159,7 @@ namespace Framenal
         bool busy;
 
         readonly Control main;
+        readonly Grid topBar; // the title and address rows, hidden while typing on a short (landscape) screen
 
         public static FlatButton Big(FlatButton b) { b.Height = Touch; return b; }
 
@@ -231,13 +232,13 @@ namespace Framenal
                 Ui.Label(AppName, Ui.Amber, true, Ui.HeadingSize), new Border { Width = 16 }, dot, status } },
                 new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { updateBtn, setupBtn, settingsBtn } });
             var hostRow = Row(hostBox, new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { pickBtn, connectBtn } });
-            var top = new Grid { Children = { title, hostRow } };
+            topBar = new Grid { Children = { title, hostRow } };
 
             // The main screen is the shell: the terminal with its key bar and typing box under it.
-            var root = new DockPanel { Margin = new Thickness(8) };
-            DockPanel.SetDock(top, Dock.Top);
-            top.Margin = new Thickness(0, 6, 0, 8);
-            root.Children.Add(top);
+            var root = new DockPanel();
+            DockPanel.SetDock(topBar, Dock.Top);
+            topBar.Margin = new Thickness(0, 6, 0, 8);
+            root.Children.Add(topBar);
             // A tab on the right edge, a quarter of the way down the terminal, says the quick commands are there: tap it, or
             // swipe in from the right. Once you've opened them, it shrinks to a thin amber line.
             var label = new Border
@@ -296,8 +297,9 @@ namespace Framenal
             SizeChanged += delegate
             {
                 bool wide = Bounds.Width > Bounds.Height;
-                SideBySide(top, title, hostRow, wide);
+                SideBySide(topBar, title, hostRow, wide);
                 hostRow.Margin = wide ? new Thickness(16, 0, 0, 0) : new Thickness(0, 10, 0, 0);
+                root.Margin = new Thickness(Bounds.Width >= 600 ? 16 : 8); // a little more room at the edges of a tablet
                 bool tablet = Bounds.Width >= 900;
                 drawer.DisplayMode = tablet ? SplitViewDisplayMode.Inline : SplitViewDisplayMode.Overlay;
                 drawer.IsPaneOpen = tablet;
@@ -514,6 +516,10 @@ namespace Framenal
             // Android's back gesture leaves Settings.
             top.BackRequested += delegate(object s, RoutedEventArgs a) { if (Content == settingsPage && settingsPage != null) { Content = main; a.Handled = true; } };
             var insets = top.InsetsManager;
+            // Draw behind the status bar, the navigation bar or taskbar and the camera cutout, and pad by their size (below),
+            // so the app's own dark background fills the whole screen. Without it Android leaves the cutout side white in
+            // landscape, and some phones and tablets put their bars over the app.
+            if (insets != null) insets.DisplayEdgeToEdgePreference = true;
             var pane = top.InputPane;
             Action fit = delegate
             {
@@ -524,6 +530,8 @@ namespace Framenal
                 // The keyboard's top edge, measured from the bottom of the window; the nav bar sits under the keyboard.
                 double kb = keyboard.Height > 0 ? Math.Max(0, top.Bounds.Height - keyboard.Y) : 0;
                 Padding = new Thickness(safe.Left, safe.Top, safe.Right, Math.Max(safe.Bottom, kb));
+                // Landscape with the keyboard up leaves a strip: give it all to the terminal and the typing box.
+                topBar.IsVisible = kb == 0 || top.Bounds.Height - safe.Top - kb > 420;
             };
             // After the event's own work is done (Android updates the keyboard state just after it tells us), and once more
             // when the keyboard's slide has finished.
@@ -627,27 +635,28 @@ namespace Framenal
 
         void MaskHost() { hostBox.PasswordChar = Prefs.ShowIps ? '\0' : '\u2588'; }
 
-        // The cog: settings as phone-style rows (a short title, a line under it, a square box on the right; tap anywhere on the
+        // The cog: settings as phone-style rows (a short title, a line under it, a square switch on the right; tap anywhere on the
         // row), in two groups. Saved straight away.
         void OpenSettings()
         {
-            var page = new StackPanel { Margin = new Thickness(16, 8, 16, 24) };
+            var page = new StackPanel { Margin = new Thickness(16, 8, 16, 24), MaxWidth = 720 }; // not stretched across a tablet
             Control Row(string title, string sub, bool on, Action<bool> set)
             {
-                // A flat square box on the right (amber with a tick when on), not a round switch. Tap anywhere on the row.
+                // A square switch on the right: a square track with a square thumb that slides over. On: amber track, thumb
+                // right. Off: grey outline, grey thumb left. No rounded corners. Tap anywhere on the row.
                 bool state = on;
-                var tick = Ui.Label("\u2713", Ui.Bg, true, 18);
-                tick.HorizontalAlignment = HorizontalAlignment.Center;
-                tick.VerticalAlignment = VerticalAlignment.Center;
-                var box = new Border { Width = 28, Height = 28, BorderThickness = new Thickness(2), VerticalAlignment = VerticalAlignment.Center,
-                                       Margin = new Thickness(12, 0, 0, 0), Child = tick };
+                var thumb = new Border { Width = 18, Height = 18, VerticalAlignment = VerticalAlignment.Center,
+                                         HorizontalAlignment = HorizontalAlignment.Left,
+                                         Transitions = new Avalonia.Animation.Transitions { new Avalonia.Animation.ThicknessTransition { Property = MarginProperty, Duration = TimeSpan.FromMilliseconds(120) } } };
+                var box = new Border { Width = 50, Height = 28, BorderThickness = new Thickness(2), Padding = new Thickness(3),
+                                       VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0), Child = thumb };
                 Action show = delegate
                 {
                     box.Background = state ? Ui.B(Ui.Amber) : Brushes.Transparent;
                     box.BorderBrush = Ui.B(state ? Ui.Amber : Ui.Muted);
-                    tick.IsVisible = state;
+                    thumb.Background = Ui.B(state ? Ui.Bg : Ui.Muted);
+                    thumb.Margin = new Thickness(state ? 22 : 0, 0, 0, 0); // 50 - 2*2 border - 2*3 padding - 18 thumb
                 };
-                show();
                 var subText = Ui.Label(L.T(sub), Ui.Muted, false, 12);
                 subText.TextWrapping = TextWrapping.Wrap;
                 var text = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center,
