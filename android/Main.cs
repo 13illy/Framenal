@@ -688,7 +688,7 @@ namespace Framenal
             Control Row(string title, string sub, bool on, Action<bool> set)
             {
                 // A square switch on the right (drawn by hand: a plain Border version came up blank until tapped). Tap anywhere on the row.
-                var box = new SquareSwitch { On = on, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) };
+                var box = new PhoneSwitch { On = on, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) };
                 var subText = Ui.Label(L.T(sub), Ui.Muted, false, 12);
                 subText.TextWrapping = TextWrapping.Wrap;
                 var text = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center,
@@ -941,13 +941,13 @@ namespace Framenal
         void Print(string text, Color color) { terminal.Print(text, color); }
     }
 
-    // A square switch: a square track and a square thumb, no rounded corners. On: amber track, dark thumb on the right.
+    // Android's own square switch (linux/Ui.cs has the desktop SquareSwitch, a ToggleButton): a square track and a square thumb, no rounded corners. On: amber track, dark thumb on the right.
     // Off: grey outline, grey thumb on the left. Mirrors itself in right-to-left languages, like Android's own.
-    class SquareSwitch : Control
+    class PhoneSwitch : Control
     {
         public bool On;
 
-        public SquareSwitch() { Width = 50; Height = 28; }
+        public PhoneSwitch() { Width = 50; Height = 28; }
 
         public override void Render(DrawingContext ctx)
         {
