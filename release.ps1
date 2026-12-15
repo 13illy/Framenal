@@ -3,11 +3,12 @@
 #   1. Put the new version in VERSION (like 1.1.0) and add a "## 1.1.0" section to CHANGELOG.md.
 #   2. Commit, then run:  .\release.ps1            (makes a DRAFT release to check over)
 #                    or:  .\release.ps1 -Publish   (publishes straight away)
+#                    or:  .\release.ps1 -Prerelease (a preview: never "latest", so the in-app update check skips it)
 #
 # Installed copies of Framenal only see a release once it's published (drafts are invisible to the
 # update check), so a draft is the place to attach the Linux tarballs before going live.
 # Needs the GitHub CLI (gh), signed in with access to this repo.
-param([switch]$Publish)
+param([switch]$Publish, [switch]$Prerelease)
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $publicRepo = "13illy/Framenal"
@@ -60,8 +61,10 @@ if ($LASTEXITCODE) { throw "pushing tag $tag failed" }
 
 $notesFile = Join-Path ([IO.Path]::GetTempPath()) "framenal-notes-$version.md"
 Set-Content -Path $notesFile -Value $notes -Encoding UTF8
-$ghArgs = @("release", "create", $tag, $setup, $zip) + $linuxAssets + @("-R", $publicRepo, "--title", "Framenal $version", "--notes-file", $notesFile)
+$title = if ($Prerelease) { "Framenal $version preview" } else { "Framenal $version" }
+$ghArgs = @("release", "create", $tag, $setup, $zip) + $linuxAssets + @("-R", $publicRepo, "--title", $title, "--notes-file", $notesFile)
 if (-not $Publish) { $ghArgs += "--draft" }
+if ($Prerelease) { $ghArgs += @("--prerelease", "--latest=false") }
 Native { gh @ghArgs }
 if ($LASTEXITCODE) { throw "gh release create failed" }
 Remove-Item $notesFile -ErrorAction SilentlyContinue
