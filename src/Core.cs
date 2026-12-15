@@ -9,6 +9,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 
 namespace Framenal
 {
@@ -383,6 +384,18 @@ Recent system log | journalctl -n 60 --no-pager
             if (!IPAddress.TryParse(input, out tmp) && !input.Contains(".")) names.Add(input + ".local");
             if (input.Equals("frame.local", StringComparison.OrdinalIgnoreCase)) names.Add("frame");
             return names;
+        }
+
+        // Two Frames on one network can't both be "frame": the second answers as frame-2, and so on. Asks for them all at
+        // once and returns every one that answers SSH. "frame" gets as long as it needs; the rest 1.5 s more.
+        public static List<FindResult> FindFrames()
+        {
+            var tasks = new[] { "frame", "frame-2", "frame-3", "frame-4", "frame-5" }
+                .Select(n => Task.Factory.StartNew(() => FindHost(SearchNames(n + ".local")))).ToArray();
+            try { tasks[0].Wait(); } catch (AggregateException) { }
+            try { Task.WaitAll(tasks, 1500); } catch (AggregateException) { }
+            return tasks.Where(t => t.Status == TaskStatus.RanToCompletion && t.Result.Ip != null && t.Result.PortOpen)
+                        .Select(t => t.Result).GroupBy(r => r.Ip).Select(g => g.First()).ToList();
         }
 
         public static FindResult FindHost(List<string> names)

@@ -17,8 +17,7 @@ namespace Framenal
         Label BuildVersionLink()
         {
             versionLink = new Label();
-            versionLink.AutoSize = false;
-            versionLink.Size = new Size(230, 20);
+            versionLink.AutoSize = true; // a fixed 230 px clipped "check for updates" on scaled screens
             versionLink.Font = Theme.Ui;
             versionLink.ForeColor = Theme.Dim;
             versionLink.Cursor = Cursors.Hand;
