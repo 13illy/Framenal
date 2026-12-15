@@ -1,0 +1,299 @@
+# Framenal - Русский (ru). Machine-translated: needs a review by a native speaker.
+# One line per string: English<TAB>translation. \n is a new line. {0} {1} are filled in by the app; keep them.
+# A missing or empty translation shows the English.
+Update to {0} available	Доступно обновление до {0}
+Framenal - runs commands on your Steam Frame over SSH.	Framenal: выполняет команды на вашем Steam Frame по SSH.
+Type a command below and press Enter. Commands that need a real terminal (sudo, top,\ninstallers that ask questions) open in their own window by themselves.\nCtrl+Enter always uses a window, Ctrl+Shift+Enter always runs here.	Введите команду внизу и нажмите Enter. Команды, которым нужен настоящий терминал (sudo, top,\nустановщики с вопросами), сами открываются в отдельном окне.\nCtrl+Enter всегда открывает окно, Ctrl+Shift+Enter всегда выполняет здесь.
+[stopped watching here. It may still be running on the headset; open Shell to check.]	[здесь больше не отслеживается. Возможно, команда ещё выполняется на шлеме; откройте Терминал, чтобы проверить.]
+The headset wants a password. Click Setup (top right) to set up password-free login.	Шлем просит пароль. Нажмите Настройка (вверху справа), чтобы настроить вход без пароля.
+Couldn't reach the headset. Check it's awake, on the same Wi-Fi, and Developer Mode is on.\nFramenal will reconnect by itself when the headset is back.	Не удалось связаться со шлемом. Проверьте, что он не спит, подключён к той же Wi-Fi сети и включён режим разработчика.\nFramenal сам переподключится, когда шлем вернётся.
+(It stopped because it needs a real terminal, so it's running again in its own window.)	(Команда остановилась, потому что ей нужен настоящий терминал, поэтому она снова запущена в отдельном окне.)
+Command finished	Команда завершена
+Lost the headset: it's asleep, off, or off the Wi-Fi. Framenal will reconnect when it's back.	Связь со шлемом потеряна: он спит, выключен или не в Wi-Fi. Framenal переподключится, когда он вернётся.
+The headset is back: reconnected.	Шлем вернулся: переподключено.
+check for updates	проверить версию
+checking...	проверка...
+no reply	нет ответа
+up to date	последняя версия
+"{0}" isn't a valid headset name. Use "frame", a host name, or an IP address.	«{0}» — недопустимое имя шлема. Используйте «frame», имя хоста или IP-адрес.
+Command failed (exit {0})	Команда не выполнена (код {0})
+Framenal {0}. Click to check for a newer version.	Framenal {0}. Нажмите, чтобы проверить наличие новой версии.
+Couldn't check for updates: {0}	Не удалось проверить обновления: {0}
+You can also look at {0}	Также можно посмотреть здесь: {0}
+Framenal {0} is the latest version.	Framenal {0} — последняя версия.
+Framenal {0} is out (you have {1}). Click to see what's new.	Вышел Framenal {0} (у вас {1}). Нажмите, чтобы посмотреть, что нового.
+Framenal {0} is available (you have {1}).	Доступен Framenal {0} (у вас {1}).
+Give it a name.	Дайте ей название.
+Paste or type the command.	Вставьте или введите команду.
+sudo asks for your password	sudo спрашивает ваш пароль
+ssh opens an interactive login	ssh открывает интерактивный вход
+distrobox enter opens a shell	distrobox enter открывает оболочку
+The SSH client (OpenSSH) isn't installed.	SSH-клиент (OpenSSH) не установлен.
+Install it with your package manager, for example:  sudo apt install openssh-client  (Debian/Ubuntu),  sudo dnf install openssh-clients  (Fedora) or  sudo pacman -S openssh  (Arch). Then click the button again.	Установите его через менеджер пакетов, например:  sudo apt install openssh-client  (Debian/Ubuntu),  sudo dnf install openssh-clients  (Fedora) или  sudo pacman -S openssh  (Arch). Затем снова нажмите кнопку.
+OpenSSH Client isn't installed on this PC.	Клиент OpenSSH не установлен на этом ПК.
+Install it from Windows Settings > System > Optional features > View features (or Add a feature) > OpenSSH Client, then click the button again.	Установите его: Параметры Windows > Система > Дополнительные компоненты > Просмотреть компоненты (или Добавить компонент) > Клиент OpenSSH, затем снова нажмите кнопку.
+The SSH client is installed	SSH-клиент установлен
+OpenSSH Client is installed	Клиент OpenSSH установлен
+Recreate it in a terminal with:	Создайте его заново в терминале командой:
+SSH key:	SSH-ключ:
+Couldn't save it: {0}	Не удалось сохранить: {0}
+{0} asks for a password	{0} спрашивает пароль
+{0} needs a full terminal	{0} нужен полноценный терминал
+scripts piped into {0} often ask questions	скрипты, переданные в {0} через конвейер, часто задают вопросы
+{0} is interactive	{0} — интерактивная программа
+SSH key: Framenal's key is already here ({0})	SSH-ключ: ключ Framenal уже есть ({0})
+Found the key {0} but not its .pub file.	Найден ключ {0}, но нет его файла .pub.
+Couldn't create an SSH key: {0}	Не удалось создать SSH-ключ: {0}
+SSH key: created one for Framenal ({0})	SSH-ключ: создан ключ для Framenal ({0})
+SSH shortcut: "{0}" points at {1}	Ярлык SSH: «{0}» указывает на {1}
+Couldn't update the SSH settings: {0}	Не удалось обновить настройки SSH: {0}
+Unexpected reply from GitHub.	Неожиданный ответ от GitHub.
+The latest release has no version tag.	У последнего выпуска нет метки версии.
+This release has no checksum, so it can't be checked. Download it from the website instead.	У этого выпуска нет контрольной суммы, поэтому его нельзя проверить. Скачайте его с сайта.
+The download didn't match the release's checksum. Try again, or download it from the website.	Загрузка не совпадает с контрольной суммой выпуска. Попробуйте ещё раз или скачайте с сайта.
+This release has no {0} to download.	В этом выпуске нет {0} для загрузки.
+not checked	не проверено
+CONNECT	ПОДКЛЮЧИТЬ
+Check the headset is reachable and the SSH key works.	Проверяет, что шлем доступен и SSH-ключ работает.
+Shell	Терминал
+Open a full interactive SSH session in its own window.	Открывает полноценный интерактивный сеанс SSH в отдельном окне.
+Setup	Настройка
+Walk through connecting this PC to the headset (Developer Mode, SSH, password-free login).	Пошаговое подключение этого ПК к шлему (режим разработчика, SSH, вход без пароля).
+SSH host: 'frame' (from your SSH config), or steamos@<ip address>	SSH-хост: 'frame' (из вашей конфигурации SSH) или steamos@<ip-адрес>
+HOST	ХОСТ
+QUICK COMMANDS	БЫСТРЫЕ КОМАНДЫ
+Add	Добавить
+Add a quick command (what's in the command box is filled in).	Добавить быструю команду (подставляется текст из поля команды).
+Edit list	Изменить
+Edit, reorder or delete quick commands.	Изменить, упорядочить или удалить быстрые команды.
+Enter = run (opens a window by itself when the command needs a terminal).\nCtrl+Enter = always in its own window.  Ctrl+Shift+Enter = always here.  Up/Down = history.	Enter = выполнить (само открывает окно, если команде нужен терминал).\nCtrl+Enter = всегда в отдельном окне.  Ctrl+Shift+Enter = всегда здесь.  Вверх/Вниз = история.
+RUN	ВЫПОЛНИТЬ
+Stop	Стоп
+Copy	Копировать
+Copy the selected output, or all of it if nothing is selected.	Копирует выделенный вывод или весь вывод, если ничего не выделено.
+Clear	Очистить
+Language	Язык
+Same as Windows	Как в Windows
+(opens in its own window)	(открывается в отдельном окне)
+No quick commands yet	Быстрых команд пока нет
+(opened in a new window)	(открыто в новом окне)
+A command is still running. Press Stop first.	Команда ещё выполняется. Сначала нажмите Стоп.
+That isn't a valid headset name.	Это недопустимое имя шлема.
+Couldn't read commands.txt: {0}	Не удалось прочитать commands.txt: {0}
+Run "{0}" on the headset?	Выполнить «{0}» на шлеме?
+({0}, so this opens in its own window. Ctrl+Shift+Enter runs it here instead.)	({0}, поэтому команда откроется в отдельном окне. Ctrl+Shift+Enter выполнит её здесь.)
+Couldn't start ssh: {0}	Не удалось запустить ssh: {0}
+Opening an interactive shell on {0} in a new window.	Открываю интерактивную оболочку на {0} в новом окне.
+Couldn't open a window: {0}	Не удалось открыть окно: {0}
+Framenal setup	Настройка Framenal
+Skip setup	Пропустить настройку
+Back	Назад
+NEXT	ДАЛЕЕ
+SETUP	НАСТРОЙКА
+Valve's guide: Steam Frame developer setup	Руководство Valve: настройка Steam Frame для разработчика
+I've turned on Developer Mode and set a password	Я включил(а) режим разработчика и задал(а) пароль
+NAME OR IP	ИМЯ ИЛИ IP
+Search	Найти
+If the window said the password was wrong, check it on the headset (Developer > Set User Password) and click the button again.	Если окно сообщило, что пароль неверный, проверьте его на шлеме (Разработчик > Задать пароль пользователя) и снова нажмите кнопку.
+"{0}" doesn't look like a host name or IP address.	«{0}» не похоже на имя хоста или IP-адрес.
+Looking for {0} ...	Ищу {0} ...
+Couldn't find "{0}" on the network.	Не удалось найти «{0}» в сети.
+Found {0} at {1}	Найден {0} по адресу {1}
+- checks that Windows' built-in SSH client (OpenSSH Client) is installed\n\n- creates an SSH key for this PC if it doesn't have one. The key is how the headset recognises this PC, so it doesn't ask for the password every time.\n\n- adds a shortcut called "frame" to your SSH settings (.ssh\config in your user folder), pointing at {0}. The old file is backed up first.	- проверяет, что встроенный SSH-клиент Windows (клиент OpenSSH) установлен\n\n- создаёт SSH-ключ для этого ПК, если его нет. По ключу шлем узнаёт этот ПК и не спрашивает пароль каждый раз.\n\n- добавляет ярлык «frame» в настройки SSH (.ssh\config в папке пользователя), указывающий на {0}. Старый файл сначала сохраняется в резервную копию.
+setup-key.ps1 is missing from {0}	setup-key.ps1 отсутствует в {0}
+Couldn't open the window: {0}	Не удалось открыть окно: {0}
+ssh said: {0}	ssh ответил: {0}
+Found the headset: {0}	Шлем найден: {0}
+Framenal sends commands to your Steam Frame's Linux terminal over SSH, a secure remote login. This connects this PC to the headset. It takes a couple of minutes:	Framenal отправляет команды в Linux-терминал вашего Steam Frame по SSH — защищённому удалённому входу. Здесь этот ПК подключается к шлему. Это займёт пару минут:
+  1. Turn on Developer Mode on the headset\n  2. Find the headset on your network\n  3. Set up SSH on this PC\n  4. Let this PC log in without typing a password	  1. Включить режим разработчика на шлеме\n  2. Найти шлем в сети\n  3. Настроить SSH на этом ПК\n  4. Разрешить этому ПК входить без ввода пароля
+On the headset, do this once:	Сделайте это один раз на шлеме:
+1. Open Steam Settings > System.\n\n2. Turn on Developer Mode. This allows SSH, adb and remote desktop.\n\n3. In the list on the left, scroll down to Developer. Near the bottom of that page, choose Set User Password.\n\n4. Pick a password and remember it. You'll type it once in a later step, and the headset asks for it when a command uses sudo.	1. Откройте Настройки Steam > Система.\n\n2. Включите режим разработчика. Это разрешает SSH, adb и удалённый рабочий стол.\n\n3. В списке слева прокрутите вниз до раздела Разработчик. Внизу этой страницы выберите Задать пароль пользователя.\n\n4. Придумайте пароль и запомните его. Вы введёте его один раз на следующем шаге, а шлем будет спрашивать его, когда команда использует sudo.
+Make sure the headset is on and connected to the same Wi-Fi network as this PC. Its network name is "frame" unless you changed it in Steam Settings > System > Hostname.	Убедитесь, что шлем включён и подключён к той же Wi-Fi сети, что и этот ПК. Его сетевое имя — «frame», если вы не меняли его в Настройки Steam > Система > Имя хоста.
+This step:	Этот шаг:
+Click the button below. A small window opens and asks for the headset password you set earlier. Type it and press Enter. Nothing shows while you type; that's normal.\n\nThe password goes straight to the headset: Framenal never sees or stores it. After this, the headset recognises this PC by its key.	Нажмите кнопку ниже. Откроется небольшое окно и спросит пароль шлема, который вы задали ранее. Введите его и нажмите Enter. При вводе ничего не отображается — это нормально.\n\nПароль уходит прямо на шлем: Framenal никогда его не видит и не хранит. После этого шлем узнаёт этот ПК по ключу.
+Using Framenal:	Как пользоваться Framenal:
+- Type a command at the bottom and press Enter. The output appears in the big box.\n\n- Commands that need a real terminal (sudo, installers that ask questions, live programs like top) open in their own window by themselves. Ctrl+Enter forces a window; Ctrl+Shift+Enter forces running here.\n\n- If you're in another window when a long command finishes, Framenal flashes and pops up a notification. If the headset sleeps, it reconnects by itself.\n\n- Quick commands are on the right. Edit list adds your own.\n\n- Shell opens a full terminal on the headset.\n\n- Setup, in the top bar, runs this again.	- Введите команду внизу и нажмите Enter. Вывод появится в большом окне.\n\n- Команды, которым нужен настоящий терминал (sudo, установщики с вопросами, программы реального времени вроде top), сами открываются в отдельном окне. Ctrl+Enter принудительно открывает окно; Ctrl+Shift+Enter принудительно выполняет здесь.\n\n- Если вы в другом окне, когда долгая команда завершается, Framenal мигает и показывает уведомление. Если шлем засыпает, он сам переподключается.\n\n- Быстрые команды справа. Через «Изменить» можно добавить свои.\n\n- Терминал открывает полноценную оболочку на шлеме.\n\n- Настройка на верхней панели запускает этот мастер снова.
+Set up Framenal	Настройка Framenal
+Turn on Developer Mode	Включите режим разработчика
+Find the headset	Найдите шлем
+Set up SSH on this PC	Настройте SSH на этом ПК
+Log in without a password	Вход без пароля
+All set	Всё готово
+Checking whether this PC can already reach the headset...	Проверяю, может ли этот ПК уже связаться со шлемом...
+Already connected: this PC can log in to the headset. You can skip setup, or go through it anyway.	Уже подключено: этот ПК может входить на шлем. Можно пропустить настройку или всё равно пройти её.
+Use the headset's name (like frame.local) or its IP address (like 192.168.1.50).	Используйте имя шлема (например, frame.local) или его IP-адрес (например, 192.168.1.50).
+Check the headset is on, awake, and on the same Wi-Fi as this PC, then click Search. If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's list of devices.	Проверьте, что шлем включён, не спит и подключён к той же Wi-Fi сети, что и этот ПК, затем нажмите Найти. Если он всё равно не находится, введите его IP-адрес: он есть в настройках Wi-Fi шлема или в списке устройств вашего роутера.
+The headset isn't accepting SSH connections.	Шлем не принимает SSH-подключения.
+Check Developer Mode is turned on (previous step), then click Search again.	Проверьте, что режим разработчика включён (предыдущий шаг), затем снова нажмите Найти.
+SSH is answering	SSH отвечает
+Working...	Выполняется...
+Something went wrong. Try again.	Что-то пошло не так. Попробуйте ещё раз.
+Checking whether this PC can already log in...	Проверяю, может ли этот ПК уже войти...
+Already done: this PC logs in to the headset without a password.	Уже готово: этот ПК входит на шлем без пароля.
+Waiting for the key window. Type the password there; it closes when you press Enter at the end.	Жду окно ключа. Введите там пароль; окно закроется, когда вы нажмёте Enter в конце.
+Done: this PC now logs in without a password.	Готово: теперь этот ПК входит без пароля.
+The headset still asks for a password.	Шлем всё ещё просит пароль.
+SET UP THIS PC	НАСТРОИТЬ ЭТОТ ПК
+COPY KEY TO HEADSET	СКОПИРОВАТЬ КЛЮЧ НА ШЛЕМ
+START	НАЧАТЬ
+Welcome	Начало
+FINISH	ГОТОВО
+Developer Mode	Режим разработчика
+Set up this PC	Настройка ПК
+Password-free login	Вход без пароля
+Done	Готово
+Framenal update	Обновление Framenal
+WHAT'S NEW	ЧТО НОВОГО
+No release notes.	Нет примечаний к выпуску.
+See the release on GitHub	Открыть выпуск на GitHub
+Later	Позже
+Skip this version	Пропустить эту версию
+Downloading...	Загрузка...
+Starting the installer...	Запуск установщика...
+Framenal {0} is available	Доступен Framenal {0}
+You have {0}. Your settings and quick commands are kept.	У вас {0}. Настройки и быстрые команды сохранятся.
+Update failed: {0}	Ошибка обновления: {0}
+UPDATE NOW	ОБНОВИТЬ СЕЙЧАС
+OPEN DOWNLOAD PAGE	ОТКРЫТЬ СТРАНИЦУ ЗАГРУЗКИ
+SAVE	СОХРАНИТЬ
+Cancel	Отмена
+Open it in its own terminal window (sudo, prompts, top)	Открывать в отдельном окне терминала (sudo, вопросы, top)
+Ask before running	Спрашивать перед запуском
+NAME	НАЗВАНИЕ
+COMMAND	КОМАНДА
+Add a quick command	Добавить быструю команду
+Quick commands	Быстрые команды
+Couldn't find a terminal program to open. Install one (for example konsole, gnome-terminal or xterm), or set the TERMINAL environment variable. You can also run this in a terminal yourself:	Не найдена программа терминала. Установите какую-нибудь (например, konsole, gnome-terminal или xterm) или задайте переменную окружения TERMINAL. Можно также выполнить это в терминале самостоятельно:
+Yes	Да
+NO	НЕТ
+Couldn't open {0} (xdg-open isn't installed).	Не удалось открыть {0} (xdg-open не установлен).
+Walk through connecting this computer to the headset (Developer Mode, SSH, password-free login).	Пошаговое подключение этого компьютера к шлему (режим разработчика, SSH, вход без пароля).
+Same as the system	Как в системе
+Is the SSH client installed? Click Setup to check.	Установлен ли SSH-клиент? Нажмите Настройка, чтобы проверить.
+Check the headset is on, awake, and on the same Wi-Fi as this computer, then click Search. If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's list of devices.	Проверьте, что шлем включён, не спит и подключён к той же Wi-Fi сети, что и этот компьютер, затем нажмите Найти. Если он всё равно не находится, введите его IP-адрес: он есть в настройках Wi-Fi шлема или в списке устройств вашего роутера.
+Names ending in .local need mDNS: on most desktops that's Avahi (the avahi-daemon and nss-mdns packages).	Для имён на .local нужен mDNS: в большинстве окружений это Avahi (пакеты avahi-daemon и nss-mdns).
+- checks that the SSH client (OpenSSH) is installed\n\n- creates an SSH key for this computer if it doesn't have one. The key is how the headset recognises this computer, so it doesn't ask for the password every time.\n\n- adds a shortcut called "frame" to your SSH settings (~/.ssh/config), pointing at {0}. The old file is backed up first.	- проверяет, что SSH-клиент (OpenSSH) установлен\n\n- создаёт SSH-ключ для этого компьютера, если его нет. По ключу шлем узнаёт этот компьютер и не спрашивает пароль каждый раз.\n\n- добавляет ярлык «frame» в настройки SSH (~/.ssh/config), указывающий на {0}. Старый файл сначала сохраняется в резервную копию.
+Couldn't prepare the key window: {0}	Не удалось подготовить окно ключа: {0}
+Framenal sends commands to your Steam Frame's Linux terminal over SSH, a secure remote login. This connects this computer to the headset. It takes a couple of minutes:	Framenal отправляет команды в Linux-терминал вашего Steam Frame по SSH — защищённому удалённому входу. Здесь этот компьютер подключается к шлему. Это займёт пару минут:
+  1. Turn on Developer Mode on the headset\n  2. Find the headset on your network\n  3. Set up SSH on this computer\n  4. Let this computer log in without typing a password	  1. Включить режим разработчика на шлеме\n  2. Найти шлем в сети\n  3. Настроить SSH на этом компьютере\n  4. Разрешить этому компьютеру входить без ввода пароля
+Make sure the headset is on and connected to the same Wi-Fi network as this computer. Its network name is "frame" unless you changed it in Steam Settings > System > Hostname.	Убедитесь, что шлем включён и подключён к той же Wi-Fi сети, что и этот компьютер. Его сетевое имя — «frame», если вы не меняли его в Настройки Steam > Система > Имя хоста.
+Click the button below. A terminal window opens and asks for the headset password you set earlier. Type it and press Enter. Nothing shows while you type; that's normal.\n\nThe password goes straight to the headset: Framenal never sees or stores it. After this, the headset recognises this computer by its key.	Нажмите кнопку ниже. Откроется окно терминала и спросит пароль шлема, который вы задали ранее. Введите его и нажмите Enter. При вводе ничего не отображается — это нормально.\n\nПароль уходит прямо на шлем: Framenal никогда его не видит и не хранит. После этого шлем узнаёт этот компьютер по ключу.
+- Type a command at the bottom and press Enter. The output appears in the big box.\n\n- Commands that need a real terminal (sudo, installers that ask questions, live programs like top) open in their own window by themselves. Ctrl+Enter forces a window; Ctrl+Shift+Enter forces running here.\n\n- If you're in another window when a long command finishes, Framenal pops up a notification. If the headset sleeps, it reconnects by itself.\n\n- Quick commands are on the right. Edit list adds your own.\n\n- Shell opens a full terminal on the headset.\n\n- Setup, in the top bar, runs this again.	- Введите команду внизу и нажмите Enter. Вывод появится в большом окне.\n\n- Команды, которым нужен настоящий терминал (sudo, установщики с вопросами, программы реального времени вроде top), сами открываются в отдельном окне. Ctrl+Enter принудительно открывает окно; Ctrl+Shift+Enter принудительно выполняет здесь.\n\n- Если вы в другом окне, когда долгая команда завершается, Framenal показывает уведомление. Если шлем засыпает, он сам переподключается.\n\n- Быстрые команды справа. Через «Изменить» можно добавить свои.\n\n- Терминал открывает полноценную оболочку на шлеме.\n\n- Настройка на верхней панели запускает этот мастер снова.
+Set up SSH on this computer	Настройте SSH на этом компьютере
+Checking whether this computer can already reach the headset...	Проверяю, может ли этот компьютер уже связаться со шлемом...
+Already connected: this computer can log in to the headset. You can skip setup, or go through it anyway.	Уже подключено: этот компьютер может входить на шлем. Можно пропустить настройку или всё равно пройти её.
+Checking whether this computer can already log in...	Проверяю, может ли этот компьютер уже войти...
+Already done: this computer logs in to the headset without a password.	Уже готово: этот компьютер входит на шлем без пароля.
+ssh-copy-id isn't installed.	ssh-copy-id не установлен.
+It comes with the SSH client: install openssh-client (Debian/Ubuntu), openssh-clients (Fedora) or openssh (Arch), then click the button again.	Он входит в SSH-клиент: установите openssh-client (Debian/Ubuntu), openssh-clients (Fedora) или openssh (Arch), затем снова нажмите кнопку.
+Waiting for the key window. Type the password there; press Enter at the end to close it.	Жду окно ключа. Введите там пароль; в конце нажмите Enter, чтобы закрыть его.
+Done: this computer now logs in without a password.	Готово: теперь этот компьютер входит без пароля.
+The key window didn't finish.	Окно ключа не завершило работу.
+Click the button to try again.	Нажмите кнопку, чтобы попробовать ещё раз.
+SET UP THIS COMPUTER	НАСТРОИТЬ ЭТОТ КОМПЬЮТЕР
+Set up this computer	Настройка ПК
+Open it again from your app menu.	Откройте его снова из меню приложений.
+To update, run in a terminal:	Чтобы обновить, выполните в терминале:
+Installing...	Установка...
+Updated, but couldn't restart Framenal: {0}	Обновлено, но не удалось перезапустить Framenal: {0}
+connected	подключено
+needs key setup	нужна настройка ключа
+can't connect	нет подключения
+offline (asleep?)	не в сети (спит?)
+reconnecting...	переподключение...
+Who / uptime	Кто / время работы
+Battery	Батарея
+Temperatures	Температуры
+Disk space	Место на диске
+Memory	Память
+Top CPU processes	Процессы по CPU
+Network addresses	Сетевые адреса
+SteamOS version	Версия SteamOS
+Recent system log	Недавний системный журнал
+Live process monitor	Монитор процессов
+Reboot headset	Перезагрузить шлем
+Paste	Вставить
+Select all	Выделить всё
++ Add another headset	+ Добавить другой шлем
+Forget this headset	Забыть этот шлем
+Headset IP address, e.g. 192.168.1.50	IP-адрес шлема, например 192.168.1.50
+Name, e.g. Restart Steam	Название, например Перезапуск Steam
+Command (hold to paste)	Команда (удерживайте, чтобы вставить)
+Privacy	Конфиденциальность
+Scroll wheel and keys	Колесо и клавиши
+Show passwords	Показывать пароли
+Show secrets	Показывать секреты
+Show IP addresses	Показывать IP-адреса
+History counter	Счётчик истории
+Wheel buzz	Вибрация колеса
+Key buzz	Вибрация клавиш
+Off: prompts like sudo's Password: show dots, and password=… in a line shows ███.	Выкл.: запросы вроде Password: от sudo показывают точки, а password=… в строке показывается как ███.
+Off: tokens and keys in a line (token=…, api_key=…) show as ███. Copy still gives the real text.	Выкл.: токены и ключи в строке (token=…, api_key=…) показываются как ███. Копирование всё равно даёт настоящий текст.
+Off: IP addresses show as ███, in the typing box and the address box. Handy for screen recording.	Выкл.: IP-адреса показываются как ███ в поле ввода и в поле адреса. Удобно для записи экрана.
+Shows where you are, like 3/12, on the wheel.	Показывает на колесе, где вы находитесь, например 3/12.
+A light tick for each step of the wheel.	Лёгкий щелчок на каждом шаге колеса.
+A light tap when you press Esc, Tab, Ctrl, Stop or Enter.	Лёгкое касание при нажатии Esc, Tab, Ctrl, Стоп или Enter.
+not connected	не подключено
+Update	Обновить
+[the shell closed. Tap Connect to open a new one.]	[оболочка закрыта. Нажмите Подключить, чтобы открыть новую.]
+Name	Название
+Command	Команда
+Commands	Команды
+Swipe in from the right for quick commands.	Проведите от правого края, чтобы открыть быстрые команды.
+Settings	Настройки
+Same as phone	Как в телефоне
+Check the headset is awake, on the same Wi-Fi, and Developer Mode is on.	Проверьте, что шлем не спит, подключён к той же Wi-Fi сети и включён режим разработчика.
+Framenal {0} - a shell on your Steam Frame over SSH.	Framenal {0}: оболочка на вашем Steam Frame по SSH.
+Framenal for Android {0} is out. Tap Update to download it.	Вышел Framenal для Android {0}. Нажмите Обновить, чтобы скачать.
+Couldn't read the quick commands: {0}	Не удалось прочитать быстрые команды: {0}
+Tap again: {0}	Нажмите ещё раз: {0}
+Couldn't save the quick commands: {0}	Не удалось сохранить быстрые команды: {0}
+Framenal for Android {0}	Framenal для Android {0}
+Couldn't open a shell: {0}	Не удалось открыть оболочку: {0}
+Shell open on {0}	Оболочка открыта на {0}
+Copy screen	Копировать экран
+Type here (sent as you type)	Печатайте здесь (отправляется по мере ввода)
+Ctrl: tap it, then a letter, for Ctrl+that letter (Ctrl+D ends the shell)	Ctrl: нажмите, затем букву, чтобы получить Ctrl+буква (Ctrl+D закрывает оболочку)
+Esc: the Escape key (leaves menus, vim's insert mode)	Esc: клавиша Escape (выход из меню, из режима вставки vim)
+Tab: finishes the name you're typing	Tab: дописывает имя, которое вы вводите
+Stop: sends Ctrl+C, which cancels the command that's running	Стоп: отправляет Ctrl+C, что отменяет выполняемую команду
+Enter: sends the line	Enter: отправляет строку
+Type a line, Enter sends it	Введите строку, Enter отправит её
+Stop sends Ctrl+C to the headset. It cancels the command that's running now (a download, a loop, an install). The shell stays connected.	Стоп отправляет Ctrl+C на шлем. Это отменяет команду, которая выполняется сейчас (загрузку, цикл, установку). Оболочка остаётся подключённой.
+STOP IT	ОСТАНОВИТЬ
+Name or IP address	Имя или IP-адрес
+Headset password	Пароль шлема
+Check the headset is awake and on the same Wi-Fi, then tap Search. If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's list of devices.	Проверьте, что шлем не спит и подключён к той же Wi-Fi сети, затем нажмите Найти. Если он всё равно не находится, введите его IP-адрес: он есть в настройках Wi-Fi шлема или в списке устройств вашего роутера.
+Check Developer Mode is on (previous step), then tap Search again.	Проверьте, что режим разработчика включён (предыдущий шаг), затем снова нажмите Найти.
+Already paired: this phone logs in to the headset without a password.	Уже сопряжено: этот телефон входит на шлем без пароля.
+Pairing...	Сопряжение...
+Done: this phone now logs in without a password.	Готово: теперь этот телефон входит без пароля.
+The headset said the password is wrong. Check it on the headset (Developer > Set User Password) and try again.	Шлем сообщил, что пароль неверный. Проверьте его на шлеме (Разработчик > Задать пароль пользователя) и попробуйте снова.
+PAIR	СОПРЯЧЬ
+{0} setup	Настройка {0}
+Step {0} of {1}: {2}	Шаг {0} из {1}: {2}
+All set. This phone logs in to the headset at {0} without a password.\n\nTap a quick command or type your own. You can run setup again from the Setup button.	Всё готово. Этот телефон входит на шлем по адресу {0} без пароля.\n\nНажмите быструю команду или введите свою. Настройку можно запустить снова кнопкой Настройка.
+"{0}" doesn't look like a host name or IP address, like frame.local or 192.168.1.50.	«{0}» не похоже на имя хоста или IP-адрес, например frame.local или 192.168.1.50.
+Found {0}. SSH is answering.	Найден {0}. SSH отвечает.
+Found {0} headsets. Tap the one to set up:	Найдено шлемов: {0}. Нажмите тот, который нужно настроить:
+Setting up {0} at {1}.	Настраиваю {0} по адресу {1}.
+Found {0}, but it isn't accepting SSH connections.	Найден {0}, но он не принимает SSH-подключения.
+the headset at {0}	шлем по адресу {0}
+{0} at {1}	{0} по адресу {1}
+That didn't work: {0}	Не получилось: {0}
+Framenal sends commands to your Steam Frame's Linux terminal over SSH, a secure remote login. This connects this phone to the headset. It takes a couple of minutes:	Framenal отправляет команды в Linux-терминал вашего Steam Frame по SSH — защищённому удалённому входу. Здесь этот телефон подключается к шлему. Это займёт пару минут:
+1. Turn on Developer Mode on the headset\n2. Find the headset on your Wi-Fi\n3. Pair this phone with the headset password	1. Включить режим разработчика на шлеме\n2. Найти шлем в вашей Wi-Fi сети\n3. Сопрячь этот телефон с помощью пароля шлема
+1. Open Steam Settings (the cog) > System.\n\n2. Turn on Enable Developer Mode. This allows SSH, adb and remote desktop.	1. Откройте Настройки Steam (шестерёнка) > Система.\n\n2. Включите режим разработчика. Это разрешает SSH, adb и удалённый рабочий стол.
+3. In the list on the left, scroll down to Developer. On that page, choose Set User Password.\n\n4. Pick a password and remember it. You'll type it once in a later step.	3. В списке слева прокрутите вниз до раздела Разработчик. На этой странице выберите Задать пароль пользователя.\n\n4. Придумайте пароль и запомните его. Вы введёте его один раз на следующем шаге.
+Show me how (Valve's guide, with pictures)	Покажите как (руководство Valve с картинками)
+Make sure the headset is on and on the same Wi-Fi as this phone. Its network name is "frame" unless you changed it in Steam Settings > System > Hostname.	Убедитесь, что шлем включён и подключён к той же Wi-Fi сети, что и этот телефон. Его сетевое имя — «frame», если вы не меняли его в Настройки Steam > Система > Имя хоста.
+Checking whether this phone can already log in...	Проверяю, может ли этот телефон уже войти...
+Type the headset password you set in step 2 and tap Pair. It's used once to add this phone's own key to the headset, and it's never stored. After that, the phone logs in with the key.	Введите пароль шлема, заданный на шаге 2, и нажмите Сопрячь. Он используется один раз, чтобы добавить собственный ключ этого телефона на шлем, и никогда не сохраняется. После этого телефон входит по ключу.
+Close	Закрыть
+Pair this phone	Сопряжение телефона
+The headset's identity changed since last time. If you reset or replaced it, delete {0} from {1} (or clear the app's data) and connect again.	Идентификатор шлема изменился с прошлого раза. Если вы сбросили или заменили его, удалите {0} из {1} (или очистите данные приложения) и подключитесь снова.
+Couldn't add the key on the headset: {0}	Не удалось добавить ключ на шлем: {0}
+While the shell on the headset is open	Пока открыта оболочка на шлеме
+connecting...	подключение...
+needs pairing	нужно сопряжение
+Save	Сохранить

@@ -95,8 +95,8 @@ namespace Framenal
                 }
                 catch { }
             }
-            return "Couldn't find a terminal program to open. Install one (for example konsole, gnome-terminal or xterm), " +
-                   "or set the TERMINAL environment variable. You can also run this in a terminal yourself:\n  " + Join(argv);
+            return L.T("Couldn't find a terminal program to open. Install one (for example konsole, gnome-terminal or xterm), " +
+                   "or set the TERMINAL environment variable. You can also run this in a terminal yourself:") + "\n  " + Join(argv);
         }
     }
 
@@ -119,7 +119,7 @@ namespace Framenal
                 }
                 catch { }
             }
-            return "Couldn't open " + target + " (xdg-open isn't installed).";
+            return L.F("Couldn't open {0} (xdg-open isn't installed).", target);
         }
 
         // A desktop notification, if notify-send is installed. Quietly does nothing otherwise.
@@ -156,6 +156,7 @@ namespace Framenal
                 WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 Background = Ui.B(Ui.Bg),
                 ShowInTaskbar = false,
+                FlowDirection = L.Rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
             };
             var text = new TextBlock
             {
@@ -166,8 +167,8 @@ namespace Framenal
                 FontSize = Ui.UiSize,
                 Margin = new Thickness(22, 22, 22, 18),
             };
-            var yes = new FlatButton("Yes", false) { Width = 90 };
-            var no = new FlatButton("NO", true) { Width = 90 };
+            var yes = new FlatButton(L.T("Yes"), false) { Width = 90 };
+            var no = new FlatButton(L.T("NO"), true) { Width = 90 };
             bool answer = false;
             yes.Click += delegate { answer = true; w.Close(); };
             no.Click += delegate { w.Close(); };

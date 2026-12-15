@@ -17,14 +17,15 @@ namespace Framenal
         {
             var w = new Window
             {
-                Title = title, Icon = Icon, Width = width, SizeToContent = SizeToContent.Height, CanResize = false,
+                Title = L.T(title), Icon = Icon, Width = width, SizeToContent = SizeToContent.Height, CanResize = false,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = Ui.B(Ui.Bg), ShowInTaskbar = false,
                 FontFamily = Ui.Font, FontSize = Ui.UiSize,
+                FlowDirection = L.Rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
             };
             var problem = Ui.Label("", Ui.ErrText);
             problem.TextWrapping = TextWrapping.Wrap;
-            var saveBtn = new FlatButton("SAVE", true);
-            var cancelBtn = new FlatButton("Cancel", false);
+            var saveBtn = new FlatButton(L.T("SAVE"), true);
+            var cancelBtn = new FlatButton(L.T("Cancel"), false);
             bool saved = false;
             saveBtn.Click += delegate
             {
@@ -49,7 +50,7 @@ namespace Framenal
 
         static CheckBox Option(string text)
         {
-            return new CheckBox { Content = text, Foreground = Ui.B(Ui.Text), FontFamily = Ui.Font, FontSize = Ui.UiSize };
+            return new CheckBox { Content = L.T(text), Foreground = Ui.B(Ui.Text), FontFamily = Ui.Font, FontSize = Ui.UiSize };
         }
 
         // Add one quick command, with whatever's in the command box filled in.
@@ -58,10 +59,11 @@ namespace Framenal
             var name = Ui.MakeInput(Ui.CmdSize);
             var command = Ui.MakeInput(Ui.CmdSize);
             command.Text = (cmdBox.Text ?? "").Trim();
+            command.FlowDirection = FlowDirection.LeftToRight;
             var inWindow = Option("Open it in its own terminal window (sudo, prompts, top)");
             var confirm = Option("Ask before running");
             var body = new StackPanel { Spacing = 8, Children = {
-                Ui.Label("NAME", Ui.Muted, true), name, Ui.Label("COMMAND", Ui.Muted, true), command, inWindow, confirm } };
+                Ui.Label(L.T("NAME"), Ui.Muted, true), name, Ui.Label(L.T("COMMAND"), Ui.Muted, true), command, inWindow, confirm } };
             name.AttachedToVisualTree += delegate { name.Focus(); };
             if (await ListDialog("Add a quick command", 600, body,
                     () => QuickCommands.Add(commandsFile, name.Text, command.Text, confirm.IsChecked == true, inWindow.IsChecked == true)))
@@ -73,17 +75,17 @@ namespace Framenal
         {
             string text;
             try { LoadQuickCommands(); text = File.ReadAllText(commandsFile); } // loading first writes the default list if there isn't one
-            catch (Exception ex) { Append("Couldn't read commands.txt: " + ex.Message + "\n", Ui.ErrText); return; }
+            catch (Exception ex) { Append(L.F("Couldn't read commands.txt: {0}", ex.Message) + "\n", Ui.ErrText); return; }
             var editor = new TextBox
             {
-                Text = text, AcceptsReturn = true, TextWrapping = TextWrapping.NoWrap, Height = 460, FontFamily = Ui.Font, FontSize = Ui.MonoSize,
+                Text = text, AcceptsReturn = true, TextWrapping = TextWrapping.NoWrap, Height = 460, FontFamily = Ui.Font, FontSize = Ui.MonoSize, FlowDirection = FlowDirection.LeftToRight,
                 CornerRadius = new CornerRadius(0), BorderThickness = new Thickness(1), VerticalContentAlignment = VerticalAlignment.Top,
             };
             editor.AttachedToVisualTree += delegate { editor.Focus(); };
             if (await ListDialog("Quick commands", 900, editor, delegate
                 {
                     try { File.WriteAllText(commandsFile, editor.Text ?? ""); return null; }
-                    catch (Exception ex) { return "Couldn't save it: " + ex.Message; }
+                    catch (Exception ex) { return L.F("Couldn't save it: {0}", ex.Message); }
                 }))
                 LoadQuickCommands();
         }

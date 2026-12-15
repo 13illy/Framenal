@@ -1,0 +1,299 @@
+# Framenal - 한국어 (ko). Machine-translated: needs a review by a native speaker.
+# One line per string: English<TAB>translation. \n is a new line. {0} {1} are filled in by the app; keep them.
+# A missing or empty translation shows the English.
+Update to {0} available	{0} 업데이트 있음
+Framenal - runs commands on your Steam Frame over SSH.	Framenal: SSH로 Steam Frame에서 명령을 실행합니다.
+Type a command below and press Enter. Commands that need a real terminal (sudo, top,\ninstallers that ask questions) open in their own window by themselves.\nCtrl+Enter always uses a window, Ctrl+Shift+Enter always runs here.	아래에 명령을 입력하고 Enter를 누르세요. 실제 터미널이 필요한 명령(sudo, top,\n질문하는 설치 프로그램)은 알아서 별도 창에서 열립니다.\nCtrl+Enter는 항상 창을 쓰고, Ctrl+Shift+Enter는 항상 여기서 실행합니다.
+[stopped watching here. It may still be running on the headset; open Shell to check.]	[여기서 추적을 멈췄습니다. 헤드셋에서 아직 실행 중일 수 있으니 셸을 열어 확인하세요.]
+The headset wants a password. Click Setup (top right) to set up password-free login.	헤드셋이 비밀번호를 요구합니다. 오른쪽 위의 설정을 클릭해 비밀번호 없는 로그인을 설정하세요.
+Couldn't reach the headset. Check it's awake, on the same Wi-Fi, and Developer Mode is on.\nFramenal will reconnect by itself when the headset is back.	헤드셋에 연결할 수 없습니다. 헤드셋이 깨어 있는지, 같은 Wi-Fi에 있는지, 개발자 모드가 켜져 있는지 확인하세요.\n헤드셋이 돌아오면 Framenal이 알아서 다시 연결합니다.
+(It stopped because it needs a real terminal, so it's running again in its own window.)	(실제 터미널이 필요해서 멈췄기 때문에 별도 창에서 다시 실행 중입니다.)
+Command finished	명령 완료
+Lost the headset: it's asleep, off, or off the Wi-Fi. Framenal will reconnect when it's back.	헤드셋 연결이 끊겼습니다: 절전 중이거나 꺼져 있거나 Wi-Fi 밖에 있습니다. 돌아오면 Framenal이 다시 연결합니다.
+The headset is back: reconnected.	헤드셋이 돌아왔습니다: 다시 연결됨.
+check for updates	업데이트 확인
+checking...	확인 중...
+no reply	응답 없음
+up to date	최신 버전
+"{0}" isn't a valid headset name. Use "frame", a host name, or an IP address.	"{0}"은(는) 올바른 헤드셋 이름이 아닙니다. "frame", 호스트 이름 또는 IP 주소를 사용하세요.
+Command failed (exit {0})	명령 실패 (종료 코드 {0})
+Framenal {0}. Click to check for a newer version.	Framenal {0}. 클릭해서 새 버전을 확인하세요.
+Couldn't check for updates: {0}	업데이트를 확인할 수 없습니다: {0}
+You can also look at {0}	여기서도 볼 수 있습니다: {0}
+Framenal {0} is the latest version.	Framenal {0}이(가) 최신 버전입니다.
+Framenal {0} is out (you have {1}). Click to see what's new.	Framenal {0}이(가) 나왔습니다(현재 {1}). 클릭해서 새 기능을 확인하세요.
+Framenal {0} is available (you have {1}).	Framenal {0}을(를) 사용할 수 있습니다(현재 {1}).
+Give it a name.	이름을 지어 주세요.
+Paste or type the command.	명령을 붙여넣거나 입력하세요.
+sudo asks for your password	sudo가 비밀번호를 묻습니다
+ssh opens an interactive login	ssh는 대화형 로그인을 엽니다
+distrobox enter opens a shell	distrobox enter는 셸을 엽니다
+The SSH client (OpenSSH) isn't installed.	SSH 클라이언트(OpenSSH)가 설치되어 있지 않습니다.
+Install it with your package manager, for example:  sudo apt install openssh-client  (Debian/Ubuntu),  sudo dnf install openssh-clients  (Fedora) or  sudo pacman -S openssh  (Arch). Then click the button again.	패키지 관리자로 설치하세요. 예:  sudo apt install openssh-client  (Debian/Ubuntu),  sudo dnf install openssh-clients  (Fedora),  sudo pacman -S openssh  (Arch). 그런 다음 버튼을 다시 클릭하세요.
+OpenSSH Client isn't installed on this PC.	이 PC에 OpenSSH 클라이언트가 설치되어 있지 않습니다.
+Install it from Windows Settings > System > Optional features > View features (or Add a feature) > OpenSSH Client, then click the button again.	Windows 설정 > 시스템 > 선택적 기능 > 기능 보기(또는 기능 추가) > OpenSSH 클라이언트에서 설치한 다음 버튼을 다시 클릭하세요.
+The SSH client is installed	SSH 클라이언트가 설치되어 있습니다
+OpenSSH Client is installed	OpenSSH 클라이언트가 설치되어 있습니다
+Recreate it in a terminal with:	터미널에서 다음 명령으로 다시 만드세요:
+SSH key:	SSH 키:
+Couldn't save it: {0}	저장할 수 없습니다: {0}
+{0} asks for a password	{0}이(가) 비밀번호를 묻습니다
+{0} needs a full terminal	{0}에는 전체 터미널이 필요합니다
+scripts piped into {0} often ask questions	{0}(으)로 파이프된 스크립트는 자주 질문을 합니다
+{0} is interactive	{0}은(는) 대화형입니다
+SSH key: Framenal's key is already here ({0})	SSH 키: Framenal 키가 이미 있습니다 ({0})
+Found the key {0} but not its .pub file.	{0} 키는 있지만 .pub 파일이 없습니다.
+Couldn't create an SSH key: {0}	SSH 키를 만들 수 없습니다: {0}
+SSH key: created one for Framenal ({0})	SSH 키: Framenal용 키를 만들었습니다 ({0})
+SSH shortcut: "{0}" points at {1}	SSH 바로 가기: "{0}"이(가) {1}을(를) 가리킵니다
+Couldn't update the SSH settings: {0}	SSH 설정을 업데이트할 수 없습니다: {0}
+Unexpected reply from GitHub.	GitHub에서 예상치 못한 응답이 왔습니다.
+The latest release has no version tag.	최신 릴리스에 버전 태그가 없습니다.
+This release has no checksum, so it can't be checked. Download it from the website instead.	이 릴리스에는 체크섬이 없어 확인할 수 없습니다. 대신 웹사이트에서 다운로드하세요.
+The download didn't match the release's checksum. Try again, or download it from the website.	다운로드가 릴리스 체크섬과 일치하지 않습니다. 다시 시도하거나 웹사이트에서 다운로드하세요.
+This release has no {0} to download.	이 릴리스에는 다운로드할 {0}이(가) 없습니다.
+not checked	확인 안 됨
+CONNECT	연결
+Check the headset is reachable and the SSH key works.	헤드셋에 연결되는지, SSH 키가 작동하는지 확인합니다.
+Shell	셸
+Open a full interactive SSH session in its own window.	전체 대화형 SSH 세션을 별도 창에서 엽니다.
+Setup	설정
+Walk through connecting this PC to the headset (Developer Mode, SSH, password-free login).	이 PC를 헤드셋에 연결하는 과정을 안내합니다(개발자 모드, SSH, 비밀번호 없는 로그인).
+SSH host: 'frame' (from your SSH config), or steamos@<ip address>	SSH 호스트: 'frame'(SSH 설정에서) 또는 steamos@<IP 주소>
+HOST	호스트
+QUICK COMMANDS	빠른 명령
+Add	추가
+Add a quick command (what's in the command box is filled in).	빠른 명령을 추가합니다(명령 상자의 내용이 채워집니다).
+Edit list	목록 편집
+Edit, reorder or delete quick commands.	빠른 명령을 편집, 정렬 또는 삭제합니다.
+Enter = run (opens a window by itself when the command needs a terminal).\nCtrl+Enter = always in its own window.  Ctrl+Shift+Enter = always here.  Up/Down = history.	Enter = 실행(명령에 터미널이 필요하면 알아서 창을 엽니다).\nCtrl+Enter = 항상 별도 창.  Ctrl+Shift+Enter = 항상 여기.  위/아래 = 기록.
+RUN	실행
+Stop	중지
+Copy	복사
+Copy the selected output, or all of it if nothing is selected.	선택한 출력을 복사합니다. 선택한 것이 없으면 전부 복사합니다.
+Clear	지우기
+Language	언어
+Same as Windows	Windows와 같게
+(opens in its own window)	(별도 창에서 열림)
+No quick commands yet	아직 빠른 명령이 없습니다
+(opened in a new window)	(새 창에서 열림)
+A command is still running. Press Stop first.	아직 명령이 실행 중입니다. 먼저 중지를 누르세요.
+That isn't a valid headset name.	올바른 헤드셋 이름이 아닙니다.
+Couldn't read commands.txt: {0}	commands.txt를 읽을 수 없습니다: {0}
+Run "{0}" on the headset?	헤드셋에서 "{0}"을(를) 실행할까요?
+({0}, so this opens in its own window. Ctrl+Shift+Enter runs it here instead.)	({0}. 그래서 별도 창에서 열립니다. Ctrl+Shift+Enter를 누르면 여기서 실행합니다.)
+Couldn't start ssh: {0}	ssh를 시작할 수 없습니다: {0}
+Opening an interactive shell on {0} in a new window.	새 창에서 {0}의 대화형 셸을 여는 중입니다.
+Couldn't open a window: {0}	창을 열 수 없습니다: {0}
+Framenal setup	Framenal 설정
+Skip setup	설정 건너뛰기
+Back	뒤로
+NEXT	다음
+SETUP	설정
+Valve's guide: Steam Frame developer setup	Valve 가이드: Steam Frame 개발자 설정
+I've turned on Developer Mode and set a password	개발자 모드를 켜고 비밀번호를 설정했습니다
+NAME OR IP	이름 또는 IP
+Search	검색
+If the window said the password was wrong, check it on the headset (Developer > Set User Password) and click the button again.	창에서 비밀번호가 틀렸다고 하면 헤드셋에서 확인한 다음(개발자 > 사용자 비밀번호 설정) 버튼을 다시 클릭하세요.
+"{0}" doesn't look like a host name or IP address.	"{0}"은(는) 호스트 이름이나 IP 주소처럼 보이지 않습니다.
+Looking for {0} ...	{0} 찾는 중 ...
+Couldn't find "{0}" on the network.	네트워크에서 "{0}"을(를) 찾을 수 없습니다.
+Found {0} at {1}	{1}에서 {0} 찾음
+- checks that Windows' built-in SSH client (OpenSSH Client) is installed\n\n- creates an SSH key for this PC if it doesn't have one. The key is how the headset recognises this PC, so it doesn't ask for the password every time.\n\n- adds a shortcut called "frame" to your SSH settings (.ssh\config in your user folder), pointing at {0}. The old file is backed up first.	- Windows 내장 SSH 클라이언트(OpenSSH 클라이언트)가 설치되어 있는지 확인합니다\n\n- 이 PC에 SSH 키가 없으면 만듭니다. 헤드셋은 이 키로 PC를 알아보므로 매번 비밀번호를 묻지 않습니다.\n\n- SSH 설정(사용자 폴더의 .ssh\config)에 {0}을(를) 가리키는 "frame"이라는 바로 가기를 추가합니다. 기존 파일은 먼저 백업됩니다.
+setup-key.ps1 is missing from {0}	{0}에 setup-key.ps1이 없습니다
+Couldn't open the window: {0}	창을 열 수 없습니다: {0}
+ssh said: {0}	ssh 메시지: {0}
+Found the headset: {0}	헤드셋 찾음: {0}
+Framenal sends commands to your Steam Frame's Linux terminal over SSH, a secure remote login. This connects this PC to the headset. It takes a couple of minutes:	Framenal은 안전한 원격 로그인인 SSH로 Steam Frame의 Linux 터미널에 명령을 보냅니다. 여기서 이 PC를 헤드셋에 연결합니다. 몇 분이면 됩니다:
+  1. Turn on Developer Mode on the headset\n  2. Find the headset on your network\n  3. Set up SSH on this PC\n  4. Let this PC log in without typing a password	  1. 헤드셋에서 개발자 모드 켜기\n  2. 네트워크에서 헤드셋 찾기\n  3. 이 PC에서 SSH 설정하기\n  4. 이 PC가 비밀번호 입력 없이 로그인하게 하기
+On the headset, do this once:	헤드셋에서 한 번만 하면 됩니다:
+1. Open Steam Settings > System.\n\n2. Turn on Developer Mode. This allows SSH, adb and remote desktop.\n\n3. In the list on the left, scroll down to Developer. Near the bottom of that page, choose Set User Password.\n\n4. Pick a password and remember it. You'll type it once in a later step, and the headset asks for it when a command uses sudo.	1. Steam 설정 > 시스템을 엽니다.\n\n2. 개발자 모드를 켭니다. SSH, adb, 원격 데스크톱을 쓸 수 있게 됩니다.\n\n3. 왼쪽 목록에서 개발자까지 내려갑니다. 그 페이지 아래쪽에서 사용자 비밀번호 설정을 선택합니다.\n\n4. 비밀번호를 정하고 기억해 두세요. 나중 단계에서 한 번 입력하며, 명령이 sudo를 쓸 때 헤드셋이 물어봅니다.
+Make sure the headset is on and connected to the same Wi-Fi network as this PC. Its network name is "frame" unless you changed it in Steam Settings > System > Hostname.	헤드셋이 켜져 있고 이 PC와 같은 Wi-Fi 네트워크에 연결되어 있는지 확인하세요. Steam 설정 > 시스템 > 호스트 이름에서 바꾸지 않았다면 네트워크 이름은 "frame"입니다.
+This step:	이 단계에서는:
+Click the button below. A small window opens and asks for the headset password you set earlier. Type it and press Enter. Nothing shows while you type; that's normal.\n\nThe password goes straight to the headset: Framenal never sees or stores it. After this, the headset recognises this PC by its key.	아래 버튼을 클릭하세요. 작은 창이 열리고 앞에서 설정한 헤드셋 비밀번호를 묻습니다. 입력하고 Enter를 누르세요. 입력하는 동안 아무것도 보이지 않는 것이 정상입니다.\n\n비밀번호는 헤드셋으로 바로 전송됩니다. Framenal은 비밀번호를 보거나 저장하지 않습니다. 그 뒤로 헤드셋은 키로 이 PC를 알아봅니다.
+Using Framenal:	Framenal 사용법:
+- Type a command at the bottom and press Enter. The output appears in the big box.\n\n- Commands that need a real terminal (sudo, installers that ask questions, live programs like top) open in their own window by themselves. Ctrl+Enter forces a window; Ctrl+Shift+Enter forces running here.\n\n- If you're in another window when a long command finishes, Framenal flashes and pops up a notification. If the headset sleeps, it reconnects by itself.\n\n- Quick commands are on the right. Edit list adds your own.\n\n- Shell opens a full terminal on the headset.\n\n- Setup, in the top bar, runs this again.	- 아래에 명령을 입력하고 Enter를 누르세요. 결과는 큰 상자에 나타납니다.\n\n- 실제 터미널이 필요한 명령(sudo, 질문하는 설치 프로그램, top 같은 실시간 프로그램)은 알아서 별도 창에서 열립니다. Ctrl+Enter는 창을 강제하고, Ctrl+Shift+Enter는 여기서 실행을 강제합니다.\n\n- 긴 명령이 끝날 때 다른 창에 있으면 Framenal이 깜박이며 알림을 띄웁니다. 헤드셋이 절전에 들어가도 알아서 다시 연결합니다.\n\n- 빠른 명령은 오른쪽에 있습니다. 목록 편집으로 나만의 명령을 추가하세요.\n\n- 셸은 헤드셋에서 전체 터미널을 엽니다.\n\n- 위쪽 막대의 설정을 누르면 이 과정을 다시 실행합니다.
+Set up Framenal	Framenal 설정하기
+Turn on Developer Mode	개발자 모드 켜기
+Find the headset	헤드셋 찾기
+Set up SSH on this PC	이 PC에서 SSH 설정
+Log in without a password	비밀번호 없이 로그인
+All set	모두 완료
+Checking whether this PC can already reach the headset...	이 PC가 이미 헤드셋에 연결되는지 확인하는 중...
+Already connected: this PC can log in to the headset. You can skip setup, or go through it anyway.	이미 연결됨: 이 PC는 헤드셋에 로그인할 수 있습니다. 설정을 건너뛰거나 그래도 진행할 수 있습니다.
+Use the headset's name (like frame.local) or its IP address (like 192.168.1.50).	헤드셋 이름(예: frame.local)이나 IP 주소(예: 192.168.1.50)를 사용하세요.
+Check the headset is on, awake, and on the same Wi-Fi as this PC, then click Search. If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's list of devices.	헤드셋이 켜져 있고 깨어 있으며 이 PC와 같은 Wi-Fi에 있는지 확인한 다음 검색을 클릭하세요. 그래도 찾지 못하면 IP 주소를 입력하세요. 헤드셋의 Wi-Fi 설정이나 공유기의 기기 목록에서 볼 수 있습니다.
+The headset isn't accepting SSH connections.	헤드셋이 SSH 연결을 받지 않습니다.
+Check Developer Mode is turned on (previous step), then click Search again.	개발자 모드가 켜져 있는지 확인한 다음(이전 단계) 검색을 다시 클릭하세요.
+SSH is answering	SSH 응답함
+Working...	작업 중...
+Something went wrong. Try again.	문제가 생겼습니다. 다시 시도하세요.
+Checking whether this PC can already log in...	이 PC가 이미 로그인할 수 있는지 확인하는 중...
+Already done: this PC logs in to the headset without a password.	이미 완료: 이 PC는 비밀번호 없이 헤드셋에 로그인합니다.
+Waiting for the key window. Type the password there; it closes when you press Enter at the end.	키 창을 기다리는 중입니다. 그 창에 비밀번호를 입력하세요. 마지막에 Enter를 누르면 닫힙니다.
+Done: this PC now logs in without a password.	완료: 이제 이 PC는 비밀번호 없이 로그인합니다.
+The headset still asks for a password.	헤드셋이 아직 비밀번호를 요구합니다.
+SET UP THIS PC	이 PC 설정
+COPY KEY TO HEADSET	헤드셋에 키 복사
+START	시작
+Welcome	환영합니다
+FINISH	마침
+Developer Mode	개발자 모드
+Set up this PC	이 PC 설정
+Password-free login	비밀번호 없는 로그인
+Done	완료
+Framenal update	Framenal 업데이트
+WHAT'S NEW	새로운 기능
+No release notes.	릴리스 노트가 없습니다.
+See the release on GitHub	GitHub에서 릴리스 보기
+Later	나중에
+Skip this version	이 버전 건너뛰기
+Downloading...	다운로드 중...
+Starting the installer...	설치 프로그램 시작 중...
+Framenal {0} is available	Framenal {0}을(를) 사용할 수 있습니다
+You have {0}. Your settings and quick commands are kept.	현재 버전은 {0}입니다. 설정과 빠른 명령은 그대로 유지됩니다.
+Update failed: {0}	업데이트 실패: {0}
+UPDATE NOW	지금 업데이트
+OPEN DOWNLOAD PAGE	다운로드 페이지 열기
+SAVE	저장
+Cancel	취소
+Open it in its own terminal window (sudo, prompts, top)	별도 터미널 창에서 열기(sudo, 질문, top)
+Ask before running	실행 전에 묻기
+NAME	이름
+COMMAND	명령
+Add a quick command	빠른 명령 추가
+Quick commands	빠른 명령
+Couldn't find a terminal program to open. Install one (for example konsole, gnome-terminal or xterm), or set the TERMINAL environment variable. You can also run this in a terminal yourself:	열 수 있는 터미널 프로그램을 찾지 못했습니다. 하나를 설치하거나(예: konsole, gnome-terminal, xterm) TERMINAL 환경 변수를 설정하세요. 직접 터미널에서 실행할 수도 있습니다:
+Yes	예
+NO	아니요
+Couldn't open {0} (xdg-open isn't installed).	{0}을(를) 열 수 없습니다(xdg-open이 설치되어 있지 않음).
+Walk through connecting this computer to the headset (Developer Mode, SSH, password-free login).	이 컴퓨터를 헤드셋에 연결하는 과정을 안내합니다(개발자 모드, SSH, 비밀번호 없는 로그인).
+Same as the system	시스템과 같게
+Is the SSH client installed? Click Setup to check.	SSH 클라이언트가 설치되어 있나요? 설정을 클릭해 확인하세요.
+Check the headset is on, awake, and on the same Wi-Fi as this computer, then click Search. If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's list of devices.	헤드셋이 켜져 있고 깨어 있으며 이 컴퓨터와 같은 Wi-Fi에 있는지 확인한 다음 검색을 클릭하세요. 그래도 찾지 못하면 IP 주소를 입력하세요. 헤드셋의 Wi-Fi 설정이나 공유기의 기기 목록에서 볼 수 있습니다.
+Names ending in .local need mDNS: on most desktops that's Avahi (the avahi-daemon and nss-mdns packages).	.local로 끝나는 이름에는 mDNS가 필요합니다. 대부분의 데스크톱에서는 Avahi(avahi-daemon과 nss-mdns 패키지)입니다.
+- checks that the SSH client (OpenSSH) is installed\n\n- creates an SSH key for this computer if it doesn't have one. The key is how the headset recognises this computer, so it doesn't ask for the password every time.\n\n- adds a shortcut called "frame" to your SSH settings (~/.ssh/config), pointing at {0}. The old file is backed up first.	- SSH 클라이언트(OpenSSH)가 설치되어 있는지 확인합니다\n\n- 이 컴퓨터에 SSH 키가 없으면 만듭니다. 헤드셋은 이 키로 컴퓨터를 알아보므로 매번 비밀번호를 묻지 않습니다.\n\n- SSH 설정(~/.ssh/config)에 {0}을(를) 가리키는 "frame"이라는 바로 가기를 추가합니다. 기존 파일은 먼저 백업됩니다.
+Couldn't prepare the key window: {0}	키 창을 준비할 수 없습니다: {0}
+Framenal sends commands to your Steam Frame's Linux terminal over SSH, a secure remote login. This connects this computer to the headset. It takes a couple of minutes:	Framenal은 안전한 원격 로그인인 SSH로 Steam Frame의 Linux 터미널에 명령을 보냅니다. 여기서 이 컴퓨터를 헤드셋에 연결합니다. 몇 분이면 됩니다:
+  1. Turn on Developer Mode on the headset\n  2. Find the headset on your network\n  3. Set up SSH on this computer\n  4. Let this computer log in without typing a password	  1. 헤드셋에서 개발자 모드 켜기\n  2. 네트워크에서 헤드셋 찾기\n  3. 이 컴퓨터에서 SSH 설정하기\n  4. 이 컴퓨터가 비밀번호 입력 없이 로그인하게 하기
+Make sure the headset is on and connected to the same Wi-Fi network as this computer. Its network name is "frame" unless you changed it in Steam Settings > System > Hostname.	헤드셋이 켜져 있고 이 컴퓨터와 같은 Wi-Fi 네트워크에 연결되어 있는지 확인하세요. Steam 설정 > 시스템 > 호스트 이름에서 바꾸지 않았다면 네트워크 이름은 "frame"입니다.
+Click the button below. A terminal window opens and asks for the headset password you set earlier. Type it and press Enter. Nothing shows while you type; that's normal.\n\nThe password goes straight to the headset: Framenal never sees or stores it. After this, the headset recognises this computer by its key.	아래 버튼을 클릭하세요. 터미널 창이 열리고 앞에서 설정한 헤드셋 비밀번호를 묻습니다. 입력하고 Enter를 누르세요. 입력하는 동안 아무것도 보이지 않는 것이 정상입니다.\n\n비밀번호는 헤드셋으로 바로 전송됩니다. Framenal은 비밀번호를 보거나 저장하지 않습니다. 그 뒤로 헤드셋은 키로 이 컴퓨터를 알아봅니다.
+- Type a command at the bottom and press Enter. The output appears in the big box.\n\n- Commands that need a real terminal (sudo, installers that ask questions, live programs like top) open in their own window by themselves. Ctrl+Enter forces a window; Ctrl+Shift+Enter forces running here.\n\n- If you're in another window when a long command finishes, Framenal pops up a notification. If the headset sleeps, it reconnects by itself.\n\n- Quick commands are on the right. Edit list adds your own.\n\n- Shell opens a full terminal on the headset.\n\n- Setup, in the top bar, runs this again.	- 아래에 명령을 입력하고 Enter를 누르세요. 결과는 큰 상자에 나타납니다.\n\n- 실제 터미널이 필요한 명령(sudo, 질문하는 설치 프로그램, top 같은 실시간 프로그램)은 알아서 별도 창에서 열립니다. Ctrl+Enter는 창을 강제하고, Ctrl+Shift+Enter는 여기서 실행을 강제합니다.\n\n- 긴 명령이 끝날 때 다른 창에 있으면 Framenal이 알림을 띄웁니다. 헤드셋이 절전에 들어가도 알아서 다시 연결합니다.\n\n- 빠른 명령은 오른쪽에 있습니다. 목록 편집으로 나만의 명령을 추가하세요.\n\n- 셸은 헤드셋에서 전체 터미널을 엽니다.\n\n- 위쪽 막대의 설정을 누르면 이 과정을 다시 실행합니다.
+Set up SSH on this computer	이 컴퓨터에서 SSH 설정
+Checking whether this computer can already reach the headset...	이 컴퓨터가 이미 헤드셋에 연결되는지 확인하는 중...
+Already connected: this computer can log in to the headset. You can skip setup, or go through it anyway.	이미 연결됨: 이 컴퓨터는 헤드셋에 로그인할 수 있습니다. 설정을 건너뛰거나 그래도 진행할 수 있습니다.
+Checking whether this computer can already log in...	이 컴퓨터가 이미 로그인할 수 있는지 확인하는 중...
+Already done: this computer logs in to the headset without a password.	이미 완료: 이 컴퓨터는 비밀번호 없이 헤드셋에 로그인합니다.
+ssh-copy-id isn't installed.	ssh-copy-id가 설치되어 있지 않습니다.
+It comes with the SSH client: install openssh-client (Debian/Ubuntu), openssh-clients (Fedora) or openssh (Arch), then click the button again.	SSH 클라이언트에 포함되어 있습니다. openssh-client(Debian/Ubuntu), openssh-clients(Fedora) 또는 openssh(Arch)를 설치한 다음 버튼을 다시 클릭하세요.
+Waiting for the key window. Type the password there; press Enter at the end to close it.	키 창을 기다리는 중입니다. 그 창에 비밀번호를 입력하고 마지막에 Enter를 눌러 닫으세요.
+Done: this computer now logs in without a password.	완료: 이제 이 컴퓨터는 비밀번호 없이 로그인합니다.
+The key window didn't finish.	키 창이 끝나지 않았습니다.
+Click the button to try again.	버튼을 클릭해 다시 시도하세요.
+SET UP THIS COMPUTER	이 컴퓨터 설정
+Set up this computer	이 컴퓨터 설정
+Open it again from your app menu.	앱 메뉴에서 다시 여세요.
+To update, run in a terminal:	업데이트하려면 터미널에서 실행하세요:
+Installing...	설치 중...
+Updated, but couldn't restart Framenal: {0}	업데이트했지만 Framenal을 다시 시작할 수 없습니다: {0}
+connected	연결됨
+needs key setup	키 설정 필요
+can't connect	연결 불가
+offline (asleep?)	오프라인(절전 중?)
+reconnecting...	다시 연결 중...
+Who / uptime	사용자 / 가동 시간
+Battery	배터리
+Temperatures	온도
+Disk space	디스크 공간
+Memory	메모리
+Top CPU processes	CPU 사용량 상위 프로세스
+Network addresses	네트워크 주소
+SteamOS version	SteamOS 버전
+Recent system log	최근 시스템 로그
+Live process monitor	실시간 프로세스 모니터
+Reboot headset	헤드셋 다시 시작
+Paste	붙여넣기
+Select all	모두 선택
++ Add another headset	+ 다른 헤드셋 추가
+Forget this headset	이 헤드셋 지우기
+Headset IP address, e.g. 192.168.1.50	헤드셋 IP 주소, 예: 192.168.1.50
+Name, e.g. Restart Steam	이름, 예: Steam 다시 시작
+Command (hold to paste)	명령(길게 눌러 붙여넣기)
+Privacy	개인정보
+Scroll wheel and keys	휠과 키
+Show passwords	비밀번호 표시
+Show secrets	비밀 정보 표시
+Show IP addresses	IP 주소 표시
+History counter	기록 카운터
+Wheel buzz	휠 진동
+Key buzz	키 진동
+Off: prompts like sudo's Password: show dots, and password=… in a line shows ███.	끄면: sudo의 Password: 같은 입력은 점으로 보이고, 줄 안의 password=…는 ███로 보입니다.
+Off: tokens and keys in a line (token=…, api_key=…) show as ███. Copy still gives the real text.	끄면: 줄 안의 토큰과 키(token=…, api_key=…)가 ███로 보입니다. 복사하면 실제 텍스트가 복사됩니다.
+Off: IP addresses show as ███, in the typing box and the address box. Handy for screen recording.	끄면: IP 주소가 입력 상자와 주소 상자에서 ███로 보입니다. 화면 녹화할 때 편합니다.
+Shows where you are, like 3/12, on the wheel.	휠에 현재 위치를 3/12처럼 표시합니다.
+A light tick for each step of the wheel.	휠을 한 칸 돌릴 때마다 가볍게 진동합니다.
+A light tap when you press Esc, Tab, Ctrl, Stop or Enter.	Esc, Tab, Ctrl, 중지, Enter를 누르면 가볍게 진동합니다.
+not connected	연결 안 됨
+Update	업데이트
+[the shell closed. Tap Connect to open a new one.]	[셸이 닫혔습니다. 연결을 눌러 새로 여세요.]
+Name	이름
+Command	명령
+Commands	명령
+Swipe in from the right for quick commands.	오른쪽에서 밀어서 빠른 명령을 여세요.
+Settings	설정
+Same as phone	휴대폰과 같게
+Check the headset is awake, on the same Wi-Fi, and Developer Mode is on.	헤드셋이 깨어 있는지, 같은 Wi-Fi에 있는지, 개발자 모드가 켜져 있는지 확인하세요.
+Framenal {0} - a shell on your Steam Frame over SSH.	Framenal {0}: SSH로 Steam Frame에 접속하는 셸.
+Framenal for Android {0} is out. Tap Update to download it.	Android용 Framenal {0}이(가) 나왔습니다. 업데이트를 눌러 다운로드하세요.
+Couldn't read the quick commands: {0}	빠른 명령을 읽을 수 없습니다: {0}
+Tap again: {0}	한 번 더 누르세요: {0}
+Couldn't save the quick commands: {0}	빠른 명령을 저장할 수 없습니다: {0}
+Framenal for Android {0}	Android용 Framenal {0}
+Couldn't open a shell: {0}	셸을 열 수 없습니다: {0}
+Shell open on {0}	{0}에서 셸 열림
+Copy screen	화면 복사
+Type here (sent as you type)	여기에 입력(입력하는 대로 전송)
+Ctrl: tap it, then a letter, for Ctrl+that letter (Ctrl+D ends the shell)	Ctrl: 누른 다음 글자를 누르면 Ctrl+그 글자(Ctrl+D는 셸 종료)
+Esc: the Escape key (leaves menus, vim's insert mode)	Esc: Escape 키(메뉴, vim 입력 모드에서 나가기)
+Tab: finishes the name you're typing	Tab: 입력 중인 이름을 자동 완성
+Stop: sends Ctrl+C, which cancels the command that's running	중지: Ctrl+C를 보내 실행 중인 명령을 취소
+Enter: sends the line	Enter: 줄을 전송
+Type a line, Enter sends it	한 줄 입력, Enter로 전송
+Stop sends Ctrl+C to the headset. It cancels the command that's running now (a download, a loop, an install). The shell stays connected.	중지는 헤드셋에 Ctrl+C를 보냅니다. 지금 실행 중인 명령(다운로드, 반복, 설치)을 취소합니다. 셸 연결은 유지됩니다.
+STOP IT	중지하기
+Name or IP address	이름 또는 IP 주소
+Headset password	헤드셋 비밀번호
+Check the headset is awake and on the same Wi-Fi, then tap Search. If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's list of devices.	헤드셋이 깨어 있고 같은 Wi-Fi에 있는지 확인한 다음 검색을 누르세요. 그래도 찾지 못하면 IP 주소를 입력하세요. 헤드셋의 Wi-Fi 설정이나 공유기의 기기 목록에서 볼 수 있습니다.
+Check Developer Mode is on (previous step), then tap Search again.	개발자 모드가 켜져 있는지 확인한 다음(이전 단계) 검색을 다시 누르세요.
+Already paired: this phone logs in to the headset without a password.	이미 페어링됨: 이 휴대폰은 비밀번호 없이 헤드셋에 로그인합니다.
+Pairing...	페어링 중...
+Done: this phone now logs in without a password.	완료: 이제 이 휴대폰은 비밀번호 없이 로그인합니다.
+The headset said the password is wrong. Check it on the headset (Developer > Set User Password) and try again.	헤드셋이 비밀번호가 틀렸다고 합니다. 헤드셋에서 확인한 다음(개발자 > 사용자 비밀번호 설정) 다시 시도하세요.
+PAIR	페어링
+{0} setup	{0} 설정
+Step {0} of {1}: {2}	{1}단계 중 {0}단계: {2}
+All set. This phone logs in to the headset at {0} without a password.\n\nTap a quick command or type your own. You can run setup again from the Setup button.	모두 완료. 이 휴대폰은 {0}의 헤드셋에 비밀번호 없이 로그인합니다.\n\n빠른 명령을 누르거나 직접 입력하세요. 설정 버튼으로 설정을 다시 실행할 수 있습니다.
+"{0}" doesn't look like a host name or IP address, like frame.local or 192.168.1.50.	"{0}"은(는) frame.local이나 192.168.1.50 같은 호스트 이름 또는 IP 주소처럼 보이지 않습니다.
+Found {0}. SSH is answering.	{0} 찾음. SSH 응답함.
+Found {0} headsets. Tap the one to set up:	헤드셋 {0}대를 찾았습니다. 설정할 헤드셋을 누르세요:
+Setting up {0} at {1}.	{1}의 {0} 설정 중.
+Found {0}, but it isn't accepting SSH connections.	{0}을(를) 찾았지만 SSH 연결을 받지 않습니다.
+the headset at {0}	{0}의 헤드셋
+{0} at {1}	{1}의 {0}
+That didn't work: {0}	안 됐습니다: {0}
+Framenal sends commands to your Steam Frame's Linux terminal over SSH, a secure remote login. This connects this phone to the headset. It takes a couple of minutes:	Framenal은 안전한 원격 로그인인 SSH로 Steam Frame의 Linux 터미널에 명령을 보냅니다. 여기서 이 휴대폰을 헤드셋에 연결합니다. 몇 분이면 됩니다:
+1. Turn on Developer Mode on the headset\n2. Find the headset on your Wi-Fi\n3. Pair this phone with the headset password	1. 헤드셋에서 개발자 모드 켜기\n2. Wi-Fi에서 헤드셋 찾기\n3. 헤드셋 비밀번호로 이 휴대폰 페어링하기
+1. Open Steam Settings (the cog) > System.\n\n2. Turn on Enable Developer Mode. This allows SSH, adb and remote desktop.	1. Steam 설정(톱니바퀴) > 시스템을 엽니다.\n\n2. 개발자 모드 사용을 켭니다. SSH, adb, 원격 데스크톱을 쓸 수 있게 됩니다.
+3. In the list on the left, scroll down to Developer. On that page, choose Set User Password.\n\n4. Pick a password and remember it. You'll type it once in a later step.	3. 왼쪽 목록에서 개발자까지 내려갑니다. 그 페이지에서 사용자 비밀번호 설정을 선택합니다.\n\n4. 비밀번호를 정하고 기억해 두세요. 나중 단계에서 한 번 입력합니다.
+Show me how (Valve's guide, with pictures)	방법 보기(Valve 가이드, 그림 포함)
+Make sure the headset is on and on the same Wi-Fi as this phone. Its network name is "frame" unless you changed it in Steam Settings > System > Hostname.	헤드셋이 켜져 있고 이 휴대폰과 같은 Wi-Fi에 있는지 확인하세요. Steam 설정 > 시스템 > 호스트 이름에서 바꾸지 않았다면 네트워크 이름은 "frame"입니다.
+Checking whether this phone can already log in...	이 휴대폰이 이미 로그인할 수 있는지 확인하는 중...
+Type the headset password you set in step 2 and tap Pair. It's used once to add this phone's own key to the headset, and it's never stored. After that, the phone logs in with the key.	2단계에서 설정한 헤드셋 비밀번호를 입력하고 페어링을 누르세요. 이 휴대폰 고유의 키를 헤드셋에 추가하는 데 한 번만 쓰이며 저장되지 않습니다. 그다음부터 휴대폰은 키로 로그인합니다.
+Close	닫기
+Pair this phone	이 휴대폰 페어링
+The headset's identity changed since last time. If you reset or replaced it, delete {0} from {1} (or clear the app's data) and connect again.	헤드셋 식별 정보가 지난번과 다릅니다. 초기화하거나 교체했다면 {1}에서 {0}을(를) 지우고(또는 앱 데이터를 지우고) 다시 연결하세요.
+Couldn't add the key on the headset: {0}	헤드셋에 키를 추가할 수 없습니다: {0}
+While the shell on the headset is open	헤드셋의 셸이 열려 있는 동안
+connecting...	연결 중...
+needs pairing	페어링 필요
+Save	저장

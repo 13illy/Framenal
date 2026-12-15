@@ -31,7 +31,8 @@ namespace Framenal
         public SetupWizard(string appDir)
         {
             this.appDir = appDir;
-            Text = "Framenal setup";
+            Text = L.T("Framenal setup");
+            if (L.Rtl) { RightToLeft = RightToLeft.Yes; RightToLeftLayout = true; }
             ClientSize = new Size(900, 580);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
@@ -50,12 +51,12 @@ namespace Framenal
             {
                 using (var p = new Pen(Theme.Line)) e.Graphics.DrawLine(p, 0, 0, nav.Width, 0);
             };
-            skipBtn = new FlatButton("Skip setup", false);
+            skipBtn = new FlatButton(L.T("Skip setup"), false);
             skipBtn.Click += delegate { MarkDone = true; DialogResult = DialogResult.Cancel; Close(); };
-            backBtn = new FlatButton("Back", false);
+            backBtn = new FlatButton(L.T("Back"), false);
             backBtn.Width = 100;
             backBtn.Click += delegate { if (step > 0) ShowStep(step - 1); };
-            nextBtn = new FlatButton("NEXT", true);
+            nextBtn = new FlatButton(L.T("NEXT"), true);
             nextBtn.Width = 120;
             nextBtn.Click += delegate { Next(); };
             nav.Controls.Add(skipBtn);
@@ -94,7 +95,7 @@ namespace Framenal
         {
             var g = e.Graphics;
             using (var p = new Pen(Theme.Line)) g.DrawLine(p, stepsPanel.Width - 1, 0, stepsPanel.Width - 1, stepsPanel.Height);
-            TextRenderer.DrawText(g, "SETUP", Theme.Ui, new Rectangle(24, 0, 180, 52), Theme.Muted,
+            TextRenderer.DrawText(g, L.T("SETUP"), Theme.Ui, new Rectangle(24, 0, 180, 52), Theme.Muted,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
             using (var p = new Pen(Theme.LineAccent)) g.DrawLine(p, 0, 51, stepsPanel.Width - 2, 51);
             for (int i = 0; i < StepNames.Length; i++)
@@ -105,15 +106,15 @@ namespace Framenal
                 if (done) { using (var b = new SolidBrush(Theme.Green)) g.FillRectangle(b, sq); }
                 else if (current) { using (var b = new SolidBrush(Theme.Amber)) g.FillRectangle(b, sq); }
                 else { using (var p = new Pen(Theme.Line)) g.DrawRectangle(p, sq); }
-                TextRenderer.DrawText(g, StepNames[i], current ? Theme.UiBold : Theme.Ui, new Rectangle(46, y, 170, 24),
-                    current ? Theme.Text : done ? Theme.Muted : Theme.Dim, TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
+                TextRenderer.DrawText(g, L.T(StepNames[i]), current ? Theme.UiBold : Theme.Ui, new Rectangle(46, y, 170, 24),
+                    current ? Theme.Text : done ? Theme.Muted : Theme.Dim, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
             }
         }
 
         void UpdateNav()
         {
             int last = StepNames.Length - 1;
-            nextBtn.Text = step == 0 ? "START" : step == last ? "FINISH" : "NEXT";
+            nextBtn.Text = L.T(step == 0 ? "START" : step == last ? "FINISH" : "NEXT");
             backBtn.Visible = step > 0 && step < last;
             skipBtn.Visible = step < last;
             nextBtn.Enabled = step == 0 || step == last ||
@@ -153,13 +154,13 @@ namespace Framenal
             stepsPanel.Invalidate();
         }
 
-        // ---------- content helpers ----------
+        // ---------- content helpers (they translate their text with L.T) ----------
 
         void Heading(string text)
         {
             content.Controls.Add(new Label
             {
-                Text = text,
+                Text = L.T(text),
                 AutoSize = true,
                 Font = new Font("Consolas", 14f, FontStyle.Bold),
                 ForeColor = Theme.Text,
@@ -173,7 +174,7 @@ namespace Framenal
         {
             var l = new Label
             {
-                Text = text,
+                Text = L.T(text),
                 AutoSize = true,
                 MaximumSize = new Size(TextW, 0),
                 ForeColor = color,
@@ -196,13 +197,13 @@ namespace Framenal
             string prefix = kind == "ok" ? "ok    " : kind == "fail" ? "FAIL  " : kind == "wait" ? "...   " : "";
             l.ForeColor = kind == "ok" ? Theme.Green : kind == "fail" ? Theme.Red : kind == "wait" ? Theme.Amber : Theme.Muted;
             l.Margin = kind == "info" ? new Padding(0, 10, 0, 3) : new Padding(0, 3, 0, 3);
-            l.Text = prefix + text;
+            l.Text = prefix + L.T(text);
             l.Visible = true;
         }
 
         FlatButton AddButton(string text, bool primary)
         {
-            var b = new FlatButton(text, primary);
+            var b = new FlatButton(L.T(text), primary);
             b.Margin = new Padding(0, 8, 0, 12);
             content.Controls.Add(b);
             return b;
@@ -251,7 +252,7 @@ namespace Framenal
                  Theme.Text, 14);
             var link = new LinkLabel
             {
-                Text = "Valve's guide: Steam Frame developer setup",
+                Text = L.T("Valve's guide: Steam Frame developer setup"),
                 AutoSize = true,
                 LinkColor = Theme.Amber,
                 ActiveLinkColor = Theme.AmberHover,
@@ -267,7 +268,7 @@ namespace Framenal
 
             var cb = new CheckBox
             {
-                Text = "I've turned on Developer Mode and set a password",
+                Text = L.T("I've turned on Developer Mode and set a password"),
                 AutoSize = true,
                 Font = Theme.UiBold,
                 ForeColor = Theme.Text,
@@ -288,7 +289,7 @@ namespace Framenal
                  "Its network name is \"frame\" unless you changed it in Steam Settings > System > Hostname.", Theme.Text, 12);
 
             var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, 4, 0, 12) };
-            var lbl = new Label { Text = "NAME OR IP", AutoSize = true, ForeColor = Theme.Muted, Font = Theme.UiBold, Margin = new Padding(0, 8, 10, 0) };
+            var lbl = new Label { Text = L.T("NAME OR IP"), AutoSize = true, ForeColor = Theme.Muted, Font = Theme.UiBold, Margin = new Padding(0, 8, 10, 0) };
             hostInputBox = new TextBox { Text = hostName };
             var input = MainForm.MakeInput(hostInputBox, Theme.Ui);
             input.Size = new Size(230, 32);
@@ -297,7 +298,7 @@ namespace Framenal
             {
                 if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; Search(); }
             };
-            var search = new FlatButton("Search", false);
+            var search = new FlatButton(L.T("Search"), false);
             search.Margin = new Padding(0);
             search.Click += delegate { Search(); };
             row.Controls.Add(lbl);
@@ -320,7 +321,7 @@ namespace Framenal
             if (!Ssh.IsSafeHost(input) || input.Contains("@"))
             {
                 searchSeq++;
-                Set(findStatus1, "fail", "\"" + input + "\" doesn't look like a host name or IP address.");
+                Set(findStatus1, "fail", L.F("\"{0}\" doesn't look like a host name or IP address.", input));
                 findStatus2.Visible = false;
                 Set(findHint, "info", "Use the headset's name (like frame.local) or its IP address (like 192.168.1.50).");
                 return;
@@ -330,7 +331,7 @@ namespace Framenal
             found = false;
             UpdateNav();
             int seq = ++searchSeq;
-            Set(findStatus1, "wait", "Looking for " + input + " ...");
+            Set(findStatus1, "wait", L.F("Looking for {0} ...", input));
             findStatus2.Visible = false;
             findHint.Visible = false;
 
@@ -343,7 +344,7 @@ namespace Framenal
                 if (all != null && all.Count > 1)
                 {
                     // More than one Frame on this network: pick the one to set up.
-                    Set(findStatus1, "ok", "Found " + all.Count + " headsets. Click the one to set up:");
+                    Set(findStatus1, "ok", L.F("Found {0} headsets. Click the one to set up:", all.Count));
                     foreach (var f in all)
                     {
                         var r = f;
@@ -353,7 +354,7 @@ namespace Framenal
                         {
                             foreach (var other in picks) other.Primary = other == b;
                             foreach (var other in picks) other.Invalidate();
-                            Set(findStatus2, "ok", "Setting up " + r.Name + " (SSH is answering)");
+                            Set(findStatus2, "ok", L.F("Setting up {0} (SSH is answering)", r.Name));
                             hostName = r.Name;
                             found = true;
                             UpdateNav();
@@ -377,12 +378,12 @@ namespace Framenal
                 if (seq != searchSeq) return;
                 if (r == null || r.Ip == null)
                 {
-                    Set(findStatus1, "fail", "Couldn't find \"" + input + "\" on the network.");
+                    Set(findStatus1, "fail", L.F("Couldn't find \"{0}\" on the network.", input));
                     Set(findHint, "info", "Check the headset is on, awake, and on the same Wi-Fi as this PC, then click Search. " +
                         "If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's list of devices.");
                     return;
                 }
-                Set(findStatus1, "ok", "Found " + r.Name + " at " + r.Ip);
+                Set(findStatus1, "ok", L.F("Found {0} at {1}", r.Name, r.Ip));
                 if (!r.PortOpen)
                 {
                     Set(findStatus2, "fail", "The headset isn't accepting SSH connections.");
@@ -400,11 +401,10 @@ namespace Framenal
         {
             Heading("Set up SSH on this PC");
             Para("This step:", Theme.Text, 6);
-            Para("- checks that Windows' built-in SSH client (OpenSSH Client) is installed\n\n" +
+            Para(L.F("- checks that Windows' built-in SSH client (OpenSSH Client) is installed\n\n" +
                  "- creates an SSH key for this PC if it doesn't have one. The key is how the headset recognises this PC, " +
                  "so it doesn't ask for the password every time.\n\n" +
-                 "- adds a shortcut called \"frame\" to your SSH settings (.ssh\\config in your user folder), pointing at steamos@" +
-                 hostName + ". The old file is backed up first.", Theme.Muted, 14);
+                 "- adds a shortcut called \"frame\" to your SSH settings (.ssh\\config in your user folder), pointing at {0}. The old file is backed up first.", "steamos@" + hostName), Theme.Muted, 14);
             var go = AddButton("SET UP THIS PC", true);
             var s1 = Status();
             var s2 = Status();
@@ -471,7 +471,7 @@ namespace Framenal
             go.Click += delegate
             {
                 string script = Path.Combine(appDir, "setup-key.ps1");
-                if (!File.Exists(script)) { Set(result, "fail", "setup-key.ps1 is missing from " + appDir); return; }
+                if (!File.Exists(script)) { Set(result, "fail", L.F("setup-key.ps1 is missing from {0}", appDir)); return; }
                 Process p;
                 try
                 {
@@ -480,7 +480,7 @@ namespace Framenal
                     psi.UseShellExecute = true;
                     p = Process.Start(psi);
                 }
-                catch (Exception ex) { Set(result, "fail", "Couldn't open the window: " + ex.Message); return; }
+                catch (Exception ex) { Set(result, "fail", L.F("Couldn't open the window: {0}", ex.Message)); return; }
 
                 go.Enabled = false;
                 hint.Visible = false;
@@ -504,8 +504,8 @@ namespace Framenal
                     else
                     {
                         Set(result, "fail", "The headset still asks for a password.");
-                        Set(hint, "info", "If the window said the password was wrong, check it on the headset (Developer > Set User Password) and click the button again." +
-                            (failure.Length > 0 ? "\n\nssh said: " + failure : ""));
+                        Set(hint, "info", L.T("If the window said the password was wrong, check it on the headset (Developer > Set User Password) and click the button again.") +
+                            (failure.Length > 0 ? "\n\n" + L.F("ssh said: {0}", failure) : ""));
                     }
                 });
             };
@@ -515,7 +515,7 @@ namespace Framenal
         {
             Heading("All set");
             Set(Status(), "ok", "Developer Mode is on");
-            Set(Status(), "ok", "Found the headset: " + hostName);
+            Set(Status(), "ok", L.F("Found the headset: {0}", hostName));
             Set(Status(), "ok", "SSH is set up on this PC");
             Set(Status(), "ok", "This PC logs in without a password");
             content.Controls.Add(new Label { AutoSize = true, Height = 1, Margin = new Padding(0, 10, 0, 0) });

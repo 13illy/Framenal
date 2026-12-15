@@ -46,7 +46,7 @@ namespace Framenal
         TextBox hostBox;
         Image logo;
         int statusX, hostLabelX;
-        string statusText = "not checked";
+        string statusText;
         Color statusColor = Theme.Dim;
 
         // Body
@@ -80,6 +80,9 @@ namespace Framenal
             appDir = AppDomain.CurrentDomain.BaseDirectory;
             commandsFile = Path.Combine(appDir, "commands.txt");
             settingsFile = Path.Combine(appDir, "settings.txt");
+            settings = Settings.Load(settingsFile);
+            L.Use(settings.Language, null);
+            statusText = L.T("not checked");
             headsetsFile = Path.Combine(appDir, "headsets.txt");
 
             Text = "Framenal";
@@ -90,6 +93,7 @@ namespace Framenal
             BackColor = Theme.Bg;
             ForeColor = Theme.Text;
             Font = Theme.Ui;
+            if (L.Rtl) { RightToLeft = RightToLeft.Yes; RightToLeftLayout = true; }
             Theme.DarkTitleBar(this);
             LoadImages();
             SetUpTooltips();
@@ -105,11 +109,10 @@ namespace Framenal
             Controls.Add(bottom);
             Controls.Add(header);
 
-            settings = Settings.Load(settingsFile);
             hostBox.Text = settings.Host;
             MaskHost();
             pickBtn.Visible = Headsets.Load(headsetsFile).Count > 0;
-            privacyBtn.Text = settings.HideIps || settings.HideSecrets ? "Hidden" : "Hide";
+            privacyBtn.Text = settings.HideIps || settings.HideSecrets ? L.T("Hidden") : L.T("Hide");
             LoadQuickCommands();
 
             flushTimer = new System.Windows.Forms.Timer();
@@ -176,26 +179,27 @@ namespace Framenal
             header.Paint += Header_Paint;
             header.Resize += delegate { LayoutHeader(); };
 
-            connectBtn = new FlatButton("CONNECT", true);
+            connectBtn = new FlatButton(L.T("CONNECT"), true);
             connectBtn.Click += delegate { TestConnection(); };
-            tips.SetToolTip(connectBtn, "Check the headset is reachable and the SSH key works.");
+            tips.SetToolTip(connectBtn, L.T("Check the headset is reachable and the SSH key works."));
 
-            shellBtn = new FlatButton("Shell", false);
+            shellBtn = new FlatButton(L.T("Shell"), false);
             shellBtn.Click += delegate { OpenShell(); };
-            tips.SetToolTip(shellBtn, "Open a full interactive SSH session in its own window.");
+            tips.SetToolTip(shellBtn, L.T("Open a full interactive SSH session in its own window."));
 
-            setupBtn = new FlatButton("Setup", false);
+            setupBtn = new FlatButton(L.T("Setup"), false);
             setupBtn.Click += delegate { OpenSetup(); };
-            tips.SetToolTip(setupBtn, "Walk through connecting this PC to the headset (Developer Mode, SSH, password-free login).");
+            tips.SetToolTip(setupBtn, L.T("Walk through connecting this PC to the headset (Developer Mode, SSH, password-free login)."));
 
             hostBox = new TextBox();
+            hostBox.RightToLeft = RightToLeft.No;
             hostInput = MakeInput(hostBox, Theme.Ui);
-            tips.SetToolTip(hostBox, "SSH host: 'frame' (from your SSH config), or steamos@<ip address>");
+            tips.SetToolTip(hostBox, L.T("SSH host: 'frame' (from your SSH config), or steamos@<ip address>"));
             hostBox.TextChanged += delegate { MaskHost(); };
 
             pickBtn = new FlatButton("\u25BE", false);
             pickBtn.Click += delegate { PickHeadset(); };
-            tips.SetToolTip(pickBtn, "Your headsets: switch to another Frame, add one, or forget one.");
+            tips.SetToolTip(pickBtn, L.T("Your headsets: switch to another Frame, add one, or forget one."));
             header.Controls.Add(pickBtn);
 
             header.Controls.Add(connectBtn);
@@ -218,7 +222,7 @@ namespace Framenal
             pickBtn.Size = new Size(32, 32);
             pickBtn.Location = new Point(shellBtn.Left - 14 - pickBtn.Width, by);
             hostInput.Location = new Point((pickBtn.Visible ? pickBtn.Left - 4 : shellBtn.Left - 14) - hostInput.Width, by);
-            hostLabelX = hostInput.Left - 6 - TextRenderer.MeasureText("HOST", Theme.UiBold).Width;
+            hostLabelX = hostInput.Left - 6 - TextRenderer.MeasureText(L.T("HOST"), Theme.UiBold).Width;
             header.Invalidate();
         }
 
@@ -239,7 +243,7 @@ namespace Framenal
             int detailX = connectBtn.Right + 12;
             int detailW = Math.Max(0, hostLabelX - 12 - detailX);
             TextRenderer.DrawText(g, statusText, Theme.Ui, new Rectangle(detailX, 0, detailW, h), Theme.Muted, vc | TextFormatFlags.EndEllipsis);
-            TextRenderer.DrawText(g, "HOST", Theme.UiBold, new Rectangle(hostLabelX, 0, 60, h), Theme.Muted, vc);
+            TextRenderer.DrawText(g, L.T("HOST"), Theme.UiBold, new Rectangle(hostLabelX, 0, hostInput.Left - hostLabelX, h), Theme.Muted, vc);
             using (var p = new Pen(Theme.Line)) g.DrawLine(p, 0, h - 1, header.Width, h - 1);
         }
 
@@ -265,6 +269,7 @@ namespace Framenal
             output.BorderStyle = BorderStyle.None;
             output.Font = Theme.Mono;
             output.WordWrap = false;
+            output.RightToLeft = RightToLeft.No; // commands and their output stay left to right
             output.DetectUrls = false;
             Theme.DarkScrollbars(output);
             holder.Controls.Add(output);
@@ -286,7 +291,7 @@ namespace Framenal
             title.Height = 40;
             title.Paint += delegate(object s, PaintEventArgs e)
             {
-                TextRenderer.DrawText(e.Graphics, "QUICK COMMANDS", Theme.Ui, new Rectangle(16, 0, title.Width, title.Height),
+                TextRenderer.DrawText(e.Graphics, L.T("QUICK COMMANDS"), Theme.Ui, new Rectangle(16, 0, title.Width, title.Height),
                     Theme.Muted, TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
                 using (var p = new Pen(Theme.LineAccent)) e.Graphics.DrawLine(p, 1, title.Height - 1, title.Width, title.Height - 1);
                 using (var p = new Pen(Theme.Line)) e.Graphics.DrawLine(p, 0, 0, 0, title.Height);
@@ -302,20 +307,23 @@ namespace Framenal
 
             var foot = new BufferedPanel();
             foot.Dock = DockStyle.Bottom;
-            foot.Height = 80;
-            var add = new FlatButton("Add", false);
+            foot.Height = 104;
+            var add = new FlatButton(L.T("Add"), false);
             add.Location = new Point(16, 10);
             add.Click += delegate { AddQuickCommand(); };
-            tips.SetToolTip(add, "Add a quick command (what's in the command box is filled in).");
-            var edit = new FlatButton("Edit list", false);
+            tips.SetToolTip(add, L.T("Add a quick command (what's in the command box is filled in)."));
+            var edit = new FlatButton(L.T("Edit list"), false);
             edit.Location = new Point(add.Right + 8, 10);
             edit.Click += delegate { EditQuickCommands(); };
-            tips.SetToolTip(edit, "Edit, reorder or delete quick commands.\n" + commandsFile);
+            tips.SetToolTip(edit, L.T("Edit, reorder or delete quick commands.") + "\n" + commandsFile);
             foot.Controls.Add(add);
             foot.Controls.Add(edit);
             var ver = BuildVersionLink();
             ver.Location = new Point(16, 50);
             foot.Controls.Add(ver);
+            var lang = BuildLanguageLink();
+            lang.Location = new Point(16, 74);
+            foot.Controls.Add(lang);
             foot.Paint += delegate(object s, PaintEventArgs e)
             {
                 using (var p = new Pen(Theme.Line)) e.Graphics.DrawLine(p, 0, 0, 0, foot.Height);
@@ -343,23 +351,24 @@ namespace Framenal
 
             cmdBox = new TextBox();
             cmdBox.KeyDown += CmdBox_KeyDown;
+            cmdBox.RightToLeft = RightToLeft.No;
             cmdInput = MakeInput(cmdBox, new Font("Consolas", 11f));
-            tips.SetToolTip(cmdBox, "Enter = run (opens a window by itself when the command needs a terminal).\n" +
-                "Ctrl+Enter = always in its own window.  Ctrl+Shift+Enter = always here.  Up/Down = history.");
+            tips.SetToolTip(cmdBox, L.T("Enter = run (opens a window by itself when the command needs a terminal).\n" +
+                "Ctrl+Enter = always in its own window.  Ctrl+Shift+Enter = always here.  Up/Down = history."));
 
-            runBtn = new FlatButton("RUN", true);
+            runBtn = new FlatButton(L.T("RUN"), true);
             runBtn.Click += delegate { RunTyped(false, false); };
-            stopBtn = new FlatButton("Stop", false);
+            stopBtn = new FlatButton(L.T("Stop"), false);
             stopBtn.Click += delegate { if (run != null) run.Stop(); };
             stopBtn.Enabled = false;
-            copyBtn = new FlatButton("Copy", false);
+            copyBtn = new FlatButton(L.T("Copy"), false);
             copyBtn.Click += delegate { CopyOutput(); };
-            tips.SetToolTip(copyBtn, "Copy the selected output, or all of it if nothing is selected.");
-            clearBtn = new FlatButton("Clear", false);
+            tips.SetToolTip(copyBtn, L.T("Copy the selected output, or all of it if nothing is selected."));
+            clearBtn = new FlatButton(L.T("Clear"), false);
             clearBtn.Click += delegate { ClearOutput(); };
-            privacyBtn = new FlatButton("Hidden", false); // sized for the longer label
+            privacyBtn = new FlatButton(L.T("Hidden"), false); // sized for the longer label
             privacyBtn.Click += delegate { PrivacyMenu(); };
-            tips.SetToolTip(privacyBtn, "Hide IP addresses or secrets in the output, for screen recording. Copy still gives the real text.");
+            tips.SetToolTip(privacyBtn, L.T("Hide IP addresses or secrets in the output, for screen recording. Copy still gives the real text."));
 
             bottom.Controls.Add(cmdInput);
             bottom.Controls.Add(runBtn);
@@ -417,6 +426,35 @@ namespace Framenal
             settings.Save(settingsFile);
         }
 
+        // "Language: English" under the version link. Picking one saves it and restarts Framenal in it.
+        Label BuildLanguageLink()
+        {
+            var link = new Label();
+            link.AutoSize = false;
+            link.Size = new Size(230, 20);
+            link.ForeColor = Theme.Dim;
+            link.Cursor = Cursors.Hand;
+            link.Text = L.T("Language") + ": " + L.Names[Array.IndexOf(L.Codes, L.Code)];
+            link.MouseEnter += delegate { link.ForeColor = Theme.Muted; };
+            link.MouseLeave += delegate { link.ForeColor = Theme.Dim; };
+            var menu = new ContextMenuStrip();
+            for (int i = -1; i < L.Codes.Length; i++)
+            {
+                string code = i < 0 ? "" : L.Codes[i];
+                var item = menu.Items.Add(i < 0 ? L.T("Same as Windows") : L.Names[i]);
+                ((ToolStripMenuItem)item).Checked = code == settings.Language;
+                item.Click += delegate
+                {
+                    if (code == settings.Language) return;
+                    settings.Language = code;
+                    SaveSettings();
+                    Application.Restart();
+                };
+            }
+            link.Click += delegate { menu.Show(link, 0, link.Height); };
+            return link;
+        }
+
         void LoadQuickCommands()
         {
             quickList.SuspendLayout();
@@ -426,7 +464,7 @@ namespace Framenal
             {
                 foreach (var qc in QuickCommands.Load(commandsFile))
                 {
-                    var b = new FlatButton(qc.Label, false);
+                    var b = new FlatButton(L.T(qc.Label), false); // the default list's labels are translated, the user's own aren't
                     if (qc.InWindow) b.Badge = ((char)0x2197).ToString(); // north-east arrow: opens in its own window
                     b.AlignLeft = true;
                     b.Font = Theme.Ui;
@@ -434,13 +472,13 @@ namespace Framenal
                     b.Margin = new Padding(0, 0, 0, 6);
                     b.Tag = qc;
                     b.Click += QuickButton_Click;
-                    tips.SetToolTip(b, qc.Command + (qc.InWindow ? "\n(opens in its own window)" : ""));
+                    tips.SetToolTip(b, qc.Command + (qc.InWindow ? "\n" + L.T("(opens in its own window)") : ""));
                     quickList.Controls.Add(b);
                 }
                 if (quickList.Controls.Count == 0)
                 {
                     var none = new Label();
-                    none.Text = "No quick commands yet";
+                    none.Text = L.T("No quick commands yet");
                     none.AutoSize = true;
                     none.ForeColor = Theme.Muted;
                     quickList.Controls.Add(none);
@@ -448,7 +486,7 @@ namespace Framenal
             }
             catch (Exception ex)
             {
-                Append("Couldn't read commands.txt: " + ex.Message + "\n", Theme.ErrText);
+                Append(L.F("Couldn't read commands.txt: {0}", ex.Message) + "\n", Theme.ErrText);
             }
             quickList.ResumeLayout();
         }
@@ -458,7 +496,7 @@ namespace Framenal
             var qc = (QuickCommand)((Control)sender).Tag;
             if (qc.Confirm)
             {
-                var answer = MessageBox.Show(this, "Run \"" + qc.Label + "\" on the headset?\n\n" + qc.Command,
+                var answer = MessageBox.Show(this, L.F("Run \"{0}\" on the headset?", L.T(qc.Label)) + "\n\n" + qc.Command,
                     "Framenal", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
                 if (answer != DialogResult.Yes) return;
             }
@@ -494,7 +532,7 @@ namespace Framenal
                 var reason = TtyDetect.Reason(cmd);
                 if (reason != null)
                 {
-                    Append("\n(" + reason + ", so this opens in its own window. Ctrl+Shift+Enter runs it here instead.)", Theme.Muted);
+                    Append("\n" + L.F("({0}, so this opens in its own window. Ctrl+Shift+Enter runs it here instead.)", reason), Theme.Muted);
                     inWindow = true;
                 }
             }
@@ -524,13 +562,13 @@ namespace Framenal
 
             if (inWindow)
             {
-                Append("\n" + host + " $ " + command + "   (opened in a new window)\n", Theme.Amber);
+                Append("\n" + host + " $ " + command + "   " + L.T("(opened in a new window)") + "\n", Theme.Amber);
                 StartWindow("-t -- " + Ssh.QuoteArg(host) + " " + Ssh.QuoteArg(SshRun.ForWindow(command)));
                 return;
             }
             if (run != null)
             {
-                Append("A command is still running. Press Stop first.\n", Theme.ErrText);
+                Append(L.T("A command is still running. Press Stop first.\n"), Theme.ErrText);
                 return;
             }
 
@@ -543,7 +581,7 @@ namespace Framenal
             }
             catch (Exception ex)
             {
-                Append("Couldn't start ssh: " + ex.Message + "\n", Theme.ErrText);
+                Append(L.F("Couldn't start ssh: {0}", ex.Message) + "\n", Theme.ErrText);
                 return;
             }
             run = r;
@@ -572,7 +610,7 @@ namespace Framenal
 
         void SetStatus(string text, Color color)
         {
-            statusText = text;
+            statusText = L.T(text);
             statusColor = color;
             header.Invalidate();
         }
@@ -586,8 +624,8 @@ namespace Framenal
 
         void OpenShell()
         {
-            Append("\nOpening an interactive shell on " + Host() + " in a new window.\n", Theme.Amber);
-            if (!Ssh.IsSafeHost(Host())) { Append("That isn't a valid headset name.\n", Theme.ErrText); return; }
+            Append("\n" + L.F("Opening an interactive shell on {0} in a new window.", Host()) + "\n", Theme.Amber);
+            if (!Ssh.IsSafeHost(Host())) { Append(L.T("That isn't a valid headset name.\n"), Theme.ErrText); return; }
             StartWindow("-- " + Ssh.QuoteArg(Host()));
         }
 
@@ -601,7 +639,7 @@ namespace Framenal
             }
             catch (Exception ex)
             {
-                Append("Couldn't open a window: " + ex.Message + "\n", Theme.ErrText);
+                Append(L.F("Couldn't open a window: {0}", ex.Message) + "\n", Theme.ErrText);
             }
         }
 
@@ -720,8 +758,8 @@ namespace Framenal
         void PrivacyMenu()
         {
             var menu = DarkMenu();
-            Check(menu, "Hide IP addresses", settings.HideIps, delegate(bool v) { settings.HideIps = v; });
-            Check(menu, "Hide secrets (passwords, tokens, keys)", settings.HideSecrets, delegate(bool v) { settings.HideSecrets = v; });
+            Check(menu, L.T("Hide IP addresses"), settings.HideIps, delegate(bool v) { settings.HideIps = v; });
+            Check(menu, L.T("Hide secrets (passwords, tokens, keys)"), settings.HideSecrets, delegate(bool v) { settings.HideSecrets = v; });
             menu.Show(privacyBtn, new Point(0, -menu.PreferredSize.Height));
         }
 
@@ -734,7 +772,7 @@ namespace Framenal
                 SaveSettings();
                 Remask(0);
                 MaskHost();
-                privacyBtn.Text = settings.HideIps || settings.HideSecrets ? "Hidden" : "Hide";
+                privacyBtn.Text = settings.HideIps || settings.HideSecrets ? L.T("Hidden") : L.T("Hide");
                 LayoutBottom();
             };
             menu.Items.Add(item);
@@ -788,12 +826,12 @@ namespace Framenal
                 menu.Items.Add(item);
             }
             menu.Items.Add(new ToolStripSeparator());
-            var add = new ToolStripMenuItem("+ Add another headset") { ForeColor = Theme.Amber };
+            var add = new ToolStripMenuItem(L.T("+ Add another headset")) { ForeColor = Theme.Amber };
             add.Click += delegate { OpenSetup(); };
             menu.Items.Add(add);
             if (current != null && list.Any(h => h[0] == current))
             {
-                var forget = new ToolStripMenuItem("Forget this headset") { ForeColor = Theme.Muted };
+                var forget = new ToolStripMenuItem(L.T("Forget this headset")) { ForeColor = Theme.Muted };
                 forget.Click += delegate
                 {
                     Headsets.Forget(headsetsFile, current);
@@ -810,10 +848,10 @@ namespace Framenal
         {
             if (!Ssh.IsSafeHost(address)) return;
             try { Ssh.WriteSshConfig(Path.Combine(Ssh.SshDir, "config"), address); }
-            catch (Exception ex) { Append("Couldn't update the SSH settings: " + ex.Message + "\n", Theme.ErrText); return; }
+            catch (Exception ex) { Append(L.F("Couldn't update the SSH settings: {0}", ex.Message) + "\n", Theme.ErrText); return; }
             hostBox.Text = Ssh.Alias;
             SaveSettings();
-            Append("\n--- switched to " + (settings.HideIps ? Privacy.Mask(address, true, false) : address) + " ---\n", Theme.Muted);
+            Append("\n--- " + L.F("switched to {0}", settings.HideIps ? Privacy.Mask(address, true, false) : address) + " ---\n", Theme.Muted);
             TestConnection();
         }
     }
