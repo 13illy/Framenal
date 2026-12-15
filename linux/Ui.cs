@@ -230,7 +230,9 @@ namespace Framenal
             down = false;
             InvalidateVisual();
             base.OnPointerReleased(e);
-            if (wasDown && hover && IsEffectivelyEnabled && Click != null) Click(this, EventArgs.Empty);
+            // Released over the button, not "hover": a touch has no pointer-enter before it (Android, touchscreens).
+            bool inside = new Rect(Bounds.Size).Contains(e.GetPosition(this));
+            if (wasDown && inside && IsEffectivelyEnabled && Click != null) Click(this, EventArgs.Empty);
         }
 
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
