@@ -402,6 +402,7 @@ namespace Framenal
             {
                 // XtermSharp throws on a few codes it doesn't know (24-bit colour, 38;2): skip the rest of that piece, don't crash.
                 try { Term.Feed(data, data.Length); } catch (NotImplementedException) { }
+                if (zoom == 1) ShowCursorLine();
                 Redraw();
                 if (Changed != null) Changed();
             });
@@ -432,11 +433,20 @@ namespace Framenal
         void Fit()
         {
             int cols = Math.Max(20, (int)((Bounds.Width - 8) / cw)), rows = Math.Max(5, (int)((Bounds.Height - 8) / ch));
-            Pan(0, 1e6); // shorter than 5 rows (landscape with the keyboard up): show the bottom ones, where the prompt is
-            if (cols == Term.Cols && rows == Term.Rows) { Redraw(); return; }
-            Term.Resize(cols, rows);
-            if (Resized != null) Resized(cols, rows);
-            Redraw();
+            if (cols != Term.Cols || rows != Term.Rows)
+            {
+                Term.Resize(cols, rows);
+                if (Resized != null) Resized(cols, rows);
+            }
+            panY = 0;
+            ShowCursorLine();
+        }
+
+        // Shorter than 5 rows (landscape with the keyboard up): keep the cursor's line, the prompt, in view.
+        void ShowCursorLine()
+        {
+            if (zoom == 1) Pan(0, 4 + (Term.Buffer.Y + 1) * ch - Bounds.Height - panY);
+            else Pan(0, 0);
         }
 
         void Pan(double dx, double dy)
