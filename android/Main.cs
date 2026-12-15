@@ -159,7 +159,7 @@ namespace Framenal
         readonly SplitView drawer = new SplitView
         {
             DisplayMode = SplitViewDisplayMode.Overlay, PanePlacement = SplitViewPanePlacement.Right, OpenPaneLength = 300,
-            PaneBackground = Ui.B(Ui.Bg), UseLightDismissOverlayMode = true
+            PaneBackground = Brushes.Transparent, UseLightDismissOverlayMode = true // the dark is on paneBox, so it slides with the list
         };
         bool busy;
 
@@ -297,7 +297,7 @@ namespace Framenal
             pane.Children.Add(paneTitle);
             pane.Children.Add(paneButtons);
             pane.Children.Add(new Panel { Children = { new ScrollViewer { Content = quick }, listEditor, new ScrollViewer { Content = addForm, Background = Ui.B(Ui.Bg), [!IsVisibleProperty] = addForm[!IsVisibleProperty] } } });
-            var paneBox = new Border { BorderBrush = Ui.B(Ui.LineAccent), BorderThickness = new Thickness(1, 0, 0, 0), Child = pane };
+            var paneBox = new Border { Background = Ui.B(Ui.Bg), BorderBrush = Ui.B(Ui.LineAccent), BorderThickness = new Thickness(1, 0, 0, 0), Child = pane };
             drawer.Pane = paneBox;
             SlideDrawer(paneBox);
             drawer.Content = root;
@@ -355,10 +355,18 @@ namespace Framenal
                     string version = tag.Substring(9);
                     if (Updater.Compare(version, AppVersion.Current) <= 0) return;
                     string page = rel["html_url"] as string;
-                    updateBtn.Text = L.T("Update") + " " + version;
-                    updateBtn.Click += delegate { var t = TopLevel.GetTopLevel(this); if (t != null) t.Launcher.LaunchUriAsync(new Uri(page)); };
+                    Action open = delegate { var t = TopLevel.GetTopLevel(this); if (t != null) t.Launcher.LaunchUriAsync(new Uri(page)); };
+                    updateBtn.Click += delegate { open(); }; // just "Update": with the version too it wrapped and clipped on a phone
                     updateBtn.IsVisible = true;
                     Print(L.MonoF("Framenal for Android {0} is out. Tap Update to download it.", version) + "\n", Ui.Amber);
+                    // And ask straight away, in Android's own dialog. Later leaves the button for when they're ready.
+                    if (OffScreen.Activity != null)
+                        new AndroidX.AppCompat.App.AlertDialog.Builder(OffScreen.Activity)
+                            .SetTitle(L.F("Update to {0} available", version))
+                            .SetMessage(L.F("Framenal for Android {0} is out. Tap Update to download it.", version))
+                            .SetPositiveButton(L.T("Update"), delegate { open(); })
+                            .SetNegativeButton(L.T("Later"), delegate { })
+                            .Show();
                     return;
                 }
             }

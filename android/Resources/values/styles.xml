@@ -5,6 +5,7 @@
     <item name="android:windowBackground">@color/framenal_bg</item>
     <item name="android:statusBarColor">@color/framenal_bg</item>
     <item name="android:navigationBarColor">@color/framenal_bg</item>
+    <item name="colorAccent">#E8B84A</item> <!-- amber buttons in Android's own dialogs (the update popup) -->
   </style>
   <color name="framenal_bg">#0A0A0A</color>
 </resources>
