@@ -297,3 +297,8 @@ While the shell on the headset is open	Пока открыта оболочка 
 connecting...	подключение...
 needs pairing	нужно сопряжение
 Save	Сохранить
+# Terminal key labels stay as printed on keyboards.
+Ctrl	Ctrl
+Esc	Esc
+Tab	Tab
+Enter	Enter

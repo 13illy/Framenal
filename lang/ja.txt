@@ -297,3 +297,8 @@ While the shell on the headset is open	ヘッドセットのシェルが開い�
 connecting...	接続中...
 needs pairing	ペアリングが必要
 Save	保存
+# Terminal key labels stay as printed on keyboards.
+Ctrl	Ctrl
+Esc	Esc
+Tab	Tab
+Enter	Enter

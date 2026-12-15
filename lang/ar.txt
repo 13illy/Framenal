@@ -297,3 +297,8 @@ While the shell on the headset is open	أثناء فتح الصدفة على ا�
 connecting...	جارٍ الاتصال...
 needs pairing	يحتاج اقترانًا
 Save	حفظ
+# Terminal key labels stay as printed on keyboards.
+Ctrl	Ctrl
+Esc	Esc
+Tab	Tab
+Enter	Enter

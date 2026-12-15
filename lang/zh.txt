@@ -297,3 +297,8 @@ While the shell on the headset is open	头显上的 shell 打开期间
 connecting...	正在连接...
 needs pairing	需要配对
 Save	保存
+# Terminal key labels stay as printed on keyboards.
+Ctrl	Ctrl
+Esc	Esc
+Tab	Tab
+Enter	Enter
