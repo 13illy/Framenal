@@ -4,7 +4,7 @@ One file per language, shared by the Windows, Linux and Android apps (`src/Lang.
 
 - Each line is `English<TAB>translation`. `\n` is a new line. Keep `{0}`, `{1}`: the app fills them in.
 - A missing line, or an empty translation, shows the English, so a half-done file is fine.
-- The app picks the language from the system and falls back to English. The Language link (PC) or
+- The app picks the language from the system and falls back to English. Language in Settings (PC) or
   the language button in Settings (Android) overrides it; PC saves it as `language=xx` in settings.txt.
 - To keep a string in English (key labels like Tab), write it twice: `Tab<TAB>Tab`.
 - Traditional Chinese systems (zh-TW, zh-HK, zh-Hant) get English, since only Simplified is here.

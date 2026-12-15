@@ -320,3 +320,20 @@ Hide secrets (passwords, tokens, keys)	비밀 정보 숨기기 (비밀번호, �
 Setting up {0} (SSH is answering)	{0} 설정 중 (SSH가 응답함)
 Your headsets: switch to another Frame, add one, or forget one.	내 헤드셋: 다른 Frame으로 전환하거나, 추가하거나, 삭제하세요.
 switched to {0}	{0}(으)로 전환됨
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
+Check for updates when Framenal opens	Framenal이 열릴 때 업데이트 사항이 있는지 확인하세요
+Forget	지우기
+Framenal restarts in the language you pick.	Framenal은 사용자가 선택한 언어로 다시 시작됩니다.
+Headsets	헤드셋
+Hide IP addresses or secrets in the output, for screen recording. Ctrl+C still copies the real text.	화면 녹화 시, IP 주소나 중요한 정보 등을 결과물에서 숨길 수 있습니다. 단축키 Ctrl+C를 사용하면 실제 텍스트를 복사할 수 있습니다.
+IP addresses show as ███ in the output and the HOST box, for screen recording. Ctrl+C still copies the real text.	IP 주소는 화면 녹화 결과 및 호스트 정보 상자에 "███"으로 표시됩니다. 하지만 Ctrl+C 키를 누르면 실제 텍스트가 복사됩니다.
+In use	사용 중
+Its name in your list. Type to rename it.	목록에서 해당 항목의 이름을 입력하세요. 이름을 변경하려면 입력란에 새 이름을 입력하십시오.
+Looks for a newer version on GitHub. Clicking the version number checks any time.	GitHub에서 최신 버전을 찾아보세요. 버전 번호 옆의 버튼을 클릭하면 언제든지 확인할 수 있습니다.
+No headsets yet. Each Frame that connects is added here.	아직 헤드셋은 없습니다. 연결되는 각 프레임은 여기에서 추가됩니다.
+Switch to this headset.	이 헤드셋으로 전환합니다.
+Updates	업데이트
+Use	사용
+Your headsets, privacy, updates and language.	헤드셋, 개인 정보 설정, 업데이트 및 언어 설정.
+password=…, token=… and api_key=… in the output show as ███.	출력의 password=…, token=…, api_key=…는 ███로 표시됩니다.

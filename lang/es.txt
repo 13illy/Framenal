@@ -320,3 +320,20 @@ Hide secrets (passwords, tokens, keys)	Ocultar secretos (contraseñas, tokens, c
 Setting up {0} (SSH is answering)	Configurando {0} (SSH responde)
 Your headsets: switch to another Frame, add one, or forget one.	Tus visores: cambia a otro Frame, añade uno u olvida uno.
 switched to {0}	cambiado a {0}
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
+Check for updates when Framenal opens	Verifique si hay actualizaciones cuando Framenal se abra
+Forget	Olvidar
+Framenal restarts in the language you pick.	Framenal se reinicia en el idioma que haya seleccionado.
+Headsets	Visores
+Hide IP addresses or secrets in the output, for screen recording. Ctrl+C still copies the real text.	Oculte las direcciones IP o información confidencial en la salida, para la grabación de pantalla. La combinación de teclas Ctrl+C sigue copiando el texto real.
+IP addresses show as ███ in the output and the HOST box, for screen recording. Ctrl+C still copies the real text.	Las direcciones IP aparecen como ███ en la salida y en el campo "HOST" durante la grabación de pantalla. Sin embargo, la combinación de teclas Ctrl+C sigue copiando el texto real.
+In use	En uso
+Its name in your list. Type to rename it.	Su nombre en la lista. Escriba para cambiarle el nombre.
+Looks for a newer version on GitHub. Clicking the version number checks any time.	Busque una versión más reciente en GitHub. Al hacer clic en el número de versión, se verifica la disponibilidad en cualquier momento.
+No headsets yet. Each Frame that connects is added here.	Aún no hay cascos disponibles. Cada dispositivo Frame que se conecta se añade aquí.
+Switch to this headset.	Cambiar a este visor.
+Updates	Actualizaciones
+Use	Usar
+Your headsets, privacy, updates and language.	Sus auriculares, su privacidad, las actualizaciones y el idioma.
+password=…, token=… and api_key=… in the output show as ███.	password=…, token=… y api_key=… se muestran como ███ en la salida.

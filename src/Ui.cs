@@ -207,4 +207,45 @@ namespace Framenal
                     g.DrawRectangle(p, Box + Gap - 3, 1, Width - Box - Gap + 2, Height - 3);
         }
     }
+    // On/off switch with square edges: a square knob in a square track, amber with the knob on the right when on.
+    // Clicks, Space, focus and screen readers all come from the standard CheckBox underneath.
+    class SquareSwitch : CheckBox
+    {
+        public const int W = 44, H = 22;
+        bool hover;
+
+        public SquareSwitch(string name)
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true);
+            AutoSize = false;
+            Size = new Size(W + 4, H + 4);
+            Cursor = Cursors.Hand;
+            AccessibleName = name;
+        }
+
+        public void Hover(bool on) { hover = on; Invalidate(); }
+        protected override void OnMouseEnter(EventArgs e) { Hover(true); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { Hover(false); base.OnMouseLeave(e); }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            using (var b = new SolidBrush(Parent != null ? Parent.BackColor : Theme.Bg)) g.FillRectangle(b, ClientRectangle);
+            var track = new Rectangle(2, 2, W - 1, H - 1);
+            const int k = H - 8; // knob
+            int kx = Checked ? track.X + W - 4 - k : track.X + 4;
+            if (Checked)
+            {
+                using (var b = new SolidBrush(hover ? Theme.AmberHover : Theme.Amber)) g.FillRectangle(b, track.X, track.Y, W, H);
+                using (var b = new SolidBrush(Theme.Bg)) g.FillRectangle(b, kx, track.Y + 4, k, k);
+            }
+            else
+            {
+                using (var p = new Pen(hover ? Theme.Amber : Theme.Muted)) g.DrawRectangle(p, track);
+                using (var b = new SolidBrush(hover ? Theme.Amber : Theme.Muted)) g.FillRectangle(b, kx, track.Y + 4, k, k);
+            }
+            if (Focused && ShowFocusCues)
+                using (var p = new Pen(Theme.Amber) { DashStyle = System.Drawing.Drawing2D.DashStyle.Dot }) g.DrawRectangle(p, 0, 0, Width - 1, Height - 1);
+        }
+    }
 }

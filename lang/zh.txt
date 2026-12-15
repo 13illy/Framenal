@@ -320,3 +320,20 @@ Hide secrets (passwords, tokens, keys)	隐藏机密信息（密码、令牌、�
 Setting up {0} (SSH is answering)	正在设置 {0}（SSH 正在响应）
 Your headsets: switch to another Frame, add one, or forget one.	你的头显：切换到另一台 Frame、添加一台，或忘记一台。
 switched to {0}	已切换到 {0}
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
+Check for updates when Framenal opens	打开Framenal时，请检查是否有更新
+Forget	忘记
+Framenal restarts in the language you pick.	Framenal 会以您选择的语言重新启动。
+Headsets	头显
+Hide IP addresses or secrets in the output, for screen recording. Ctrl+C still copies the real text.	为了屏幕录制，可以将IP地址或敏感信息隐藏在输出内容中。同时，按下Ctrl+C仍然可以复制实际的文本。
+IP addresses show as ███ in the output and the HOST box, for screen recording. Ctrl+C still copies the real text.	在屏幕录制过程中，IP地址在输出结果和“主机”栏中会显示为███。同时，按下Ctrl+C仍然可以复制真实的文本内容。
+In use	使用中
+Its name in your list. Type to rename it.	它的名称在您的列表中。输入内容以重命名它。
+Looks for a newer version on GitHub. Clicking the version number checks any time.	请在 GitHub 上查找较新版本。点击版本号可以随时查看。
+No headsets yet. Each Frame that connects is added here.	目前还没有耳机设备。所有连接的“Frame”（框架）都会在这里添加。
+Switch to this headset.	切换到这台头显。
+Updates	更新
+Use	使用
+Your headsets, privacy, updates and language.	您的耳机、隐私设置、更新以及语言选项。
+password=…, token=… and api_key=… in the output show as ███.	输出中的 password=…、token=… 和 api_key=… 显示为 ███。

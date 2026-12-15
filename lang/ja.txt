@@ -320,3 +320,20 @@ Hide secrets (passwords, tokens, keys)	シークレット（パスワード、�
 Setting up {0} (SSH is answering)	{0} をセットアップ中（SSHが応答しています）
 Your headsets: switch to another Frame, add one, or forget one.	あなたのヘッドセット: 別のFrameに切り替える、追加する、または削除する。
 switched to {0}	{0} に切り替えました
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
+Check for updates when Framenal opens	Framenalを開いた際に、アップデートの確認を行ってください
+Forget	削除
+Framenal restarts in the language you pick.	Framenalは、選択された言語で再起動します。
+Headsets	ヘッドセット
+Hide IP addresses or secrets in the output, for screen recording. Ctrl+C still copies the real text.	画面録画の際、出力結果にIPアドレスや機密情報を隠すことができます。ただし、Ctrl+Cキーを押すと、実際のテキストがコピーされます。
+IP addresses show as ███ in the output and the HOST box, for screen recording. Ctrl+C still copies the real text.	IPアドレスは、画面録画の出力結果や「ホスト」欄で「███」と表示されます。ただし、Ctrl+Cキーを押すと、実際のテキストがコピーされます。
+In use	使用中
+Its name in your list. Type to rename it.	リストに表示されている名前です。名前を変更するには、ここに文字を入力してください。
+Looks for a newer version on GitHub. Clicking the version number checks any time.	GitHubで、より新しいバージョンがないか確認してください。バージョン番号をクリックすると、いつでも確認できます。
+No headsets yet. Each Frame that connects is added here.	まだヘッドセットは用意されていません。接続される各「フレーム」は、ここに表示されます。
+Switch to this headset.	このヘッドセットに切り替えてください。
+Updates	更新情報
+Use	使用
+Your headsets, privacy, updates and language.	ヘッドセット、プライバシー設定、アップデート、および言語設定。
+password=…, token=… and api_key=… in the output show as ███.	出力中の password=…、token=…、api_key=… は ███ と表示されます。

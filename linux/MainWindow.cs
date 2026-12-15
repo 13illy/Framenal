@@ -24,7 +24,7 @@ namespace Framenal
         const int MaxOutputChars = 400000;
 
         // Header
-        FlatButton connectBtn, shellBtn, setupBtn, pickBtn;
+        FlatButton connectBtn, shellBtn, setupBtn, pickBtn, settingsBtn;
         TextBox hostBox;
         Dot statusDot;
         TextBlock statusLabel;
@@ -34,7 +34,7 @@ namespace Framenal
         SelectableTextBlock output;
         StackPanel quickList;
         TextBox cmdBox;
-        FlatButton runBtn, stopBtn, copyBtn, clearBtn, privacyBtn;
+        FlatButton runBtn, stopBtn, clearBtn;
         // The output as it really is, and as shown (IPs and secrets as blocks when hidden). Same length, so a position in
         // one is the same position in the other and in the text block.
         readonly StringBuilder realOut = new StringBuilder(), shownOut = new StringBuilder();
@@ -96,7 +96,6 @@ namespace Framenal
             hostBox.Text = settings.Host;
             MaskHost();
             pickBtn.IsVisible = Headsets.Load(headsetsFile).Count > 0;
-            privacyBtn.Text = settings.HideIps || settings.HideSecrets ? L.T("Hidden") : L.T("Hide");
             LoadQuickCommands();
 
             Opened += delegate
@@ -150,12 +149,16 @@ namespace Framenal
             shellBtn.Click += delegate { OpenShell(); };
             ToolTip.SetTip(shellBtn, L.T("Open a full interactive SSH session in its own window."));
 
-            setupBtn = new FlatButton(L.T("Setup"), false) { Margin = new Thickness(0, 0, 16, 0) };
+            setupBtn = new FlatButton(L.T("Setup"), false) { Margin = new Thickness(0, 0, 8, 0) };
             setupBtn.Click += delegate { OpenSetup(); };
             ToolTip.SetTip(setupBtn, L.T("Walk through connecting this computer to the headset (Developer Mode, SSH, password-free login)."));
 
-            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,Auto,Auto,*,Auto,Auto,Auto,Auto,Auto") };
-            Control[] cells = { logo, title, statusDot, name, connectBtn, statusLabel, hostLabel, hostBox, pickBtn, shellBtn, setupBtn };
+            settingsBtn = new FlatButton(L.T("Settings"), false) { Margin = new Thickness(0, 0, 16, 0) };
+            settingsBtn.Click += delegate { OpenSettings(); };
+            ToolTip.SetTip(settingsBtn, L.T("Your headsets, privacy, updates and language."));
+
+            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,Auto,Auto,*,Auto,Auto,Auto,Auto,Auto,Auto") };
+            Control[] cells = { logo, title, statusDot, name, connectBtn, statusLabel, hostLabel, hostBox, pickBtn, shellBtn, setupBtn, settingsBtn };
             for (int i = 0; i < cells.Length; i++)
             {
                 Grid.SetColumn(cells[i], i);
@@ -179,6 +182,14 @@ namespace Framenal
                 TextWrapping = TextWrapping.NoWrap,
                 SelectionBrush = Ui.B(Ui.LineAccent),
             };
+            // Copying gives the real text, not the blocks shown for hidden IPs and secrets.
+            output.AddHandler(KeyDownEvent, delegate(object s, KeyEventArgs e)
+            {
+                if (e.Key == Key.C && e.KeyModifiers.HasFlag(KeyModifiers.Control)) { CopyOutput(); e.Handled = true; }
+            }, RoutingStrategies.Tunnel);
+            var copyItem = new MenuItem { Header = L.T("Copy") };
+            copyItem.Click += delegate { CopyOutput(); };
+            output.ContextFlyout = new MenuFlyout { Items = { copyItem } };
             outputScroll = new ScrollViewer
             {
                 Content = output,
@@ -219,7 +230,7 @@ namespace Framenal
                 Margin = new Thickness(16, 0, 0, 0),
                 Children = { add, edit },
             };
-            var foot = new StackPanel { Children = { buttons, BuildVersionLink(), BuildLanguageLink() } };
+            var foot = new StackPanel { Children = { buttons, BuildVersionLink() } };
             DockPanel.SetDock(foot, Dock.Bottom);
 
             var panel = new DockPanel { Width = 260 };
@@ -247,17 +258,10 @@ namespace Framenal
             runBtn.Click += delegate { RunTyped(false, false); };
             stopBtn = new FlatButton(L.T("Stop"), false) { Margin = new Thickness(0, 0, 8, 0), IsEnabled = false };
             stopBtn.Click += delegate { if (run != null) run.Stop(); };
-            copyBtn = new FlatButton(L.T("Copy"), false) { Margin = new Thickness(0, 0, 8, 0) };
-            copyBtn.Click += delegate { CopyOutput(); };
-            ToolTip.SetTip(copyBtn, L.T("Copy the selected output, or all of it if nothing is selected."));
             clearBtn = new FlatButton(L.T("Clear"), false) { Margin = new Thickness(0, 0, 16, 0) };
             clearBtn.Click += delegate { ClearOutput(); };
-            privacyBtn = new FlatButton(L.T("Hidden"), false) { Margin = new Thickness(0, 0, 8, 0) }; // sized for the longer label
-            privacyBtn.Click += delegate { PrivacyMenu(); };
-            ToolTip.SetTip(privacyBtn, L.T("Hide IP addresses or secrets in the output, for screen recording. Copy still gives the real text."));
-
-            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto,Auto,Auto") };
-            Control[] cells = { prompt, cmdBox, runBtn, stopBtn, privacyBtn, copyBtn, clearBtn };
+            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto") };
+            Control[] cells = { prompt, cmdBox, runBtn, stopBtn, clearBtn };
             for (int i = 0; i < cells.Length; i++)
             {
                 Grid.SetColumn(cells[i], i);
@@ -276,33 +280,6 @@ namespace Framenal
         {
             settings.Host = (hostBox.Text ?? "").Trim();
             settings.Save(settingsFile);
-        }
-
-        // "Language: English" under the version link. Picking one saves it and restarts Framenal in it.
-        Control BuildLanguageLink()
-        {
-            var link = Ui.Label(L.T("Language") + ": " + L.CurrentName, Ui.Dim);
-            link.Cursor = new Cursor(StandardCursorType.Hand);
-            link.Margin = new Thickness(16, 0, 0, 10);
-            link.PointerEntered += delegate { link.Foreground = Ui.B(Ui.Muted); };
-            link.PointerExited += delegate { link.Foreground = Ui.B(Ui.Dim); };
-            var menu = new ContextMenu();
-            for (int i = -1; i < L.Codes.Length; i++)
-            {
-                string code = i < 0 ? "" : L.Codes[i];
-                var item = new MenuItem { Header = (code == settings.Language ? "● " : "   ") + (i < 0 ? L.T("Same as the system") : L.Names[i]) };
-                item.Click += delegate
-                {
-                    if (code == settings.Language) return;
-                    settings.Language = code;
-                    SaveSettings();
-                    try { System.Diagnostics.Process.Start(Environment.ProcessPath); Close(); } catch { }
-                };
-                menu.Items.Add(item);
-            }
-            link.ContextMenu = menu;
-            link.PointerReleased += delegate { menu.Open(link); };
-            return link;
         }
 
         void LoadQuickCommands()
@@ -550,11 +527,12 @@ namespace Framenal
 
         // ---------- output ----------
 
+        // Ctrl+C (or Copy on the right-click menu) in the output: the real text of the selection, even where it shows blocks.
         async void CopyOutput()
         {
-            // The real text, even where the output shows blocks.
             int a = Math.Min(output.SelectionStart, output.SelectionEnd), b = Math.Max(output.SelectionStart, output.SelectionEnd);
-            string text = b > a && b <= realOut.Length ? realOut.ToString(a, b - a) : realOut.ToString();
+            if (b <= a || b > realOut.Length) return;
+            string text = realOut.ToString(a, b - a);
             var top = TopLevel.GetTopLevel(this);
             if (string.IsNullOrEmpty(text) || top == null || top.Clipboard == null) return;
             try { await top.Clipboard.SetTextAsync(text); } catch { }
@@ -652,28 +630,6 @@ namespace Framenal
                 if (run != null && pos + len > lo && pos <= hi) run.Text = shownOut.ToString(pos, len);
                 pos += len;
             }
-        }
-
-        void PrivacyMenu()
-        {
-            var menu = new MenuFlyout();
-            menu.Items.Add(Check(L.T("Hide IP addresses"), settings.HideIps, delegate(bool v) { settings.HideIps = v; }));
-            menu.Items.Add(Check(L.T("Hide secrets (passwords, tokens, keys)"), settings.HideSecrets, delegate(bool v) { settings.HideSecrets = v; }));
-            menu.ShowAt(privacyBtn);
-        }
-
-        MenuItem Check(string text, bool on, Action<bool> set)
-        {
-            var item = new MenuItem { Header = (on ? "\u2713  " : "     ") + text };
-            item.Click += delegate
-            {
-                set(!on);
-                SaveSettings();
-                Remask(0);
-                MaskHost();
-                privacyBtn.Text = settings.HideIps || settings.HideSecrets ? L.T("Hidden") : L.T("Hide");
-            };
-            return item;
         }
 
         void MaskHost()
