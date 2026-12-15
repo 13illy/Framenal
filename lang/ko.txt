@@ -212,3 +212,88 @@ SteamOS version	SteamOS 버전
 Recent system log	최근 시스템 로그
 Live process monitor	실시간 프로세스 모니터
 Reboot headset	헤드셋 다시 시작
+Paste	붙여넣기
+Select all	모두 선택
++ Add another headset	+ 다른 헤드셋 추가
+Forget this headset	이 헤드셋 지우기
+Headset IP address, e.g. 192.168.1.50	헤드셋 IP 주소, 예: 192.168.1.50
+Name, e.g. Restart Steam	이름, 예: Steam 다시 시작
+Command (hold to paste)	명령(길게 눌러 붙여넣기)
+Privacy	개인정보
+Scroll wheel and keys	휠과 키
+Show passwords	비밀번호 표시
+Show secrets	비밀 정보 표시
+Show IP addresses	IP 주소 표시
+History counter	기록 카운터
+Wheel buzz	휠 진동
+Key buzz	키 진동
+Off: prompts like sudo's Password: show dots, and password=… in a line shows ███.	끄면: sudo의 Password: 같은 입력은 점으로 보이고, 줄 안의 password=…는 ███로 보입니다.
+Off: tokens and keys in a line (token=…, api_key=…) show as ███. Copy still gives the real text.	끄면: 줄 안의 토큰과 키(token=…, api_key=…)가 ███로 보입니다. 복사하면 실제 텍스트가 복사됩니다.
+Off: IP addresses show as ███, in the typing box and the address box. Handy for screen recording.	끄면: IP 주소가 입력 상자와 주소 상자에서 ███로 보입니다. 화면 녹화할 때 편합니다.
+Shows where you are, like 3/12, on the wheel.	휠에 현재 위치를 3/12처럼 표시합니다.
+A light tick for each step of the wheel.	휠을 한 칸 돌릴 때마다 가볍게 진동합니다.
+A light tap when you press Esc, Tab, Ctrl, Stop or Enter.	Esc, Tab, Ctrl, 중지, Enter를 누르면 가볍게 진동합니다.
+not connected	연결 안 됨
+Update	업데이트
+[the shell closed. Tap Connect to open a new one.]	[셸이 닫혔습니다. 연결을 눌러 새로 여세요.]
+Name	이름
+Command	명령
+Commands	명령
+Swipe in from the right for quick commands.	오른쪽에서 밀어서 빠른 명령을 여세요.
+Settings	설정
+Same as phone	휴대폰과 같게
+Check the headset is awake, on the same Wi-Fi, and Developer Mode is on.	헤드셋이 깨어 있는지, 같은 Wi-Fi에 있는지, 개발자 모드가 켜져 있는지 확인하세요.
+Framenal {0} - a shell on your Steam Frame over SSH.	Framenal {0}: SSH로 Steam Frame에 접속하는 셸.
+Framenal for Android {0} is out. Tap Update to download it.	Android용 Framenal {0}이(가) 나왔습니다. 업데이트를 눌러 다운로드하세요.
+Couldn't read the quick commands: {0}	빠른 명령을 읽을 수 없습니다: {0}
+Tap again: {0}	한 번 더 누르세요: {0}
+Couldn't save the quick commands: {0}	빠른 명령을 저장할 수 없습니다: {0}
+Framenal for Android {0}	Android용 Framenal {0}
+Couldn't open a shell: {0}	셸을 열 수 없습니다: {0}
+Shell open on {0}	{0}에서 셸 열림
+Copy screen	화면 복사
+Type here (sent as you type)	여기에 입력(입력하는 대로 전송)
+Ctrl: tap it, then a letter, for Ctrl+that letter (Ctrl+D ends the shell)	Ctrl: 누른 다음 글자를 누르면 Ctrl+그 글자(Ctrl+D는 셸 종료)
+Esc: the Escape key (leaves menus, vim's insert mode)	Esc: Escape 키(메뉴, vim 입력 모드에서 나가기)
+Tab: finishes the name you're typing	Tab: 입력 중인 이름을 자동 완성
+Stop: sends Ctrl+C, which cancels the command that's running	중지: Ctrl+C를 보내 실행 중인 명령을 취소
+Enter: sends the line	Enter: 줄을 전송
+Type a line, Enter sends it	한 줄 입력, Enter로 전송
+Stop sends Ctrl+C to the headset. It cancels the command that's running now (a download, a loop, an install). The shell stays connected.	중지는 헤드셋에 Ctrl+C를 보냅니다. 지금 실행 중인 명령(다운로드, 반복, 설치)을 취소합니다. 셸 연결은 유지됩니다.
+STOP IT	중지하기
+Name or IP address	이름 또는 IP 주소
+Headset password	헤드셋 비밀번호
+Check the headset is awake and on the same Wi-Fi, then tap Search. If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's list of devices.	헤드셋이 깨어 있고 같은 Wi-Fi에 있는지 확인한 다음 검색을 누르세요. 그래도 찾지 못하면 IP 주소를 입력하세요. 헤드셋의 Wi-Fi 설정이나 공유기의 기기 목록에서 볼 수 있습니다.
+Check Developer Mode is on (previous step), then tap Search again.	개발자 모드가 켜져 있는지 확인한 다음(이전 단계) 검색을 다시 누르세요.
+Already paired: this phone logs in to the headset without a password.	이미 페어링됨: 이 휴대폰은 비밀번호 없이 헤드셋에 로그인합니다.
+Pairing...	페어링 중...
+Done: this phone now logs in without a password.	완료: 이제 이 휴대폰은 비밀번호 없이 로그인합니다.
+The headset said the password is wrong. Check it on the headset (Developer > Set User Password) and try again.	헤드셋이 비밀번호가 틀렸다고 합니다. 헤드셋에서 확인한 다음(개발자 > 사용자 비밀번호 설정) 다시 시도하세요.
+PAIR	페어링
+{0} setup	{0} 설정
+Step {0} of {1}: {2}	{1}단계 중 {0}단계: {2}
+All set. This phone logs in to the headset at {0} without a password.\n\nTap a quick command or type your own. You can run setup again from the Setup button.	모두 완료. 이 휴대폰은 {0}의 헤드셋에 비밀번호 없이 로그인합니다.\n\n빠른 명령을 누르거나 직접 입력하세요. 설정 버튼으로 설정을 다시 실행할 수 있습니다.
+"{0}" doesn't look like a host name or IP address, like frame.local or 192.168.1.50.	"{0}"은(는) frame.local이나 192.168.1.50 같은 호스트 이름 또는 IP 주소처럼 보이지 않습니다.
+Found {0}. SSH is answering.	{0} 찾음. SSH 응답함.
+Found {0} headsets. Tap the one to set up:	헤드셋 {0}대를 찾았습니다. 설정할 헤드셋을 누르세요:
+Setting up {0} at {1}.	{1}의 {0} 설정 중.
+Found {0}, but it isn't accepting SSH connections.	{0}을(를) 찾았지만 SSH 연결을 받지 않습니다.
+the headset at {0}	{0}의 헤드셋
+{0} at {1}	{1}의 {0}
+That didn't work: {0}	안 됐습니다: {0}
+Framenal sends commands to your Steam Frame's Linux terminal over SSH, a secure remote login. This connects this phone to the headset. It takes a couple of minutes:	Framenal은 안전한 원격 로그인인 SSH로 Steam Frame의 Linux 터미널에 명령을 보냅니다. 여기서 이 휴대폰을 헤드셋에 연결합니다. 몇 분이면 됩니다:
+1. Turn on Developer Mode on the headset\n2. Find the headset on your Wi-Fi\n3. Pair this phone with the headset password	1. 헤드셋에서 개발자 모드 켜기\n2. Wi-Fi에서 헤드셋 찾기\n3. 헤드셋 비밀번호로 이 휴대폰 페어링하기
+1. Open Steam Settings (the cog) > System.\n\n2. Turn on Enable Developer Mode. This allows SSH, adb and remote desktop.	1. Steam 설정(톱니바퀴) > 시스템을 엽니다.\n\n2. 개발자 모드 사용을 켭니다. SSH, adb, 원격 데스크톱을 쓸 수 있게 됩니다.
+3. In the list on the left, scroll down to Developer. On that page, choose Set User Password.\n\n4. Pick a password and remember it. You'll type it once in a later step.	3. 왼쪽 목록에서 개발자까지 내려갑니다. 그 페이지에서 사용자 비밀번호 설정을 선택합니다.\n\n4. 비밀번호를 정하고 기억해 두세요. 나중 단계에서 한 번 입력합니다.
+Show me how (Valve's guide, with pictures)	방법 보기(Valve 가이드, 그림 포함)
+Make sure the headset is on and on the same Wi-Fi as this phone. Its network name is "frame" unless you changed it in Steam Settings > System > Hostname.	헤드셋이 켜져 있고 이 휴대폰과 같은 Wi-Fi에 있는지 확인하세요. Steam 설정 > 시스템 > 호스트 이름에서 바꾸지 않았다면 네트워크 이름은 "frame"입니다.
+Checking whether this phone can already log in...	이 휴대폰이 이미 로그인할 수 있는지 확인하는 중...
+Type the headset password you set in step 2 and tap Pair. It's used once to add this phone's own key to the headset, and it's never stored. After that, the phone logs in with the key.	2단계에서 설정한 헤드셋 비밀번호를 입력하고 페어링을 누르세요. 이 휴대폰 고유의 키를 헤드셋에 추가하는 데 한 번만 쓰이며 저장되지 않습니다. 그다음부터 휴대폰은 키로 로그인합니다.
+Close	닫기
+Pair this phone	이 휴대폰 페어링
+The headset's identity changed since last time. If you reset or replaced it, delete {0} from {1} (or clear the app's data) and connect again.	헤드셋 식별 정보가 지난번과 다릅니다. 초기화하거나 교체했다면 {1}에서 {0}을(를) 지우고(또는 앱 데이터를 지우고) 다시 연결하세요.
+Couldn't add the key on the headset: {0}	헤드셋에 키를 추가할 수 없습니다: {0}
+While the shell on the headset is open	헤드셋의 셸이 열려 있는 동안
+connecting...	연결 중...
+needs pairing	페어링 필요
+Save	저장
