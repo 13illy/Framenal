@@ -39,7 +39,8 @@ namespace Framenal
 #else
     [Activity(Label = "Framenal", Theme = "@style/Theme.Framenal", Icon = "@drawable/icon", MainLauncher = true,
 #endif
-        ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.UiMode | ConfigChanges.KeyboardHidden)]
+        ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.UiMode | ConfigChanges.KeyboardHidden
+                               | ConfigChanges.Locale | ConfigChanges.LayoutDirection)]
     class MainActivity : AvaloniaMainActivity
     {
         protected override void OnCreate(Android.OS.Bundle state)
@@ -47,6 +48,13 @@ namespace Framenal
             base.OnCreate(state);
             // Android 12+ fades its launch screen out; drop it at once instead, so its logo runs straight into the splash's.
             if (Android.OS.Build.VERSION.SdkInt >= Android.OS.BuildVersionCodes.S) SplashScreen.SetOnExitAnimationListener(new DropLaunchScreen());
+        }
+
+        // The phone's language changed while the app runs: follow it, unless a language was picked in Settings.
+        public override void OnConfigurationChanged(Android.Content.Res.Configuration config)
+        {
+            base.OnConfigurationChanged(config);
+            if (!config.Locales.IsEmpty) MainView.PhoneLanguageChanged(config.Locales.Get(0).ToLanguageTag());
         }
 
         // Held until the splash has drawn its first frame (Splash calls SplashDrawn), so the logo never blinks out.
@@ -100,7 +108,7 @@ namespace Framenal
         public override void OnFrameworkInitializationCompleted()
         {
             var single = ApplicationLifetime as ISingleViewApplicationLifetime;
-            L.Use(Settings.Load(MainView.SettingsPath).Language, Java.Util.Locale.Default.Language);
+            L.Use(Settings.Load(MainView.SettingsPath).Language, Java.Util.Locale.Default.ToLanguageTag());
             if (single != null) single.MainView = new Splash(new MainView());
             base.OnFrameworkInitializationCompleted();
         }
@@ -677,6 +685,28 @@ namespace Framenal
 
         Control settingsPage;
 
+        // Called when Android's language changes. Only matters while following the phone ("Same as phone").
+        public static void PhoneLanguageChanged(string phone)
+        {
+            Dispatcher.UIThread.Post(delegate
+            {
+                if (Settings.Load(SettingsPath).Language.Length > 0) return;
+                string before = L.Code;
+                L.Use("", phone);
+                if (L.Code != before) Rebuild();
+            });
+        }
+
+        // Draws the app's screen again from scratch, in the current language.
+        static void Rebuild()
+        {
+            var single = Avalonia.Application.Current.ApplicationLifetime as ISingleViewApplicationLifetime;
+            if (single == null) return;
+            var old = single.MainView as MainView;
+            if (old != null) old.terminal.Close();
+            single.MainView = new MainView();
+        }
+
         // Top right of Settings: the language icon (two speech bubbles, A and 文). Picking a language saves it and
         // rebuilds the app's screen in it; "Same as phone" follows Android's language.
         Control LanguageButton()
@@ -693,10 +723,8 @@ namespace Framenal
                     if (code == settings.Language) return;
                     settings.Language = code;
                     settings.Save(SettingsPath);
-                    L.Use(code, Java.Util.Locale.Default.Language);
-                    terminal.Close();
-                    var single = Avalonia.Application.Current.ApplicationLifetime as ISingleViewApplicationLifetime;
-                    if (single != null) single.MainView = new MainView();
+                    L.Use(code, Java.Util.Locale.Default.ToLanguageTag());
+                    Rebuild();
                 }));
             }
             button.Tapped += delegate { menu.ShowAt(button); };
