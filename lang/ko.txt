@@ -310,3 +310,14 @@ SSH is set up on this computer	이 컴퓨터에서는 SSH 기능이 설정되어
 This PC logs in without a password	이 PC는 비밀번호 없이 자동으로 로그인됩니다
 This computer logs in without a password	이 컴퓨터는 비밀번호 없이 자동으로 로그인됩니다
 Up and down wheel	위/아래 스크롤 휠
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-15, then corrected by hand (headset, Frame, du/tu). Needs a review by a native speaker.
+Found {0} headsets. Click the one to set up:	헤드셋 {0}대를 찾았습니다. 설정할 헤드셋을 클릭하세요:
+Hidden	숨김
+Hide	숨기기
+Hide IP addresses	IP 주소 숨기기
+Hide IP addresses or secrets in the output, for screen recording. Copy still gives the real text.	화면 녹화를 위해 출력에서 IP 주소나 비밀 정보를 숨깁니다. 복사하면 실제 텍스트가 나옵니다.
+Hide secrets (passwords, tokens, keys)	비밀 정보 숨기기 (비밀번호, 토큰, 키)
+Setting up {0} (SSH is answering)	{0} 설정 중 (SSH가 응답함)
+Your headsets: switch to another Frame, add one, or forget one.	내 헤드셋: 다른 Frame으로 전환하거나, 추가하거나, 삭제하세요.
+switched to {0}	{0}(으)로 전환됨

@@ -310,3 +310,14 @@ SSH is set up on this computer	Le protocole SSH est configuré sur cet ordinateu
 This PC logs in without a password	Cet ordinateur se connecte sans mot de passe
 This computer logs in without a password	Cet ordinateur se connecte sans mot de passe
 Up and down wheel	Molette haut/bas
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-15, then corrected by hand (headset, Frame, du/tu). Needs a review by a native speaker.
+Found {0} headsets. Click the one to set up:	{0} casques trouvés. Cliquez sur celui à configurer :
+Hidden	Masqué
+Hide	Masquer
+Hide IP addresses	Masquer les adresses IP
+Hide IP addresses or secrets in the output, for screen recording. Copy still gives the real text.	Masque les adresses IP ou les secrets dans la sortie, pour l'enregistrement d'écran. Copier donne toujours le texte réel.
+Hide secrets (passwords, tokens, keys)	Masquer les secrets (mots de passe, jetons, clés)
+Setting up {0} (SSH is answering)	Configuration de {0} (SSH répond)
+Your headsets: switch to another Frame, add one, or forget one.	Vos casques : passez à un autre Frame, ajoutez-en un ou oubliez-en un.
+switched to {0}	passé à {0}

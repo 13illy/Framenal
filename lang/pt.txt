@@ -310,3 +310,14 @@ SSH is set up on this computer	O SSH está configurado neste computador
 This PC logs in without a password	Este computador faz login sem exigir uma senha
 This computer logs in without a password	Este computador faz login sem exigir uma senha
 Up and down wheel	Roda para cima/baixo
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-15, then corrected by hand (headset, Frame, du/tu). Needs a review by a native speaker.
+Found {0} headsets. Click the one to set up:	{0} headsets encontrados. Clique no que você quer configurar:
+Hidden	Oculto
+Hide	Ocultar
+Hide IP addresses	Ocultar endereços IP
+Hide IP addresses or secrets in the output, for screen recording. Copy still gives the real text.	Oculta endereços IP ou segredos na saída, para gravar a tela. Copiar continua dando o texto real.
+Hide secrets (passwords, tokens, keys)	Ocultar segredos (senhas, tokens, chaves)
+Setting up {0} (SSH is answering)	Configurando {0} (o SSH está respondendo)
+Your headsets: switch to another Frame, add one, or forget one.	Seus headsets: mude para outro Frame, adicione um ou esqueça um.
+switched to {0}	mudou para {0}
