@@ -309,3 +309,14 @@ SSH is set up on this PC	На этом компьютере настроен п�
 SSH is set up on this computer	На этом компьютере настроен протокол SSH
 This PC logs in without a password	Этот компьютер подключается без использования пароля
 This computer logs in without a password	Этот компьютер подключается без использования пароля
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-15, then corrected by hand (headset, Frame, du/tu). Needs a review by a native speaker.
+Found {0} headsets. Click the one to set up:	Найдено шлемов: {0}. Нажмите на тот, который нужно настроить:
+Hidden	Скрыто
+Hide	Скрыть
+Hide IP addresses	Скрыть IP-адреса
+Hide IP addresses or secrets in the output, for screen recording. Copy still gives the real text.	Скрывает IP-адреса или секреты в выводе, для записи экрана. Копирование по-прежнему даёт настоящий текст.
+Hide secrets (passwords, tokens, keys)	Скрыть секреты (пароли, токены, ключи)
+Setting up {0} (SSH is answering)	Настройка {0} (SSH отвечает)
+Your headsets: switch to another Frame, add one, or forget one.	Ваши шлемы: переключитесь на другой Frame, добавьте новый или забудьте один.
+switched to {0}	переключено на {0}

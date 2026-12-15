@@ -434,7 +434,7 @@ namespace Framenal
             link.Size = new Size(230, 20);
             link.ForeColor = Theme.Dim;
             link.Cursor = Cursors.Hand;
-            link.Text = L.T("Language") + ": " + L.Names[Array.IndexOf(L.Codes, L.Code)];
+            link.Text = L.T("Language") + ": " + L.CurrentName;
             link.MouseEnter += delegate { link.ForeColor = Theme.Muted; };
             link.MouseLeave += delegate { link.ForeColor = Theme.Dim; };
             var menu = new ContextMenuStrip();
@@ -788,7 +788,7 @@ namespace Framenal
         void MaskHost()
         {
             string t = hostBox.Text ?? "";
-            hostBox.PasswordChar = settings != null && settings.HideIps && Privacy.Mask(t, true, false) != t ? Privacy.Block : '\0';
+            hostBox.PasswordChar = Privacy.HostChar(t, settings != null && settings.HideIps);
         }
 
         // ---------- more than one headset ----------
@@ -798,13 +798,7 @@ namespace Framenal
         {
             ThreadPool.QueueUserWorkItem(delegate
             {
-                string address, name = null, said;
-                int port;
-                Ssh.ResolveTarget(host, out address, out port);
-                if (address == null) address = host;
-                try { if (Ssh.RunQuiet(Ssh.SshPath(), Ssh.BatchArgs(host, "hostname", 6), out said) == 0 && said.Length > 0) name = said.Split('\n')[0].Trim(); }
-                catch { }
-                Headsets.Remember(headsetsFile, address, name);
+                Headsets.Learn(headsetsFile, host);
                 try { BeginInvoke(new Action(delegate { if (!pickBtn.Visible) { pickBtn.Visible = true; LayoutHeader(); } })); } catch { }
             });
         }
@@ -820,7 +814,7 @@ namespace Framenal
             foreach (var h in list)
             {
                 string address = h[0];
-                string shown = settings.HideIps ? Privacy.Mask(address, true, false) : address;
+                string shown = Privacy.Mask(address, settings.HideIps, false);
                 var item = new ToolStripMenuItem((address == current ? "\u2713 " : "    ") + h[1] + "   " + shown) { ForeColor = Theme.Text };
                 item.Click += delegate { SwitchHeadset(address); };
                 menu.Items.Add(item);
@@ -851,7 +845,7 @@ namespace Framenal
             catch (Exception ex) { Append(L.F("Couldn't update the SSH settings: {0}", ex.Message) + "\n", Theme.ErrText); return; }
             hostBox.Text = Ssh.Alias;
             SaveSettings();
-            Append("\n--- " + L.F("switched to {0}", settings.HideIps ? Privacy.Mask(address, true, false) : address) + " ---\n", Theme.Muted);
+            Append("\n--- " + L.F("switched to {0}", Privacy.Mask(address, settings.HideIps, false)) + " ---\n", Theme.Muted);
             TestConnection();
         }
     }

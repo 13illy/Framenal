@@ -269,7 +269,7 @@ namespace Framenal
 
             double badgeW = string.IsNullOrEmpty(badge) ? 0 : 24;
             double left = AlignLeft ? 10 : 4;
-            double maxW = Math.Max(1, w - left - (AlignLeft ? 4 : 4) - badgeW);
+            double maxW = Math.Max(1, w - left - 4 - badgeW);
             var ft = new FormattedText(text ?? "", CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
                 Ui.Face(Bold), Ui.UiSize, Ui.B(fg));
             ft.MaxTextWidth = maxW;

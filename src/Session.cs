@@ -81,6 +81,12 @@ namespace Framenal
             return new string(c);
         }
 
+        // The host box shows blocks while it holds an IP address and IPs are hidden.
+        public static char HostChar(string text, bool hideIps)
+        {
+            return hideIps && Mask(text, true, false) != text ? Block : '\0';
+        }
+
         static void Hide(Regex r, string text, char[] c)
         {
             foreach (Match m in r.Matches(text))
@@ -111,6 +117,18 @@ namespace Framenal
         public static void Save(string path, List<string[]> list)
         {
             try { File.WriteAllLines(path, list.Select(h => h[0] + "\t" + h[1]).ToArray()); } catch { }
+        }
+
+        // Run on a background thread after a good connection check: finds the address and hostname of "host" and remembers them.
+        public static void Learn(string path, string host)
+        {
+            string address, name = null, said;
+            int port;
+            Ssh.ResolveTarget(host, out address, out port);
+            if (address == null) address = host;
+            try { if (Ssh.RunQuiet(Ssh.SshPath(), Ssh.BatchArgs(host, "hostname", 6), out said) == 0 && said.Length > 0) name = said.Split('\n')[0].Trim(); }
+            catch { }
+            Remember(path, address, name);
         }
 
         public static void Remember(string path, string address, string name)
