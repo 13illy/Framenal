@@ -67,7 +67,7 @@ namespace Framenal
         public override void OnFrameworkInitializationCompleted()
         {
             var single = ApplicationLifetime as ISingleViewApplicationLifetime;
-            if (single != null) single.MainView = new MainView();
+            if (single != null) single.MainView = new Splash(new MainView());
             base.OnFrameworkInitializationCompleted();
         }
     }

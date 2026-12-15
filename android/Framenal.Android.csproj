@@ -33,6 +33,7 @@
     <Compile Include="..\src\Session.cs" Link="Session.cs" />
     <Compile Include="..\src\Updater.cs" Link="Updater.cs" />
     <Compile Include="..\linux\Ui.cs" Link="Ui.cs" />
+    <EmbeddedResource Include="Resources\drawable\icon.png" LogicalName="icon.png" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia.Android" Version="12.2.1" />
