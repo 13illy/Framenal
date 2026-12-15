@@ -110,7 +110,11 @@ namespace Framenal
         {
             var single = ApplicationLifetime as ISingleViewApplicationLifetime;
             L.Use(Settings.Load(MainView.SettingsPath).Language, Java.Util.Locale.Default.ToLanguageTag());
-            if (single != null) single.MainView = new Splash(new MainView());
+            var splash = new Splash(new MainView());
+            // MainView pads itself by exactly what the bars cover (see OnAttachedToVisualTree); Avalonia's own safe-area
+            // padding came on top of Android's and doubled the gaps at the top and bottom.
+            TopLevel.SetAutoSafeAreaPadding(splash, false);
+            if (single != null) single.MainView = splash;
             base.OnFrameworkInitializationCompleted();
         }
     }
@@ -653,20 +657,8 @@ namespace Framenal
             var page = new StackPanel { Margin = new Thickness(16, 8, 16, 24), MaxWidth = 720 }; // not stretched across a tablet
             Control Row(string title, string sub, bool on, Action<bool> set)
             {
-                // A square switch on the right: a square track with a square thumb. On: amber track, thumb
-                // right. Off: grey outline, grey thumb left. No rounded corners. Tap anywhere on the row.
-                bool state = on;
-                var thumb = new Border { Width = 18, Height = 18, VerticalAlignment = VerticalAlignment.Center,
-                                         HorizontalAlignment = HorizontalAlignment.Left };
-                var box = new Border { Width = 50, Height = 28, BorderThickness = new Thickness(2), Padding = new Thickness(3),
-                                       VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0), Child = thumb };
-                Action show = delegate
-                {
-                    box.Background = state ? Ui.B(Ui.Amber) : Brushes.Transparent;
-                    box.BorderBrush = Ui.B(state ? Ui.Amber : Ui.Muted);
-                    thumb.Background = Ui.B(state ? Ui.Bg : Ui.Muted);
-                    thumb.HorizontalAlignment = state ? HorizontalAlignment.Right : HorizontalAlignment.Left;
-                };
+                // A square switch on the right (drawn by hand: a plain Border version came up blank until tapped). Tap anywhere on the row.
+                var box = new SquareSwitch { On = on, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) };
                 var subText = Ui.Label(L.T(sub), Ui.Muted, false, 12);
                 subText.TextWrapping = TextWrapping.Wrap;
                 var text = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center,
@@ -675,7 +667,7 @@ namespace Framenal
                 DockPanel.SetDock(box, Dock.Right);
                 row.Children.Add(box);
                 row.Children.Add(text);
-                row.Tapped += delegate { state = !state; show(); set(state); Prefs.Save(); terminal.PrefsChanged(); };
+                row.Tapped += delegate { box.On = !box.On; box.InvalidateVisual(); set(box.On); Prefs.Save(); terminal.PrefsChanged(); };
                 return new Border { BorderBrush = Ui.B(Ui.Line), BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(0, 8), Child = row };
             }
             TextBlock Group(string name)
@@ -917,5 +909,23 @@ namespace Framenal
         }
 
         void Print(string text, Color color) { terminal.Print(text, color); }
+    }
+
+    // A square switch: a square track and a square thumb, no rounded corners. On: amber track, dark thumb on the right.
+    // Off: grey outline, grey thumb on the left. Mirrors itself in right-to-left languages, like Android's own.
+    class SquareSwitch : Control
+    {
+        public bool On;
+
+        public SquareSwitch() { Width = 50; Height = 28; }
+
+        public override void Render(DrawingContext ctx)
+        {
+            var track = new Rect(1, 1, 48, 26); // the 2 dp outline, centred on the edge
+            var thumb = new Rect(On ? 27 : 5, 5, 18, 18);
+            if (On) ctx.FillRectangle(Ui.B(Ui.Amber), new Rect(0, 0, 50, 28));
+            else ctx.DrawRectangle(new Pen(Ui.B(Ui.Muted), 2), track);
+            ctx.FillRectangle(Ui.B(On ? Ui.Bg : Ui.Muted), thumb);
+        }
     }
 }
