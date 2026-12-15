@@ -727,7 +727,7 @@ namespace Framenal
 
         void Check(ContextMenuStrip menu, string text, bool on, Action<bool> set)
         {
-            var item = new ToolStripMenuItem(text) { Checked = on, ForeColor = Theme.Text };
+            var item = new ToolStripMenuItem((on ? "\u2713 " : "    ") + text) { ForeColor = Theme.Text }; // own tick: the check margin paints a white square
             item.Click += delegate
             {
                 set(!on);
@@ -742,7 +742,7 @@ namespace Framenal
 
         static ContextMenuStrip DarkMenu()
         {
-            var menu = new ContextMenuStrip { BackColor = Theme.Input, ForeColor = Theme.Text, ShowImageMargin = false, ShowCheckMargin = true, Font = Theme.Ui };
+            var menu = new ContextMenuStrip { BackColor = Theme.Input, ForeColor = Theme.Text, ShowImageMargin = false, ShowCheckMargin = false, Font = Theme.Ui };
             menu.Closed += delegate { menu.BeginInvoke(new Action(menu.Dispose)); };
             return menu;
         }
@@ -775,7 +775,6 @@ namespace Framenal
         void PickHeadset()
         {
             var menu = DarkMenu();
-            menu.ShowCheckMargin = false;
             string current;
             int port;
             Ssh.ResolveTarget(Host(), out current, out port);
