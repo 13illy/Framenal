@@ -5,17 +5,20 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Framenal
 {
-    // settings.txt: host=, setup=done, updates=off, skip=<version>. Windows writes CRLF, Linux LF.
+    // settings.txt: host=, setup=done, updates=off, skip=<version>, hide-ips, hide-secrets. Windows writes CRLF, Linux LF.
     class Settings
     {
         public string Host = "frame";
         public bool SetupDone;
         public bool AutoUpdateCheck = true;  // updates=off turns the check on open off
         public string SkippedVersion = "";   // skip=<version> silences the prompt for that one version
+        public bool HideIps, HideSecrets;    // shown as blocks in the output (for screen recording); Copy gives the real text
 
         public static Settings Load(string path)
         {
@@ -30,6 +33,8 @@ namespace Framenal
                         if (line.Trim() == "setup=done") s.SetupDone = true;
                         if (line.Trim() == "updates=off") s.AutoUpdateCheck = false;
                         if (line.StartsWith("skip=") && line.Length > 5) s.SkippedVersion = line.Substring(5).Trim();
+                        if (line.Trim() == "hide-ips") s.HideIps = true;
+                        if (line.Trim() == "hide-secrets") s.HideSecrets = true;
                     }
                 }
             }
@@ -43,9 +48,82 @@ namespace Framenal
             try
             {
                 File.WriteAllText(path, "host=" + Host + nl + (SetupDone ? "setup=done" + nl : "") +
-                    (AutoUpdateCheck ? "" : "updates=off" + nl) + (SkippedVersion.Length > 0 ? "skip=" + SkippedVersion + nl : ""));
+                    (AutoUpdateCheck ? "" : "updates=off" + nl) + (SkippedVersion.Length > 0 ? "skip=" + SkippedVersion + nl : "") +
+                    (HideIps ? "hide-ips" + nl : "") + (HideSecrets ? "hide-secrets" + nl : ""));
             }
             catch { }
+        }
+    }
+
+    // Hiding IP addresses and secrets in the output, for screen recording. Each hidden character becomes a block, so the
+    // text keeps its length and a position in what's shown is the same position in the real text (Copy uses that).
+    static class Privacy
+    {
+        // password=..., token ..., api_key=..., sshpass -p ..., curl -u user:..., scheme://user:...@ (the value only).
+        static readonly Regex Secret = new Regex(
+            @"\b(?:pass(?:word|wd)?|pwd|token|secret|api[_-]?key|bearer)\b\s*[=: ]\s*(?<v>[^\s'""]+)|\bsshpass\s+-p\s*(?<v>\S+)|" +
+            @"\s-u\s*[^\s:]+:(?<v>\S+)|://[^/\s:@]+:(?<v>[^@\s]+)@", RegexOptions.IgnoreCase);
+        // IPv4, and IPv6 written in full or with :: (not clock times like 08:30:53).
+        static readonly Regex Ip = new Regex(
+            @"(?<v>\b\d{1,3}(?:\.\d{1,3}){3}\b|\b(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}\b|\b[0-9a-f]{1,4}(?::[0-9a-f]{1,4})*::(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4})*)?\b)",
+            RegexOptions.IgnoreCase);
+        public const char Block = '\u2588';
+
+        public static string Mask(string text, bool ips, bool secrets)
+        {
+            if (string.IsNullOrEmpty(text) || !(ips || secrets)) return text;
+            var c = text.ToCharArray();
+            if (secrets) Hide(Secret, text, c);
+            if (ips) Hide(Ip, text, c);
+            return new string(c);
+        }
+
+        static void Hide(Regex r, string text, char[] c)
+        {
+            foreach (Match m in r.Matches(text))
+                foreach (Capture v in m.Groups["v"].Captures)
+                    for (int i = v.Index; i < v.Index + v.Length; i++) if (c[i] != '\n') c[i] = Block;
+        }
+    }
+
+    // headsets.txt: every Frame this computer has connected to, newest first: address, a tab, its hostname.
+    class Headsets
+    {
+        public static List<string[]> Load(string path)
+        {
+            var list = new List<string[]>();
+            try
+            {
+                if (File.Exists(path))
+                    foreach (var line in File.ReadAllLines(path))
+                    {
+                        var p = line.Split('\t');
+                        if (p[0].Trim().Length > 0) list.Add(new[] { p[0].Trim(), p.Length > 1 && p[1].Trim().Length > 0 ? p[1].Trim() : p[0].Trim() });
+                    }
+            }
+            catch { }
+            return list;
+        }
+
+        public static void Save(string path, List<string[]> list)
+        {
+            try { File.WriteAllLines(path, list.Select(h => h[0] + "\t" + h[1]).ToArray()); } catch { }
+        }
+
+        public static void Remember(string path, string address, string name)
+        {
+            var list = Load(path);
+            var old = list.FirstOrDefault(h => h[0] == address);
+            list.RemoveAll(h => h[0] == address);
+            list.Insert(0, new[] { address, name ?? (old != null ? old[1] : address) });
+            Save(path, list);
+        }
+
+        public static void Forget(string path, string address)
+        {
+            var list = Load(path);
+            list.RemoveAll(h => h[0] == address);
+            Save(path, list);
         }
     }
 

@@ -3,6 +3,14 @@
 Each release's notes come from its section here (release.ps1 copies them onto the GitHub Release,
 and Framenal shows them in its update prompt). The version number lives in VERSION.
 
+## Unreleased
+
+- Add and Edit list now work inside Framenal: Add asks for a name and the command (with options for its own window and "ask first"), and Edit list opens the whole list in a window of its own. No more Notepad and Reload.
+- New Copy button next to Clear: copies the output you've selected, or all of it.
+- More than one Steam Frame: every headset you connect to is remembered. The new ▾ next to HOST lists them; pick one to switch to it, add another, or forget one.
+- Setup's search finds every Frame on your network (a second one answers as frame-2), and lets you pick which to set up.
+- New Hide button: shows IP addresses and/or secrets (passwords, tokens, keys) in the output as blocks, handy for screen recording. Copy still gives the real text.
+
 ## 1.2.0
 
 - Framenal is now open source under the MIT License. The source is now in this repository, next to the website and the releases.
