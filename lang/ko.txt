@@ -229,7 +229,6 @@ Wheel buzz	휠 진동
 Key buzz	키 진동
 Off: prompts like sudo's Password: show dots, and password=… in a line shows ███.	끄면: sudo의 Password: 같은 입력은 점으로 보이고, 줄 안의 password=…는 ███로 보입니다.
 Off: tokens and keys in a line (token=…, api_key=…) show as ███. Copy still gives the real text.	끄면: 줄 안의 토큰과 키(token=…, api_key=…)가 ███로 보입니다. 복사하면 실제 텍스트가 복사됩니다.
-Off: IP addresses show as ███, in the typing box and the address box. Handy for screen recording.	끄면: IP 주소가 입력 상자와 주소 상자에서 ███로 보입니다. 화면 녹화할 때 편합니다.
 Shows where you are, like 3/12, on the wheel.	휠에 현재 위치를 3/12처럼 표시합니다.
 A light tick for each step of the wheel.	휠을 한 칸 돌릴 때마다 가볍게 진동합니다.
 A light tap when you press Esc, Tab, Ctrl, Stop or Enter.	Esc, Tab, Ctrl, 중지, Enter를 누르면 가볍게 진동합니다.

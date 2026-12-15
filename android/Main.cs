@@ -716,7 +716,7 @@ namespace Framenal
             page.Children.Add(Row("Show passwords", "Off: prompts like sudo's Password: show dots, and password=\u2026 in a line shows \u2588\u2588\u2588.", Prefs.ShowPasswords, v => Prefs.ShowPasswords = v));
             page.Children.Add(Row("Show secrets", "Off: tokens and keys in a line (token=\u2026, api_key=\u2026) show as \u2588\u2588\u2588. Copy still gives the real text.",
                                   Prefs.ShowSecrets, v => Prefs.ShowSecrets = v));
-            page.Children.Add(Row("Show IP addresses", "Off: IP addresses show as \u2588\u2588\u2588, in the typing box and the address box. Handy for screen recording.",
+            page.Children.Add(Row("Show IP addresses", "Off: IP addresses show as \u2588\u2588\u2588 in the terminal, the typing box and the address box. Handy for screen recording.",
                                   Prefs.ShowIps, v => { Prefs.ShowIps = v; MaskHost(); }));
             page.Children.Add(Group("Scroll wheel and keys"));
             page.Children.Add(Row("History counter", "Shows where you are, like 3/12, on the wheel.", Prefs.WheelCounter, v => Prefs.WheelCounter = v));
@@ -882,7 +882,7 @@ namespace Framenal
             try { await terminal.Open(host); }
             catch (Exception ex) { SetStatus("can't connect", Ui.Red); Print(L.MonoF("Couldn't open a shell: {0}", ex.Message) + "\n", Ui.ErrText); return false; }
             OffScreen.AskOnce(Dir);
-            OffScreen.Running = L.F("Shell open on {0}", host);
+            OffScreen.Running = L.F("Shell open on {0}", Prefs.Mask(host)); // the notification can be on a recording too
             return true;
         }
 

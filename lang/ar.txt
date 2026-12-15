@@ -229,7 +229,6 @@ Wheel buzz	اهتزاز العجلة
 Key buzz	اهتزاز المفاتيح
 Off: prompts like sudo's Password: show dots, and password=… in a line shows ███.	عند الإيقاف: تظهر طلبات مثل Password: من sudo نقاطًا، ويظهر password=… في السطر هكذا ███.
 Off: tokens and keys in a line (token=…, api_key=…) show as ███. Copy still gives the real text.	عند الإيقاف: تظهر الرموز والمفاتيح في السطر (token=…، api_key=…) هكذا ███. النسخ يعطي النص الحقيقي.
-Off: IP addresses show as ███, in the typing box and the address box. Handy for screen recording.	عند الإيقاف: تظهر عناوين IP هكذا ███ في مربع الكتابة ومربع العنوان. مفيد لتسجيل الشاشة.
 Shows where you are, like 3/12, on the wheel.	يُظهر موضعك على العجلة، مثل 3/12.
 A light tick for each step of the wheel.	نقرة خفيفة مع كل خطوة للعجلة.
 A light tap when you press Esc, Tab, Ctrl, Stop or Enter.	نقرة خفيفة عند الضغط على Esc أو Tab أو Ctrl أو إيقاف أو Enter.

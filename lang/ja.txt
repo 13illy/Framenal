@@ -229,7 +229,6 @@ Wheel buzz	ホイールの振動
 Key buzz	キーの振動
 Off: prompts like sudo's Password: show dots, and password=… in a line shows ███.	オフ：sudo の Password: などの入力は点で表示され、行内の password=… は ███ と表示されます。
 Off: tokens and keys in a line (token=…, api_key=…) show as ███. Copy still gives the real text.	オフ：行内のトークンやキー（token=…、api_key=…）は ███ と表示されます。コピーすると本来のテキストが得られます。
-Off: IP addresses show as ███, in the typing box and the address box. Handy for screen recording.	オフ：IP アドレスは入力欄とアドレス欄で ███ と表示されます。画面録画に便利です。
 Shows where you are, like 3/12, on the wheel.	ホイールに現在位置（例：3/12）を表示します。
 A light tick for each step of the wheel.	ホイールを 1 段回すごとに軽く振動します。
 A light tap when you press Esc, Tab, Ctrl, Stop or Enter.	Esc、Tab、Ctrl、停止、Enter を押したときに軽く振動します。

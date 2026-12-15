@@ -229,7 +229,6 @@ Wheel buzz	滚轮振动
 Key buzz	按键振动
 Off: prompts like sudo's Password: show dots, and password=… in a line shows ███.	关闭时：sudo 的 Password: 等提示显示为圆点，行中的 password=… 显示为 ███。
 Off: tokens and keys in a line (token=…, api_key=…) show as ███. Copy still gives the real text.	关闭时：行中的令牌和密钥（token=…、api_key=…）显示为 ███。复制时仍得到真实文本。
-Off: IP addresses show as ███, in the typing box and the address box. Handy for screen recording.	关闭时：IP 地址在输入框和地址框中显示为 ███。录屏时很方便。
 Shows where you are, like 3/12, on the wheel.	在滚轮上显示你的位置，例如 3/12。
 A light tick for each step of the wheel.	滚轮每转一格轻微振动一下。
 A light tap when you press Esc, Tab, Ctrl, Stop or Enter.	按 Esc、Tab、Ctrl、停止或 Enter 时轻微振动。

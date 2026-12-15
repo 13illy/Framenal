@@ -558,6 +558,11 @@ namespace Framenal
             for (int r = 0; r < Term.Rows; r++)
             {
                 var line = buf.Lines[buf.YDisp + r];
+                // Settings' Privacy switches: secrets (and IP addresses, if asked) in the output draw as amber blocks. The
+                // buffer keeps the real text, so turning a switch back shows it again and copying gives the real text.
+                var cells = new char[Term.Cols];
+                for (int i = 0; i < cells.Length; i++) cells[i] = line[i].Width == 0 || line[i].Code < 32 || line[i].Code > 0xFFFF ? ' ' : (char)line[i].Code;
+                string real = new string(cells), masked = Prefs.Mask(real);
                 int c = 0;
                 while (c < Term.Cols)
                 {
@@ -574,6 +579,7 @@ namespace Framenal
                     for (int i = start; i < c; i++)
                     {
                         var cd = line[i];
+                        if (masked[i] != real[i]) { g.FillRectangle(Ui.B(Ui.Amber), new Rect(4 + i * cw, rect.Y, cw, ch)); continue; }
                         if (cd.Width == 0 || cd.Code <= 32) continue;
                         var ft = Glyph(cd.Code, (flags & 1) != 0, fg, size);
                         g.DrawText(ft, new Point(4 + i * cw + (cw * cd.Width - ft.Width) / 2, rect.Y));
