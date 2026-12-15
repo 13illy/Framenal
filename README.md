@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/logo-256.png" width="96" alt="Framenal logo"></p>
 
-<h1 align="center">Framenal: The Easy Steam Frame Remote SHH terminal</h1>
+<h1 align="center">Framenal: The Easy Steam Frame Remote SHH Terminal</h1>
 
 Send commands to a Steam Frame's Linux terminal from Windows or Linux, over SSH.
 
