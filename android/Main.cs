@@ -238,7 +238,7 @@ namespace Framenal
             var sliver = new Border { Background = Ui.B(Ui.Amber), Width = 4, Height = 90, HorizontalAlignment = HorizontalAlignment.Right };
             var tab = new Panel
             {
-                Background = Brushes.Transparent, MinWidth = 24, // a finger-sized target even as a sliver
+                Background = Brushes.Transparent, MinWidth = 40, MinHeight = 120, // a finger-sized target even as a sliver
                 HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Children = { label, sliver }
             };
             bool found = File.Exists(FoundPath);
