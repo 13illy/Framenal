@@ -41,7 +41,7 @@ namespace Framenal
     {
         // Header
         BufferedPanel header;
-        FlatButton connectBtn, shellBtn, setupBtn, pickBtn;
+        FlatButton connectBtn, shellBtn, setupBtn, pickBtn, settingsBtn;
         Panel hostInput;
         TextBox hostBox;
         Image logo;
@@ -60,7 +60,7 @@ namespace Framenal
         BufferedPanel bottom;
         Panel cmdInput;
         TextBox cmdBox;
-        FlatButton runBtn, stopBtn, copyBtn, clearBtn, privacyBtn;
+        FlatButton runBtn, stopBtn, clearBtn, privacyBtn;
         // The output as it really is, and as shown (IPs and secrets as blocks when hidden). Same length, so a position in
         // one is the same position in the other and in the box.
         readonly StringBuilder realOut = new StringBuilder(), shownOut = new StringBuilder();
@@ -191,6 +191,10 @@ namespace Framenal
             setupBtn.Click += delegate { OpenSetup(); };
             tips.SetToolTip(setupBtn, L.T("Walk through connecting this PC to the headset (Developer Mode, SSH, password-free login)."));
 
+            settingsBtn = new FlatButton(L.T("Settings"), false);
+            settingsBtn.Click += delegate { OpenSettings(); };
+            tips.SetToolTip(settingsBtn, L.T("Your headsets, privacy, updates and language."));
+
             hostBox = new TextBox();
             hostBox.RightToLeft = RightToLeft.No;
             hostInput = MakeInput(hostBox, Theme.Ui);
@@ -206,6 +210,7 @@ namespace Framenal
             header.Controls.Add(hostInput);
             header.Controls.Add(shellBtn);
             header.Controls.Add(setupBtn);
+            header.Controls.Add(settingsBtn);
         }
 
         void LayoutHeader()
@@ -216,7 +221,8 @@ namespace Framenal
             statusX = 74 + titleW + 12;
             int nameW = TextRenderer.MeasureText("STEAM FRAME", Theme.UiBold).Width;
             connectBtn.Location = new Point(statusX + 14 + nameW + 6, by);
-            setupBtn.Location = new Point(header.Width - 16 - setupBtn.Width, by);
+            settingsBtn.Location = new Point(header.Width - 16 - settingsBtn.Width, by);
+            setupBtn.Location = new Point(settingsBtn.Left - 8 - setupBtn.Width, by);
             shellBtn.Location = new Point(setupBtn.Left - 8 - shellBtn.Width, by);
             hostInput.Size = new Size(130, 32);
             pickBtn.Size = new Size(32, 32);
@@ -271,6 +277,10 @@ namespace Framenal
             output.WordWrap = false;
             output.RightToLeft = RightToLeft.No; // commands and their output stay left to right
             output.DetectUrls = false;
+            output.KeyDown += delegate(object s, KeyEventArgs e)
+            {
+                if (e.Control && (e.KeyCode == Keys.C || e.KeyCode == Keys.Insert)) { CopyOutput(); e.SuppressKeyPress = true; }
+            };
             Theme.DarkScrollbars(output);
             holder.Controls.Add(output);
             return holder;
@@ -307,7 +317,7 @@ namespace Framenal
 
             var foot = new BufferedPanel();
             foot.Dock = DockStyle.Bottom;
-            foot.Height = 104;
+            foot.Height = 80;
             var add = new FlatButton(L.T("Add"), false);
             add.Location = new Point(16, 10);
             add.Click += delegate { AddQuickCommand(); };
@@ -321,9 +331,6 @@ namespace Framenal
             var ver = BuildVersionLink();
             ver.Location = new Point(16, 50);
             foot.Controls.Add(ver);
-            var lang = BuildLanguageLink();
-            lang.Location = new Point(16, 74);
-            foot.Controls.Add(lang);
             foot.Paint += delegate(object s, PaintEventArgs e)
             {
                 using (var p = new Pen(Theme.Line)) e.Graphics.DrawLine(p, 0, 0, 0, foot.Height);
@@ -361,19 +368,15 @@ namespace Framenal
             stopBtn = new FlatButton(L.T("Stop"), false);
             stopBtn.Click += delegate { if (run != null) run.Stop(); };
             stopBtn.Enabled = false;
-            copyBtn = new FlatButton(L.T("Copy"), false);
-            copyBtn.Click += delegate { CopyOutput(); };
-            tips.SetToolTip(copyBtn, L.T("Copy the selected output, or all of it if nothing is selected."));
             clearBtn = new FlatButton(L.T("Clear"), false);
             clearBtn.Click += delegate { ClearOutput(); };
             privacyBtn = new FlatButton(L.T("Hidden"), false); // sized for the longer label
             privacyBtn.Click += delegate { PrivacyMenu(); };
-            tips.SetToolTip(privacyBtn, L.T("Hide IP addresses or secrets in the output, for screen recording. Copy still gives the real text."));
+            tips.SetToolTip(privacyBtn, L.T("Hide IP addresses or secrets in the output, for screen recording. Ctrl+C still copies the real text."));
 
             bottom.Controls.Add(cmdInput);
             bottom.Controls.Add(runBtn);
             bottom.Controls.Add(stopBtn);
-            bottom.Controls.Add(copyBtn);
             bottom.Controls.Add(clearBtn);
             bottom.Controls.Add(privacyBtn);
         }
@@ -383,8 +386,7 @@ namespace Framenal
             if (bottom == null) return;
             int by = (bottom.Height - 32) / 2 + 1;
             clearBtn.Location = new Point(bottom.Width - 16 - clearBtn.Width, by);
-            copyBtn.Location = new Point(clearBtn.Left - 8 - copyBtn.Width, by);
-            privacyBtn.Location = new Point(copyBtn.Left - 8 - privacyBtn.Width, by);
+            privacyBtn.Location = new Point(clearBtn.Left - 8 - privacyBtn.Width, by);
             stopBtn.Location = new Point(privacyBtn.Left - 8 - stopBtn.Width, by);
             runBtn.Location = new Point(stopBtn.Left - 8 - runBtn.Width, by);
             cmdInput.Location = new Point(38, by);
@@ -424,35 +426,6 @@ namespace Framenal
         {
             settings.Host = hostBox.Text.Trim();
             settings.Save(settingsFile);
-        }
-
-        // "Language: English" under the version link. Picking one saves it and restarts Framenal in it.
-        Label BuildLanguageLink()
-        {
-            var link = new Label();
-            link.AutoSize = false;
-            link.Size = new Size(230, 20);
-            link.ForeColor = Theme.Dim;
-            link.Cursor = Cursors.Hand;
-            link.Text = L.T("Language") + ": " + L.CurrentName;
-            link.MouseEnter += delegate { link.ForeColor = Theme.Muted; };
-            link.MouseLeave += delegate { link.ForeColor = Theme.Dim; };
-            var menu = new ContextMenuStrip();
-            for (int i = -1; i < L.Codes.Length; i++)
-            {
-                string code = i < 0 ? "" : L.Codes[i];
-                var item = menu.Items.Add(i < 0 ? L.T("Same as Windows") : L.Names[i]);
-                ((ToolStripMenuItem)item).Checked = code == settings.Language;
-                item.Click += delegate
-                {
-                    if (code == settings.Language) return;
-                    settings.Language = code;
-                    SaveSettings();
-                    Application.Restart();
-                };
-            }
-            link.Click += delegate { menu.Show(link, 0, link.Height); };
-            return link;
         }
 
         void LoadQuickCommands()
@@ -669,12 +642,12 @@ namespace Framenal
             realOut.Length = shownOut.Length = 0;
         }
 
+        // Ctrl+C in the output: the real text of the selection, even where the box shows blocks.
         void CopyOutput()
         {
-            // The real text, even where the box shows blocks.
             int at = output.SelectionStart, len = output.SelectionLength;
-            string text = len > 0 && at + len <= realOut.Length ? realOut.ToString(at, len) : realOut.ToString();
-            if (text.Length == 0) return;
+            if (len == 0 || at + len > realOut.Length) return;
+            string text = realOut.ToString(at, len);
             try { Clipboard.SetText(text.Replace("\n", "\r\n")); } catch { } // the clipboard can be briefly locked by another app
         }
 
@@ -766,15 +739,7 @@ namespace Framenal
         void Check(ContextMenuStrip menu, string text, bool on, Action<bool> set)
         {
             var item = new ToolStripMenuItem((on ? "\u2713 " : "    ") + text) { ForeColor = Theme.Text }; // own tick: the check margin paints a white square
-            item.Click += delegate
-            {
-                set(!on);
-                SaveSettings();
-                Remask(0);
-                MaskHost();
-                privacyBtn.Text = settings.HideIps || settings.HideSecrets ? L.T("Hidden") : L.T("Hide");
-                LayoutBottom();
-            };
+            item.Click += delegate { set(!on); PrivacyChanged(); };
             menu.Items.Add(item);
         }
 

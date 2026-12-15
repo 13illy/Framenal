@@ -307,4 +307,54 @@ namespace Framenal
         public Color Color { get { return color; } set { color = value; InvalidateVisual(); } }
         public override void Render(DrawingContext g) { g.FillRectangle(Ui.B(color), new Rect(0, 0, 8, 8)); }
     }
+    // On/off switch with square edges: a square knob in a square track, amber with the knob on the right when on.
+    // A ToggleButton underneath, so clicks, Space, focus and screen readers work as usual; only the drawing is ours.
+    class SquareSwitch : Avalonia.Controls.Primitives.ToggleButton
+    {
+        public const double W = 44, H = 22;
+        bool hover;
+        public bool Hover { get { return hover; } set { hover = value; InvalidateVisual(); } } // the row under the pointer
+
+        public SquareSwitch(string name, bool on)
+        {
+            IsChecked = on;
+            Width = W + 4;
+            Height = H + 4;
+            Cursor = new Cursor(StandardCursorType.Hand);
+            Template = new Avalonia.Controls.Templates.FuncControlTemplate<SquareSwitch>((c, s) => new Panel());
+            AutomationProperties.SetName(this, name);
+            VerticalAlignment = VerticalAlignment.Center;
+        }
+
+        bool keyFocus; // the focus ring only shows when focus arrived by keyboard
+        protected override void OnGotFocus(FocusChangedEventArgs e) { keyFocus = e.NavigationMethod != NavigationMethod.Pointer; InvalidateVisual(); base.OnGotFocus(e); }
+        protected override void OnLostFocus(FocusChangedEventArgs e) { keyFocus = false; InvalidateVisual(); base.OnLostFocus(e); }
+
+        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+        {
+            base.OnPropertyChanged(change);
+            if (change.Property == IsCheckedProperty || change.Property == IsPointerOverProperty) InvalidateVisual();
+        }
+
+        public override void Render(DrawingContext g)
+        {
+            bool on = IsChecked == true, hot = Hover || IsPointerOver;
+            const double k = H - 8; // the knob
+            var track = new Rect(2, 2, W, H);
+            double kx = on ? track.X + W - 4 - k : track.X + 4;
+            if (on)
+            {
+                g.FillRectangle(Ui.B(hot ? Ui.AmberHover : Ui.Amber), track);
+                g.FillRectangle(Ui.B(Ui.Bg), new Rect(kx, track.Y + 4, k, k));
+            }
+            else
+            {
+                g.FillRectangle(Ui.B(Ui.Bg), track);
+                g.DrawRectangle(new Pen(Ui.B(hot ? Ui.Amber : Ui.Muted), 1), track.Deflate(0.5));
+                g.FillRectangle(Ui.B(hot ? Ui.Amber : Ui.Muted), new Rect(kx, track.Y + 4, k, k));
+            }
+            if (IsFocused && keyFocus)
+                g.DrawRectangle(new Pen(Ui.B(Ui.Amber), 1, new DashStyle(new double[] { 1, 2 }, 0)), new Rect(0.5, 0.5, Bounds.Width - 1, Bounds.Height - 1));
+        }
+    }
 }
