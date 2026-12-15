@@ -432,7 +432,7 @@ namespace Framenal
         void Fit()
         {
             int cols = Math.Max(20, (int)((Bounds.Width - 8) / cw)), rows = Math.Max(5, (int)((Bounds.Height - 8) / ch));
-            Pan(0, 0);
+            Pan(0, 1e6); // shorter than 5 rows (landscape with the keyboard up): show the bottom ones, where the prompt is
             if (cols == Term.Cols && rows == Term.Rows) { Redraw(); return; }
             Term.Resize(cols, rows);
             if (Resized != null) Resized(cols, rows);
