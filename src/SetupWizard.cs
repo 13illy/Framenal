@@ -182,6 +182,39 @@ namespace Framenal
             return l;
         }
 
+        // A list with a hanging indent: wrapped lines line up with the text, not the number or dash.
+        // Numbered for steps to do in order, dashes otherwise.
+        void List(bool numbered, Color color, int gapAfter, params string[] items)
+        {
+            const int Indent = 26;
+            for (int i = 0; i < items.Length; i++)
+            {
+                var row = new FlowLayoutPanel
+                {
+                    AutoSize = true,
+                    WrapContents = false,
+                    Margin = new Padding(0, 0, 0, i == items.Length - 1 ? gapAfter : 8)
+                };
+                row.Controls.Add(new Label
+                {
+                    Text = numbered ? (i + 1) + "." : "-",
+                    AutoSize = false,
+                    Size = new Size(Indent, 18),
+                    ForeColor = numbered ? Theme.Amber : color,
+                    Margin = new Padding(0)
+                });
+                row.Controls.Add(new Label
+                {
+                    Text = items[i],
+                    AutoSize = true,
+                    MaximumSize = new Size(TextW - Indent, 0),
+                    ForeColor = color,
+                    Margin = new Padding(0)
+                });
+                content.Controls.Add(row);
+            }
+        }
+
         Label Status()
         {
             var l = new Label { AutoSize = true, MaximumSize = new Size(TextW, 0), Margin = new Padding(0, 3, 0, 3), Visible = false };
@@ -226,10 +259,11 @@ namespace Framenal
             Heading("Set up Framenal");
             Para("Framenal sends commands to your Steam Frame's Linux terminal over SSH, a secure remote login. " +
                  "This connects this PC to the headset. It takes a couple of minutes:", Theme.Text, 12);
-            Para("  1. Turn on Developer Mode on the headset\n" +
-                 "  2. Find the headset on your network\n" +
-                 "  3. Set up SSH on this PC\n" +
-                 "  4. Let this PC log in without typing a password", Theme.Muted, 20);
+            List(true, Theme.Muted, 20,
+                "Turn on Developer Mode on the headset",
+                "Find the headset on your network",
+                "Set up SSH on this PC",
+                "Let this PC log in without typing a password");
             var st = Status();
             Set(st, "wait", "Checking whether this PC can already reach the headset...");
             Background(() => { string d; return Ssh.TestLogin(Ssh.Alias, out d); }, ok =>
@@ -243,11 +277,11 @@ namespace Framenal
         {
             Heading("Turn on Developer Mode");
             Para("On the headset, do this once:", Theme.Text, 12);
-            Para("1. Open Steam Settings > System.\n\n" +
-                 "2. Turn on Developer Mode. This allows SSH, adb and remote desktop.\n\n" +
-                 "3. In the list on the left, scroll down to Developer. Near the bottom of that page, choose Set User Password.\n\n" +
-                 "4. Pick a password and remember it. You'll type it once in a later step, and the headset asks for it when a command uses sudo.",
-                 Theme.Text, 14);
+            List(true, Theme.Text, 14,
+                "Open Steam Settings > System.",
+                "Turn on Developer Mode. This allows SSH, adb and remote desktop.",
+                "In the list on the left, scroll down to Developer. Near the bottom of that page, choose Set User Password.",
+                "Pick a password and remember it. You'll type it once in a later step, and the headset asks for it when a command uses sudo.");
             var link = new LinkLabel
             {
                 Text = "Valve's guide: Steam Frame developer setup",
@@ -264,18 +298,7 @@ namespace Framenal
             };
             content.Controls.Add(link);
 
-            var cb = new CheckBox
-            {
-                Text = "I've turned on Developer Mode and set a password",
-                AutoSize = true,
-                Font = Theme.UiBold,
-                ForeColor = Theme.Text,
-                FlatStyle = FlatStyle.Flat,
-                Checked = devModeDone,
-                Cursor = Cursors.Hand
-            };
-            cb.FlatAppearance.BorderColor = Theme.Amber;
-            cb.FlatAppearance.CheckedBackColor = Theme.Amber;
+            var cb = new AmberCheckBox("I've turned on Developer Mode and set a password") { Checked = devModeDone };
             cb.CheckedChanged += delegate { devModeDone = cb.Checked; UpdateNav(); };
             content.Controls.Add(cb);
         }
@@ -361,11 +384,12 @@ namespace Framenal
         {
             Heading("Set up SSH on this PC");
             Para("This step:", Theme.Text, 6);
-            Para("- checks that Windows' built-in SSH client (OpenSSH Client) is installed\n\n" +
-                 "- creates an SSH key for this PC if it doesn't have one. The key is how the headset recognises this PC, " +
-                 "so it doesn't ask for the password every time.\n\n" +
-                 "- adds a shortcut called \"frame\" to your SSH settings (.ssh\\config in your user folder), pointing at steamos@" +
-                 hostName + ". The old file is backed up first.", Theme.Muted, 14);
+            List(false, Theme.Muted, 14,
+                "checks that Windows' built-in SSH client (OpenSSH Client) is installed",
+                "creates an SSH key for this PC if it doesn't have one. The key is how the headset recognises this PC, " +
+                "so it doesn't ask for the password every time.",
+                "adds a shortcut called \"frame\" to your SSH settings (.ssh\\config in your user folder), pointing at steamos@" +
+                hostName + ". The old file is backed up first.");
             var go = AddButton("SET UP THIS PC", true);
             var s1 = Status();
             var s2 = Status();
@@ -481,12 +505,13 @@ namespace Framenal
             Set(Status(), "ok", "This PC logs in without a password");
             content.Controls.Add(new Label { AutoSize = true, Height = 1, Margin = new Padding(0, 10, 0, 0) });
             Para("Using Framenal:", Theme.Text, 6);
-            Para("- Type a command at the bottom and press Enter. The output appears in the big box.\n\n" +
-                 "- Commands that need a real terminal (sudo, installers that ask questions, live programs like top) open in their own window by themselves. Ctrl+Enter forces a window; Ctrl+Shift+Enter forces running here.\n\n" +
-                 "- If you're in another window when a long command finishes, Framenal flashes and pops up a notification. If the headset sleeps, it reconnects by itself.\n\n" +
-                 "- Quick commands are on the right. Edit list adds your own.\n\n" +
-                 "- Shell opens a full terminal on the headset.\n\n" +
-                 "- Setup, in the top bar, runs this again.", Theme.Muted, 10);
+            List(false, Theme.Muted, 10,
+                "Type a command at the bottom and press Enter. The output appears in the big box.",
+                "Commands that need a real terminal (sudo, installers that ask questions, live programs like top) open in their own window by themselves. Ctrl+Enter forces a window; Ctrl+Shift+Enter forces running here.",
+                "If you're in another window when a long command finishes, Framenal flashes and pops up a notification. If the headset sleeps, it reconnects by itself.",
+                "Quick commands are on the right. Edit list adds your own.",
+                "Shell opens a full terminal on the headset.",
+                "Setup, in the top bar, runs this again.");
         }
         // The ssh work itself (finding the headset, keys, ~/.ssh/config, test login) is in Core.cs.
     }

@@ -3,6 +3,12 @@
 Each release's notes come from its section here (release.ps1 copies them onto the GitHub Release,
 and Framenal shows them in its update prompt). The version number lives in VERSION.
 
+## Unreleased
+
+- Setup: a greyed-out NEXT (or any main button you can't press yet) is now a plain outline, so it reads as "not yet" instead of a dim amber button.
+- Setup: the Developer Mode check box is amber, matching the rest of the wizard (Windows).
+- Setup: lists in the wizard share one style, and long lines wrap in line with the text.
+
 ## 1.2.0
 
 - Framenal is now open source under the MIT License. The source is now in this repository, next to the website and the releases.
