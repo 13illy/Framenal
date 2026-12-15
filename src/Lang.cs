@@ -81,5 +81,9 @@ namespace Framenal
 
         // T, then string.Format: L.F("Update to {0} available", v).
         public static string F(string en, params object[] args) { return string.Format(T(en), args); }
+
+        // For text printed into a terminal: a terminal can't join Arabic letters, so right-to-left languages get English.
+        public static string Mono(string en) { return Rtl ? en : T(en); }
+        public static string MonoF(string en, params object[] args) { return string.Format(Mono(en), args); }
     }
 }

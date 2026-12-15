@@ -5,7 +5,7 @@
     py tools\\translate.py --check      # only list what's missing (exit code 1 if anything is)
     py tools\\translate.py --lang de,fr --model qwen3-vl:8b-instruct
 
-How it finds the English text: every string literal given to L.T(...) or L.F(...) in src/, linux/ and
+How it finds the English text: every string literal given to L.T, L.F, L.Mono or L.MonoF in src/, linux/ and
 android/, plus literals given to helpers that pass a parameter on to L.T (Heading("..."), Button("...")),
 plus array literals translated by index (L.T(StepNames[i])), plus any English already in a lang file.
 Only UI text goes through L.T, so commands and terminal output are never sent to the model.
@@ -125,7 +125,7 @@ def source_strings():
     helpers = {}   # method name -> index of the parameter it translates
     arrays = set()
     for src in files.values():
-        for m in re.finditer(r"\bL\.[TF]\(", src):
+        for m in re.finditer(r"\bL\.(?:T|F|Mono|MonoF)\(", src):
             args = call_args(src, m.end())
             if not args:
                 continue
