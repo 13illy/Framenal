@@ -1,0 +1,214 @@
+# Framenal - العربية (ar). Machine-translated: needs a review by a native speaker.
+# One line per string: English<TAB>translation. \n is a new line. {0} {1} are filled in by the app; keep them.
+# A missing or empty translation shows the English.
+Update to {0} available	يتوفر تحديث إلى {0}
+Framenal - runs commands on your Steam Frame over SSH.	Framenal: يشغّل الأوامر على Steam Frame عبر SSH.
+Type a command below and press Enter. Commands that need a real terminal (sudo, top,\ninstallers that ask questions) open in their own window by themselves.\nCtrl+Enter always uses a window, Ctrl+Shift+Enter always runs here.	اكتب أمرًا في الأسفل واضغط Enter. الأوامر التي تحتاج طرفية حقيقية (sudo و top\nوبرامج التثبيت التي تطرح أسئلة) تُفتح تلقائيًا في نافذة خاصة بها.\nCtrl+Enter يستخدم نافذة دائمًا، و Ctrl+Shift+Enter يشغّل هنا دائمًا.
+[stopped watching here. It may still be running on the headset; open Shell to check.]	[توقفت المتابعة هنا. قد يكون الأمر لا يزال يعمل على النظارة؛ افتح الطرفية للتحقق.]
+The headset wants a password. Click Setup (top right) to set up password-free login.	النظارة تطلب كلمة مرور. انقر الإعداد (أعلى اليمين) لإعداد تسجيل الدخول بلا كلمة مرور.
+Couldn't reach the headset. Check it's awake, on the same Wi-Fi, and Developer Mode is on.\nFramenal will reconnect by itself when the headset is back.	تعذّر الوصول إلى النظارة. تأكد أنها مستيقظة وعلى شبكة Wi-Fi نفسها وأن وضع المطوّر مفعّل.\nسيعيد Framenal الاتصال تلقائيًا عند عودة النظارة.
+(It stopped because it needs a real terminal, so it's running again in its own window.)	(توقف لأنه يحتاج طرفية حقيقية، لذلك يعمل من جديد في نافذة خاصة به.)
+Command finished	انتهى الأمر
+Lost the headset: it's asleep, off, or off the Wi-Fi. Framenal will reconnect when it's back.	انقطع الاتصال بالنظارة: إنها نائمة أو مطفأة أو خارج شبكة Wi-Fi. سيعيد Framenal الاتصال عند عودتها.
+The headset is back: reconnected.	عادت النظارة: تمت إعادة الاتصال.
+check for updates	التحقق من التحديثات
+checking...	جارٍ التحقق...
+no reply	لا رد
+up to date	محدَّث
+"{0}" isn't a valid headset name. Use "frame", a host name, or an IP address.	"{0}" ليس اسم نظارة صالحًا. استخدم "frame" أو اسم مضيف أو عنوان IP.
+Command failed (exit {0})	فشل الأمر (رمز الخروج {0})
+Framenal {0}. Click to check for a newer version.	Framenal {0}. انقر للبحث عن إصدار أحدث.
+Couldn't check for updates: {0}	تعذّر التحقق من التحديثات: {0}
+You can also look at {0}	يمكنك أيضًا زيارة {0}
+Framenal {0} is the latest version.	Framenal {0} هو أحدث إصدار.
+Framenal {0} is out (you have {1}). Click to see what's new.	صدر Framenal {0} (لديك {1}). انقر لترى الجديد.
+Framenal {0} is available (you have {1}).	Framenal {0} متاح (لديك {1}).
+Give it a name.	أعطه اسمًا.
+Paste or type the command.	الصق الأمر أو اكتبه.
+sudo asks for your password	sudo يطلب كلمة مرورك
+ssh opens an interactive login	ssh يفتح تسجيل دخول تفاعليًا
+distrobox enter opens a shell	distrobox enter يفتح صدفة
+The SSH client (OpenSSH) isn't installed.	عميل SSH (OpenSSH) غير مثبّت.
+Install it with your package manager, for example:  sudo apt install openssh-client  (Debian/Ubuntu),  sudo dnf install openssh-clients  (Fedora) or  sudo pacman -S openssh  (Arch). Then click the button again.	ثبّته بمدير الحزم، مثلًا:  sudo apt install openssh-client  (Debian/Ubuntu)،  sudo dnf install openssh-clients  (Fedora) أو  sudo pacman -S openssh  (Arch). ثم انقر الزر مرة أخرى.
+OpenSSH Client isn't installed on this PC.	عميل OpenSSH غير مثبّت على هذا الحاسوب.
+Install it from Windows Settings > System > Optional features > View features (or Add a feature) > OpenSSH Client, then click the button again.	ثبّته من إعدادات Windows > النظام > الميزات الاختيارية > عرض الميزات (أو إضافة ميزة) > عميل OpenSSH، ثم انقر الزر مرة أخرى.
+The SSH client is installed	عميل SSH مثبّت
+OpenSSH Client is installed	عميل OpenSSH مثبّت
+Recreate it in a terminal with:	أعد إنشاءه في طرفية بالأمر:
+SSH key:	مفتاح SSH:
+Couldn't save it: {0}	تعذّر الحفظ: {0}
+{0} asks for a password	{0} يطلب كلمة مرور
+{0} needs a full terminal	{0} يحتاج طرفية كاملة
+scripts piped into {0} often ask questions	السكربتات المُمرَّرة إلى {0} عبر أنبوب تطرح أسئلة غالبًا
+{0} is interactive	{0} برنامج تفاعلي
+SSH key: Framenal's key is already here ({0})	مفتاح SSH: مفتاح Framenal موجود بالفعل ({0})
+Found the key {0} but not its .pub file.	وُجد المفتاح {0} لكن دون ملف ‎.pub الخاص به.
+Couldn't create an SSH key: {0}	تعذّر إنشاء مفتاح SSH: {0}
+SSH key: created one for Framenal ({0})	مفتاح SSH: أُنشئ مفتاح لـ Framenal ({0})
+SSH shortcut: "{0}" points at {1}	اختصار SSH: "{0}" يشير إلى {1}
+Couldn't update the SSH settings: {0}	تعذّر تحديث إعدادات SSH: {0}
+Unexpected reply from GitHub.	رد غير متوقع من GitHub.
+The latest release has no version tag.	أحدث إصدار لا يحمل وسم إصدار.
+This release has no checksum, so it can't be checked. Download it from the website instead.	هذا الإصدار بلا مجموع تحقق، لذا لا يمكن فحصه. نزّله من الموقع بدلًا من ذلك.
+The download didn't match the release's checksum. Try again, or download it from the website.	التنزيل لا يطابق مجموع التحقق للإصدار. حاول مجددًا أو نزّله من الموقع.
+This release has no {0} to download.	هذا الإصدار لا يحتوي على {0} للتنزيل.
+not checked	لم يُفحص
+CONNECT	اتصال
+Check the headset is reachable and the SSH key works.	يتحقق من إمكانية الوصول إلى النظارة وعمل مفتاح SSH.
+Shell	الطرفية
+Open a full interactive SSH session in its own window.	يفتح جلسة SSH تفاعلية كاملة في نافذة خاصة بها.
+Setup	الإعداد
+Walk through connecting this PC to the headset (Developer Mode, SSH, password-free login).	خطوات ربط هذا الحاسوب بالنظارة (وضع المطوّر، SSH، الدخول بلا كلمة مرور).
+SSH host: 'frame' (from your SSH config), or steamos@<ip address>	مضيف SSH: ‏'frame' (من إعدادات SSH لديك) أو steamos@<عنوان ip>
+HOST	المضيف
+QUICK COMMANDS	أوامر سريعة
+Add	إضافة
+Add a quick command (what's in the command box is filled in).	يضيف أمرًا سريعًا (يُملأ بما في مربع الأوامر).
+Edit list	تعديل القائمة
+Edit, reorder or delete quick commands.	تعديل الأوامر السريعة أو ترتيبها أو حذفها.
+Enter = run (opens a window by itself when the command needs a terminal).\nCtrl+Enter = always in its own window.  Ctrl+Shift+Enter = always here.  Up/Down = history.	Enter = تشغيل (يفتح نافذة تلقائيًا إذا احتاج الأمر طرفية).\nCtrl+Enter = دائمًا في نافذة خاصة.  Ctrl+Shift+Enter = دائمًا هنا.  أعلى/أسفل = السجل.
+RUN	تشغيل
+Stop	إيقاف
+Copy	نسخ
+Copy the selected output, or all of it if nothing is selected.	ينسخ المخرجات المحددة، أو كلها إن لم يُحدَّد شيء.
+Clear	مسح
+Language	اللغة
+Same as Windows	مثل Windows
+(opens in its own window)	(يُفتح في نافذة خاصة به)
+No quick commands yet	لا توجد أوامر سريعة بعد
+(opened in a new window)	(فُتح في نافذة جديدة)
+A command is still running. Press Stop first.	لا يزال أمر قيد التشغيل. اضغط إيقاف أولًا.
+That isn't a valid headset name.	هذا ليس اسم نظارة صالحًا.
+Couldn't read commands.txt: {0}	تعذّرت قراءة commands.txt: {0}
+Run "{0}" on the headset?	تشغيل "{0}" على النظارة؟
+({0}, so this opens in its own window. Ctrl+Shift+Enter runs it here instead.)	({0}، لذلك يُفتح في نافذة خاصة به. Ctrl+Shift+Enter يشغّله هنا بدلًا من ذلك.)
+Couldn't start ssh: {0}	تعذّر تشغيل ssh: {0}
+Opening an interactive shell on {0} in a new window.	جارٍ فتح صدفة تفاعلية على {0} في نافذة جديدة.
+Couldn't open a window: {0}	تعذّر فتح نافذة: {0}
+Framenal setup	إعداد Framenal
+Skip setup	تخطي الإعداد
+Back	رجوع
+NEXT	التالي
+SETUP	الإعداد
+Valve's guide: Steam Frame developer setup	دليل Valve: إعداد المطوّر لـ Steam Frame
+I've turned on Developer Mode and set a password	فعّلت وضع المطوّر وعيّنت كلمة مرور
+NAME OR IP	الاسم أو IP
+Search	بحث
+If the window said the password was wrong, check it on the headset (Developer > Set User Password) and click the button again.	إذا قالت النافذة إن كلمة المرور خاطئة، فتحقق منها على النظارة (المطوّر > تعيين كلمة مرور المستخدم) وانقر الزر مرة أخرى.
+"{0}" doesn't look like a host name or IP address.	"{0}" لا يبدو اسم مضيف أو عنوان IP.
+Looking for {0} ...	جارٍ البحث عن {0} ...
+Couldn't find "{0}" on the network.	تعذّر العثور على "{0}" في الشبكة.
+Found {0} at {1}	عُثر على {0} في {1}
+- checks that Windows' built-in SSH client (OpenSSH Client) is installed\n\n- creates an SSH key for this PC if it doesn't have one. The key is how the headset recognises this PC, so it doesn't ask for the password every time.\n\n- adds a shortcut called "frame" to your SSH settings (.ssh\config in your user folder), pointing at {0}. The old file is backed up first.	- يتحقق من تثبيت عميل SSH المدمج في Windows (عميل OpenSSH)\n\n- ينشئ مفتاح SSH لهذا الحاسوب إن لم يكن لديه واحد. بالمفتاح تتعرف النظارة على هذا الحاسوب، فلا تطلب كلمة المرور كل مرة.\n\n- يضيف اختصارًا باسم "frame" إلى إعدادات SSH (‏.ssh\config في مجلد المستخدم) يشير إلى {0}. يُنسخ الملف القديم احتياطيًا أولًا.
+setup-key.ps1 is missing from {0}	الملف setup-key.ps1 مفقود من {0}
+Couldn't open the window: {0}	تعذّر فتح النافذة: {0}
+ssh said: {0}	قال ssh: {0}
+Found the headset: {0}	عُثر على النظارة: {0}
+Framenal sends commands to your Steam Frame's Linux terminal over SSH, a secure remote login. This connects this PC to the headset. It takes a couple of minutes:	يرسل Framenal الأوامر إلى طرفية Linux في Steam Frame عبر SSH، وهو تسجيل دخول آمن عن بُعد. هنا يُربط هذا الحاسوب بالنظارة. يستغرق ذلك دقيقتين تقريبًا:
+  1. Turn on Developer Mode on the headset\n  2. Find the headset on your network\n  3. Set up SSH on this PC\n  4. Let this PC log in without typing a password	  1. فعّل وضع المطوّر على النظارة\n  2. اعثر على النظارة في شبكتك\n  3. أعدّ SSH على هذا الحاسوب\n  4. اسمح لهذا الحاسوب بالدخول دون كتابة كلمة مرور
+On the headset, do this once:	على النظارة، افعل هذا مرة واحدة:
+1. Open Steam Settings > System.\n\n2. Turn on Developer Mode. This allows SSH, adb and remote desktop.\n\n3. In the list on the left, scroll down to Developer. Near the bottom of that page, choose Set User Password.\n\n4. Pick a password and remember it. You'll type it once in a later step, and the headset asks for it when a command uses sudo.	1. افتح إعدادات Steam > النظام.\n\n2. فعّل وضع المطوّر. يتيح ذلك SSH و adb وسطح المكتب البعيد.\n\n3. في القائمة على اليسار، مرّر لأسفل إلى المطوّر. قرب أسفل تلك الصفحة، اختر تعيين كلمة مرور المستخدم.\n\n4. اختر كلمة مرور وتذكّرها. ستكتبها مرة في خطوة لاحقة، وتطلبها النظارة عندما يستخدم أمر ما sudo.
+Make sure the headset is on and connected to the same Wi-Fi network as this PC. Its network name is "frame" unless you changed it in Steam Settings > System > Hostname.	تأكد أن النظارة تعمل ومتصلة بشبكة Wi-Fi نفسها التي يتصل بها هذا الحاسوب. اسمها في الشبكة "frame" ما لم تغيّره من إعدادات Steam > النظام > اسم المضيف.
+This step:	هذه الخطوة:
+Click the button below. A small window opens and asks for the headset password you set earlier. Type it and press Enter. Nothing shows while you type; that's normal.\n\nThe password goes straight to the headset: Framenal never sees or stores it. After this, the headset recognises this PC by its key.	انقر الزر أدناه. تُفتح نافذة صغيرة تطلب كلمة مرور النظارة التي عيّنتها سابقًا. اكتبها واضغط Enter. لن يظهر شيء أثناء الكتابة؛ هذا طبيعي.\n\nتذهب كلمة المرور مباشرة إلى النظارة: لا يراها Framenal ولا يحفظها أبدًا. بعد ذلك تتعرف النظارة على هذا الحاسوب بمفتاحه.
+Using Framenal:	استخدام Framenal:
+- Type a command at the bottom and press Enter. The output appears in the big box.\n\n- Commands that need a real terminal (sudo, installers that ask questions, live programs like top) open in their own window by themselves. Ctrl+Enter forces a window; Ctrl+Shift+Enter forces running here.\n\n- If you're in another window when a long command finishes, Framenal flashes and pops up a notification. If the headset sleeps, it reconnects by itself.\n\n- Quick commands are on the right. Edit list adds your own.\n\n- Shell opens a full terminal on the headset.\n\n- Setup, in the top bar, runs this again.	- اكتب أمرًا في الأسفل واضغط Enter. تظهر المخرجات في المربع الكبير.\n\n- الأوامر التي تحتاج طرفية حقيقية (sudo وبرامج التثبيت التي تطرح أسئلة والبرامج الحية مثل top) تُفتح تلقائيًا في نافذة خاصة بها. Ctrl+Enter يفرض نافذة؛ Ctrl+Shift+Enter يفرض التشغيل هنا.\n\n- إذا كنت في نافذة أخرى عند انتهاء أمر طويل، يومض Framenal ويُظهر إشعارًا. إذا نامت النظارة، يعيد الاتصال تلقائيًا.\n\n- الأوامر السريعة على الجانب. تعديل القائمة يضيف أوامرك الخاصة.\n\n- الطرفية تفتح طرفية كاملة على النظارة.\n\n- الإعداد، في الشريط العلوي، يعيد تشغيل هذا.
+Set up Framenal	إعداد Framenal
+Turn on Developer Mode	فعّل وضع المطوّر
+Find the headset	اعثر على النظارة
+Set up SSH on this PC	أعدّ SSH على هذا الحاسوب
+Log in without a password	الدخول بلا كلمة مرور
+All set	كل شيء جاهز
+Checking whether this PC can already reach the headset...	جارٍ التحقق مما إذا كان هذا الحاسوب يصل إلى النظارة بالفعل...
+Already connected: this PC can log in to the headset. You can skip setup, or go through it anyway.	متصل بالفعل: يستطيع هذا الحاسوب الدخول إلى النظارة. يمكنك تخطي الإعداد أو إكماله على أي حال.
+Use the headset's name (like frame.local) or its IP address (like 192.168.1.50).	استخدم اسم النظارة (مثل frame.local) أو عنوان IP الخاص بها (مثل 192.168.1.50).
+Check the headset is on, awake, and on the same Wi-Fi as this PC, then click Search. If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's list of devices.	تأكد أن النظارة تعمل ومستيقظة وعلى شبكة Wi-Fi نفسها مثل هذا الحاسوب، ثم انقر بحث. إن لم يُعثر عليها بعد، فاكتب عنوان IP الخاص بها: تجده في إعدادات Wi-Fi في النظارة أو في قائمة الأجهزة في الموجّه.
+The headset isn't accepting SSH connections.	النظارة لا تقبل اتصالات SSH.
+Check Developer Mode is turned on (previous step), then click Search again.	تأكد أن وضع المطوّر مفعّل (الخطوة السابقة)، ثم انقر بحث مرة أخرى.
+SSH is answering	SSH يستجيب
+Working...	جارٍ العمل...
+Something went wrong. Try again.	حدث خطأ ما. حاول مجددًا.
+Checking whether this PC can already log in...	جارٍ التحقق مما إذا كان هذا الحاسوب يستطيع الدخول بالفعل...
+Already done: this PC logs in to the headset without a password.	تم بالفعل: يدخل هذا الحاسوب إلى النظارة بلا كلمة مرور.
+Waiting for the key window. Type the password there; it closes when you press Enter at the end.	بانتظار نافذة المفتاح. اكتب كلمة المرور هناك؛ تُغلق عند الضغط على Enter في النهاية.
+Done: this PC now logs in without a password.	تم: يدخل هذا الحاسوب الآن بلا كلمة مرور.
+The headset still asks for a password.	لا تزال النظارة تطلب كلمة مرور.
+SET UP THIS PC	إعداد هذا الحاسوب
+COPY KEY TO HEADSET	نسخ المفتاح إلى النظارة
+START	ابدأ
+Welcome	مرحبًا
+FINISH	إنهاء
+Developer Mode	وضع المطوّر
+Set up this PC	إعداد هذا الحاسوب
+Password-free login	الدخول بلا كلمة مرور
+Done	تم
+Framenal update	تحديث Framenal
+WHAT'S NEW	الجديد
+No release notes.	لا توجد ملاحظات إصدار.
+See the release on GitHub	عرض الإصدار على GitHub
+Later	لاحقًا
+Skip this version	تخطي هذا الإصدار
+Downloading...	جارٍ التنزيل...
+Starting the installer...	جارٍ تشغيل المثبّت...
+Framenal {0} is available	Framenal {0} متاح
+You have {0}. Your settings and quick commands are kept.	لديك {0}. تبقى إعداداتك وأوامرك السريعة كما هي.
+Update failed: {0}	فشل التحديث: {0}
+UPDATE NOW	حدّث الآن
+OPEN DOWNLOAD PAGE	افتح صفحة التنزيل
+SAVE	حفظ
+Cancel	إلغاء
+Open it in its own terminal window (sudo, prompts, top)	افتحه في نافذة طرفية خاصة به (sudo، أسئلة، top)
+Ask before running	اسأل قبل التشغيل
+NAME	الاسم
+COMMAND	الأمر
+Add a quick command	إضافة أمر سريع
+Quick commands	أوامر سريعة
+Couldn't find a terminal program to open. Install one (for example konsole, gnome-terminal or xterm), or set the TERMINAL environment variable. You can also run this in a terminal yourself:	تعذّر العثور على برنامج طرفية لفتحه. ثبّت واحدًا (مثل konsole أو gnome-terminal أو xterm) أو عيّن متغير البيئة TERMINAL. يمكنك أيضًا تشغيل هذا بنفسك في طرفية:
+Yes	نعم
+NO	لا
+Couldn't open {0} (xdg-open isn't installed).	تعذّر فتح {0} (‏xdg-open غير مثبّت).
+Walk through connecting this computer to the headset (Developer Mode, SSH, password-free login).	خطوات ربط هذا الحاسوب بالنظارة (وضع المطوّر، SSH، الدخول بلا كلمة مرور).
+Same as the system	مثل النظام
+Is the SSH client installed? Click Setup to check.	هل عميل SSH مثبّت؟ انقر الإعداد للتحقق.
+Check the headset is on, awake, and on the same Wi-Fi as this computer, then click Search. If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's list of devices.	تأكد أن النظارة تعمل ومستيقظة وعلى شبكة Wi-Fi نفسها مثل هذا الحاسوب، ثم انقر بحث. إن لم يُعثر عليها بعد، فاكتب عنوان IP الخاص بها: تجده في إعدادات Wi-Fi في النظارة أو في قائمة الأجهزة في الموجّه.
+Names ending in .local need mDNS: on most desktops that's Avahi (the avahi-daemon and nss-mdns packages).	الأسماء المنتهية بـ ‎.local تحتاج mDNS: في معظم بيئات سطح المكتب هو Avahi (الحزمتان avahi-daemon و nss-mdns).
+- checks that the SSH client (OpenSSH) is installed\n\n- creates an SSH key for this computer if it doesn't have one. The key is how the headset recognises this computer, so it doesn't ask for the password every time.\n\n- adds a shortcut called "frame" to your SSH settings (~/.ssh/config), pointing at {0}. The old file is backed up first.	- يتحقق من تثبيت عميل SSH (‏OpenSSH)\n\n- ينشئ مفتاح SSH لهذا الحاسوب إن لم يكن لديه واحد. بالمفتاح تتعرف النظارة على هذا الحاسوب، فلا تطلب كلمة المرور كل مرة.\n\n- يضيف اختصارًا باسم "frame" إلى إعدادات SSH (‏~/.ssh/config) يشير إلى {0}. يُنسخ الملف القديم احتياطيًا أولًا.
+Couldn't prepare the key window: {0}	تعذّر تجهيز نافذة المفتاح: {0}
+Framenal sends commands to your Steam Frame's Linux terminal over SSH, a secure remote login. This connects this computer to the headset. It takes a couple of minutes:	يرسل Framenal الأوامر إلى طرفية Linux في Steam Frame عبر SSH، وهو تسجيل دخول آمن عن بُعد. هنا يُربط هذا الحاسوب بالنظارة. يستغرق ذلك دقيقتين تقريبًا:
+  1. Turn on Developer Mode on the headset\n  2. Find the headset on your network\n  3. Set up SSH on this computer\n  4. Let this computer log in without typing a password	  1. فعّل وضع المطوّر على النظارة\n  2. اعثر على النظارة في شبكتك\n  3. أعدّ SSH على هذا الحاسوب\n  4. اسمح لهذا الحاسوب بالدخول دون كتابة كلمة مرور
+Make sure the headset is on and connected to the same Wi-Fi network as this computer. Its network name is "frame" unless you changed it in Steam Settings > System > Hostname.	تأكد أن النظارة تعمل ومتصلة بشبكة Wi-Fi نفسها التي يتصل بها هذا الحاسوب. اسمها في الشبكة "frame" ما لم تغيّره من إعدادات Steam > النظام > اسم المضيف.
+Click the button below. A terminal window opens and asks for the headset password you set earlier. Type it and press Enter. Nothing shows while you type; that's normal.\n\nThe password goes straight to the headset: Framenal never sees or stores it. After this, the headset recognises this computer by its key.	انقر الزر أدناه. تُفتح نافذة طرفية تطلب كلمة مرور النظارة التي عيّنتها سابقًا. اكتبها واضغط Enter. لن يظهر شيء أثناء الكتابة؛ هذا طبيعي.\n\nتذهب كلمة المرور مباشرة إلى النظارة: لا يراها Framenal ولا يحفظها أبدًا. بعد ذلك تتعرف النظارة على هذا الحاسوب بمفتاحه.
+- Type a command at the bottom and press Enter. The output appears in the big box.\n\n- Commands that need a real terminal (sudo, installers that ask questions, live programs like top) open in their own window by themselves. Ctrl+Enter forces a window; Ctrl+Shift+Enter forces running here.\n\n- If you're in another window when a long command finishes, Framenal pops up a notification. If the headset sleeps, it reconnects by itself.\n\n- Quick commands are on the right. Edit list adds your own.\n\n- Shell opens a full terminal on the headset.\n\n- Setup, in the top bar, runs this again.	- اكتب أمرًا في الأسفل واضغط Enter. تظهر المخرجات في المربع الكبير.\n\n- الأوامر التي تحتاج طرفية حقيقية (sudo وبرامج التثبيت التي تطرح أسئلة والبرامج الحية مثل top) تُفتح تلقائيًا في نافذة خاصة بها. Ctrl+Enter يفرض نافذة؛ Ctrl+Shift+Enter يفرض التشغيل هنا.\n\n- إذا كنت في نافذة أخرى عند انتهاء أمر طويل، يُظهر Framenal إشعارًا. إذا نامت النظارة، يعيد الاتصال تلقائيًا.\n\n- الأوامر السريعة على الجانب. تعديل القائمة يضيف أوامرك الخاصة.\n\n- الطرفية تفتح طرفية كاملة على النظارة.\n\n- الإعداد، في الشريط العلوي، يعيد تشغيل هذا.
+Set up SSH on this computer	أعدّ SSH على هذا الحاسوب
+Checking whether this computer can already reach the headset...	جارٍ التحقق مما إذا كان هذا الحاسوب يصل إلى النظارة بالفعل...
+Already connected: this computer can log in to the headset. You can skip setup, or go through it anyway.	متصل بالفعل: يستطيع هذا الحاسوب الدخول إلى النظارة. يمكنك تخطي الإعداد أو إكماله على أي حال.
+Checking whether this computer can already log in...	جارٍ التحقق مما إذا كان هذا الحاسوب يستطيع الدخول بالفعل...
+Already done: this computer logs in to the headset without a password.	تم بالفعل: يدخل هذا الحاسوب إلى النظارة بلا كلمة مرور.
+ssh-copy-id isn't installed.	ssh-copy-id غير مثبّت.
+It comes with the SSH client: install openssh-client (Debian/Ubuntu), openssh-clients (Fedora) or openssh (Arch), then click the button again.	يأتي مع عميل SSH: ثبّت openssh-client (Debian/Ubuntu) أو openssh-clients (Fedora) أو openssh (Arch)، ثم انقر الزر مرة أخرى.
+Waiting for the key window. Type the password there; press Enter at the end to close it.	بانتظار نافذة المفتاح. اكتب كلمة المرور هناك؛ اضغط Enter في النهاية لإغلاقها.
+Done: this computer now logs in without a password.	تم: يدخل هذا الحاسوب الآن بلا كلمة مرور.
+The key window didn't finish.	لم تكتمل نافذة المفتاح.
+Click the button to try again.	انقر الزر للمحاولة مجددًا.
+SET UP THIS COMPUTER	إعداد هذا الحاسوب
+Set up this computer	إعداد هذا الحاسوب
+Open it again from your app menu.	افتحه مجددًا من قائمة التطبيقات.
+To update, run in a terminal:	للتحديث، شغّل في طرفية:
+Installing...	جارٍ التثبيت...
+Updated, but couldn't restart Framenal: {0}	تم التحديث، لكن تعذّرت إعادة تشغيل Framenal: {0}
+connected	متصل
+needs key setup	يحتاج إعداد المفتاح
+can't connect	تعذّر الاتصال
+offline (asleep?)	غير متصل (نائمة؟)
+reconnecting...	جارٍ إعادة الاتصال...
+Who / uptime	المستخدم / مدة التشغيل
+Battery	البطارية
+Temperatures	درجات الحرارة
+Disk space	مساحة القرص
+Memory	الذاكرة
+Top CPU processes	أعلى العمليات (CPU)
+Network addresses	عناوين الشبكة
+SteamOS version	إصدار SteamOS
+Recent system log	سجل النظام الأخير
+Live process monitor	مراقب العمليات المباشر
+Reboot headset	إعادة تشغيل النظارة

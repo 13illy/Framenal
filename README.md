@@ -4,7 +4,7 @@
 
 Send commands to a Steam Frame's Linux terminal from Windows or Linux, over SSH.
 
-**[Website](https://13illy.github.io/Framenal/)** · **[Download the latest version](https://github.com/13illy/Framenal/releases/latest)**
+**[Website](https://13illy.github.io/Framenal/)** · **[Download the latest version](https://github.com/13illy/Framenal/releases/latest)** · **[Android preview](https://github.com/13illy/Framenal/releases?q=android)**
 
 https://github.com/user-attachments/assets/cabb432d-dab2-43d6-91d3-62e93a357129
 
@@ -48,6 +48,12 @@ against its `.sha256`. Settings and quick commands live in `~/.config/framenal`.
 
 Requirements: the OpenSSH client (`openssh-client` on Debian/Ubuntu, `openssh` elsewhere) and a terminal
 program for commands that open in their own window (Konsole, GNOME Terminal, xterm and most others work).
+
+### Android (preview)
+
+Framenal for phones: setup wizard, quick commands, and a real terminal with a phone-friendly key bar.
+Download `framenal-android.apk` from the newest [Android release](https://github.com/13illy/Framenal/releases?q=android) on your phone and open it.
+It's an early preview (Android 7+, 64-bit ARM). The source is on the `android-apk` branch.
 
 ## Updates
 

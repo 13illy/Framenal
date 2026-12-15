@@ -74,10 +74,10 @@ namespace Framenal
                 json = reader.ReadToEnd();
 
             var root = MiniJson.Parse(json) as Dictionary<string, object>;
-            if (root == null) throw new InvalidDataException("Unexpected reply from GitHub.");
+            if (root == null) throw new InvalidDataException(L.T("Unexpected reply from GitHub."));
             var info = new ReleaseInfo();
             string tag = Str(root, "tag_name");
-            if (string.IsNullOrEmpty(tag)) throw new InvalidDataException("The latest release has no version tag.");
+            if (string.IsNullOrEmpty(tag)) throw new InvalidDataException(L.T("The latest release has no version tag."));
             info.Version = tag.TrimStart('v', 'V');
             info.Notes = Str(root, "body") ?? "";
             info.PageUrl = Str(root, "html_url") ?? ReleasesPage;
@@ -138,10 +138,10 @@ namespace Framenal
         // progress gets 0-100 (or -1 when the size is unknown). Returns the file path.
         public static string Download(ReleaseInfo release, Action<int> progress)
         {
-            if (string.IsNullOrEmpty(release.AssetUrl)) throw new InvalidOperationException("This release has no " + PlatformAsset + " to download.");
+            if (string.IsNullOrEmpty(release.AssetUrl)) throw new InvalidOperationException(L.F("This release has no {0} to download.", PlatformAsset));
             // Never run a download that can't be checked.
             if (string.IsNullOrEmpty(release.AssetSha256) || release.AssetSha256.Length != 64)
-                throw new InvalidDataException("This release has no checksum, so it can't be checked. Download it from the website instead.");
+                throw new InvalidDataException(L.T("This release has no checksum, so it can't be checked. Download it from the website instead."));
             EnableTls12();
             string dir = Path.Combine(Path.GetTempPath(), "Framenal-update");
             Directory.CreateDirectory(dir);
@@ -181,7 +181,7 @@ namespace Framenal
                 if (got != release.AssetSha256)
                 {
                     try { File.Delete(partial); } catch { }
-                    throw new InvalidDataException("The download didn't match the release's checksum. Try again, or download it from the website.");
+                    throw new InvalidDataException(L.T("The download didn't match the release's checksum. Try again, or download it from the website."));
                 }
             }
             if (File.Exists(path)) File.Delete(path);

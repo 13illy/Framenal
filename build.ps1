@@ -43,11 +43,12 @@ Copy-Item "$root\assets\icon\framenal.ico" "$build\Framenal.ico" -Force
 Copy-Item "$root\assets\icon\logo.png" "$build\logo.png" -Force
 
 Write-Host "app"
-Compile @("/target:winexe", "/out:$build\Framenal.exe", "/win32icon:$build\Framenal.ico",
+Compile (@("/target:winexe", "/out:$build\Framenal.exe", "/win32icon:$build\Framenal.ico",
           "/resource:$build\Framenal.ico,Framenal.ico", "/resource:$build\logo.png,logo.png",
           "/r:System.Windows.Forms.dll", "/r:System.Drawing.dll",
-          $versionCs, "$src\Ui.cs", "$src\Framenal.cs", "$src\SetupWizard.cs", "$src\Smarts.cs",
-          "$src\Core.cs", "$src\Session.cs", "$src\Updater.cs", "$src\UpdatePrompt.cs")
+          $versionCs, "$src\Ui.cs", "$src\Framenal.cs", "$src\SetupWizard.cs", "$src\Smarts.cs", "$src\ListEdit.cs", "$src\Lang.cs",
+          "$src\Core.cs", "$src\Session.cs", "$src\Updater.cs", "$src\UpdatePrompt.cs") +
+          @(Get-ChildItem "$root\lang\*.txt" | ForEach-Object { "/resource:$($_.FullName),lang.$($_.Name)" }))
 Copy-Item "$src\setup-key.ps1" "$build\setup-key.ps1" -Force
 
 Write-Host "installer"

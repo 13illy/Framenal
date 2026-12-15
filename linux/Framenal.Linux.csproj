@@ -29,6 +29,8 @@
     <Compile Include="..\src\Core.cs" Link="Core.cs" />
     <Compile Include="..\src\Session.cs" Link="Session.cs" />
     <Compile Include="..\src\Updater.cs" Link="Updater.cs" />
+    <Compile Include="..\src\Lang.cs" Link="Lang.cs" />
+    <EmbeddedResource Include="..\lang\*.txt" LogicalName="lang.%(Filename).txt" />
     <EmbeddedResource Include="assets\framenal.png" LogicalName="framenal.png" />
   </ItemGroup>
   <ItemGroup>

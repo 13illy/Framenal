@@ -9,6 +9,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -31,7 +32,7 @@ namespace Framenal
         SelectableTextBlock output;
         StackPanel quickList;
         TextBox cmdBox;
-        FlatButton runBtn, stopBtn, clearBtn;
+        FlatButton runBtn, stopBtn, copyBtn, clearBtn;
 
         SshRun run;  // the command running in the output pane, or null
         Settings settings;
@@ -56,6 +57,8 @@ namespace Framenal
             var cfg = AppInfo.ConfigDir;
             commandsFile = Path.Combine(cfg, "commands.txt");
             settingsFile = Path.Combine(cfg, "settings.txt");
+            settings = Settings.Load(settingsFile);
+            L.Use(settings.Language, null);
 
             Title = "Framenal";
             Icon = AppInfo.Icon;
@@ -67,6 +70,7 @@ namespace Framenal
             Background = Ui.B(Ui.Bg);
             FontFamily = Ui.Font;
             FontSize = Ui.UiSize;
+            if (L.Rtl) FlowDirection = FlowDirection.RightToLeft;
 
             var root = new DockPanel();
             var header = BuildHeader();
@@ -82,7 +86,6 @@ namespace Framenal
             root.Children.Add(main);
             Content = root;
 
-            settings = Settings.Load(settingsFile);
             hostBox.Text = settings.Host;
             LoadQuickCommands();
 
@@ -108,33 +111,34 @@ namespace Framenal
 
         Control BuildHeader()
         {
-            var logo = new Image { Source = AppInfo.Logo, Width = 46, Height = 46, Margin = new Thickness(16, 0, 12, 0) };
+            var logo = new Image { Source = AppInfo.Logo, Width = 46, Height = 46, Margin = new Thickness(16, 0, 12, 0), FlowDirection = FlowDirection.LeftToRight };
             RenderOptions.SetBitmapInterpolationMode(logo, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
             var title = Ui.Label("FRAMENAL", Ui.Text, true, Ui.TitleSize);
             statusDot = new Dot { Margin = new Thickness(12, 0, 4, 0) };
             var name = Ui.Label("STEAM FRAME", Ui.Text, true);
 
-            connectBtn = new FlatButton("CONNECT", true) { Margin = new Thickness(6, 0, 12, 0) };
+            connectBtn = new FlatButton(L.T("CONNECT"), true) { Margin = new Thickness(6, 0, 12, 0) };
             connectBtn.Click += delegate { TestConnection(); };
-            ToolTip.SetTip(connectBtn, "Check the headset is reachable and the SSH key works.");
+            ToolTip.SetTip(connectBtn, L.T("Check the headset is reachable and the SSH key works."));
 
-            statusLabel = Ui.Label("not checked", Ui.Muted);
+            statusLabel = Ui.Label(L.T("not checked"), Ui.Muted);
             statusLabel.TextTrimming = TextTrimming.CharacterEllipsis;
 
-            var hostLabel = Ui.Label("HOST", Ui.Muted, true);
+            var hostLabel = Ui.Label(L.T("HOST"), Ui.Muted, true);
             hostLabel.Margin = new Thickness(12, 0, 6, 0);
             hostBox = Ui.MakeInput(Ui.UiSize);
             hostBox.Width = 130;
+            hostBox.FlowDirection = FlowDirection.LeftToRight;
             hostBox.Margin = new Thickness(0, 0, 14, 0);
-            ToolTip.SetTip(hostBox, "SSH host: 'frame' (from your SSH config), or steamos@<ip address>");
+            ToolTip.SetTip(hostBox, L.T("SSH host: 'frame' (from your SSH config), or steamos@<ip address>"));
 
-            shellBtn = new FlatButton("Shell", false) { Margin = new Thickness(0, 0, 8, 0) };
+            shellBtn = new FlatButton(L.T("Shell"), false) { Margin = new Thickness(0, 0, 8, 0) };
             shellBtn.Click += delegate { OpenShell(); };
-            ToolTip.SetTip(shellBtn, "Open a full interactive SSH session in its own window.");
+            ToolTip.SetTip(shellBtn, L.T("Open a full interactive SSH session in its own window."));
 
-            setupBtn = new FlatButton("Setup", false) { Margin = new Thickness(0, 0, 16, 0) };
+            setupBtn = new FlatButton(L.T("Setup"), false) { Margin = new Thickness(0, 0, 16, 0) };
             setupBtn.Click += delegate { OpenSetup(); };
-            ToolTip.SetTip(setupBtn, "Walk through connecting this computer to the headset (Developer Mode, SSH, password-free login).");
+            ToolTip.SetTip(setupBtn, L.T("Walk through connecting this computer to the headset (Developer Mode, SSH, password-free login)."));
 
             var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,Auto,Auto,*,Auto,Auto,Auto,Auto") };
             Control[] cells = { logo, title, statusDot, name, connectBtn, statusLabel, hostLabel, hostBox, shellBtn, setupBtn };
@@ -167,6 +171,7 @@ namespace Framenal
                 HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
                 VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
                 Margin = new Thickness(22, 20, 18, 18),
+                FlowDirection = FlowDirection.LeftToRight, // commands and their output stay left to right
             };
             var holder = new Panel();
             holder.Children.Add(new DashedFrame());
@@ -178,7 +183,7 @@ namespace Framenal
         {
             var title = new DockPanel { Height = 40 };
             title.Children.Add(Ui.Rule(Ui.LineAccent, Dock.Bottom));
-            var tl = Ui.Label("QUICK COMMANDS", Ui.Muted);
+            var tl = Ui.Label(L.T("QUICK COMMANDS"), Ui.Muted);
             tl.Margin = new Thickness(16, 0, 0, 0);
             title.Children.Add(tl);
             DockPanel.SetDock(title, Dock.Top);
@@ -186,25 +191,21 @@ namespace Framenal
             quickList = new StackPanel { Margin = new Thickness(16, 14, 4, 8), Spacing = 6 };
             var scroll = new ScrollViewer { Content = quickList, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
 
-            var edit = new FlatButton("Edit list", false);
-            edit.Click += delegate
-            {
-                LoadQuickCommands(); // makes sure the file exists
-                var err = Shell.Open(commandsFile);
-                if (err != null) Append(err + "\nThe list is at " + commandsFile + "\n", Ui.ErrText);
-            };
-            ToolTip.SetTip(edit, "Open commands.txt in your text editor. Save it, then click Reload.\n" + commandsFile);
-            var reload = new FlatButton("Reload", false);
-            reload.Click += delegate { LoadQuickCommands(); };
+            var add = new FlatButton(L.T("Add"), false);
+            add.Click += delegate { AddQuickCommand(); };
+            ToolTip.SetTip(add, L.T("Add a quick command (what's in the command box is filled in)."));
+            var edit = new FlatButton(L.T("Edit list"), false);
+            edit.Click += delegate { EditQuickCommands(); };
+            ToolTip.SetTip(edit, L.T("Edit, reorder or delete quick commands.") + "\n" + commandsFile);
             var buttons = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
                 Spacing = 8,
                 Height = 52,
                 Margin = new Thickness(16, 0, 0, 0),
-                Children = { edit, reload },
+                Children = { add, edit },
             };
-            var foot = new StackPanel { Children = { buttons, BuildVersionLink() } };
+            var foot = new StackPanel { Children = { buttons, BuildVersionLink(), BuildLanguageLink() } };
             DockPanel.SetDock(foot, Dock.Bottom);
 
             var panel = new DockPanel { Width = 260 };
@@ -219,22 +220,27 @@ namespace Framenal
         {
             var prompt = Ui.Label(">", Ui.Amber, true, Ui.TitleSize);
             prompt.Margin = new Thickness(16, 0, 10, 0);
+            prompt.FlowDirection = FlowDirection.LeftToRight;
 
             cmdBox = Ui.MakeInput(Ui.CmdSize);
             cmdBox.Margin = new Thickness(0, 0, 12, 0);
+            cmdBox.FlowDirection = FlowDirection.LeftToRight;
             cmdBox.AddHandler(KeyDownEvent, CmdBox_KeyDown, RoutingStrategies.Tunnel);
-            ToolTip.SetTip(cmdBox, "Enter = run (opens a window by itself when the command needs a terminal).\n" +
-                "Ctrl+Enter = always in its own window.  Ctrl+Shift+Enter = always here.  Up/Down = history.");
+            ToolTip.SetTip(cmdBox, L.T("Enter = run (opens a window by itself when the command needs a terminal).\n" +
+                "Ctrl+Enter = always in its own window.  Ctrl+Shift+Enter = always here.  Up/Down = history."));
 
-            runBtn = new FlatButton("RUN", true) { Margin = new Thickness(0, 0, 8, 0) };
+            runBtn = new FlatButton(L.T("RUN"), true) { Margin = new Thickness(0, 0, 8, 0) };
             runBtn.Click += delegate { RunTyped(false, false); };
-            stopBtn = new FlatButton("Stop", false) { Margin = new Thickness(0, 0, 8, 0), IsEnabled = false };
+            stopBtn = new FlatButton(L.T("Stop"), false) { Margin = new Thickness(0, 0, 8, 0), IsEnabled = false };
             stopBtn.Click += delegate { if (run != null) run.Stop(); };
-            clearBtn = new FlatButton("Clear", false) { Margin = new Thickness(0, 0, 16, 0) };
+            copyBtn = new FlatButton(L.T("Copy"), false) { Margin = new Thickness(0, 0, 8, 0) };
+            copyBtn.Click += delegate { CopyOutput(); };
+            ToolTip.SetTip(copyBtn, L.T("Copy the selected output, or all of it if nothing is selected."));
+            clearBtn = new FlatButton(L.T("Clear"), false) { Margin = new Thickness(0, 0, 16, 0) };
             clearBtn.Click += delegate { ClearOutput(); };
 
-            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto") };
-            Control[] cells = { prompt, cmdBox, runBtn, stopBtn, clearBtn };
+            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto,Auto") };
+            Control[] cells = { prompt, cmdBox, runBtn, stopBtn, copyBtn, clearBtn };
             for (int i = 0; i < cells.Length; i++)
             {
                 Grid.SetColumn(cells[i], i);
@@ -255,6 +261,33 @@ namespace Framenal
             settings.Save(settingsFile);
         }
 
+        // "Language: English" under the version link. Picking one saves it and restarts Framenal in it.
+        Control BuildLanguageLink()
+        {
+            var link = Ui.Label(L.T("Language") + ": " + L.Names[Array.IndexOf(L.Codes, L.Code)], Ui.Dim);
+            link.Cursor = new Cursor(StandardCursorType.Hand);
+            link.Margin = new Thickness(16, 0, 0, 10);
+            link.PointerEntered += delegate { link.Foreground = Ui.B(Ui.Muted); };
+            link.PointerExited += delegate { link.Foreground = Ui.B(Ui.Dim); };
+            var menu = new ContextMenu();
+            for (int i = -1; i < L.Codes.Length; i++)
+            {
+                string code = i < 0 ? "" : L.Codes[i];
+                var item = new MenuItem { Header = (code == settings.Language ? "● " : "   ") + (i < 0 ? L.T("Same as the system") : L.Names[i]) };
+                item.Click += delegate
+                {
+                    if (code == settings.Language) return;
+                    settings.Language = code;
+                    SaveSettings();
+                    try { System.Diagnostics.Process.Start(Environment.ProcessPath); Close(); } catch { }
+                };
+                menu.Items.Add(item);
+            }
+            link.ContextMenu = menu;
+            link.PointerReleased += delegate { menu.Open(link); };
+            return link;
+        }
+
         void LoadQuickCommands()
         {
             quickList.Children.Clear();
@@ -262,21 +295,21 @@ namespace Framenal
             {
                 foreach (var qc in QuickCommands.Load(commandsFile))
                 {
-                    var b = new FlatButton(qc.Label, false);
+                    var b = new FlatButton(L.T(qc.Label), false); // the default list's labels are translated, the user's own aren't
                     if (qc.InWindow) b.Badge = ((char)0x2197).ToString(); // north-east arrow: opens in its own window
                     b.AlignLeft = true;
                     b.Bold = false;
                     b.Width = 218;
                     b.HorizontalAlignment = HorizontalAlignment.Left;
                     b.Click += delegate { QuickButton_Click(qc); };
-                    ToolTip.SetTip(b, qc.Command + (qc.InWindow ? "\n(opens in its own window)" : ""));
+                    ToolTip.SetTip(b, qc.Command + (qc.InWindow ? "\n" + L.T("(opens in its own window)") : ""));
                     quickList.Children.Add(b);
                 }
-                if (quickList.Children.Count == 0) quickList.Children.Add(Ui.Label("No quick commands yet", Ui.Muted));
+                if (quickList.Children.Count == 0) quickList.Children.Add(Ui.Label(L.T("No quick commands yet"), Ui.Muted));
             }
             catch (Exception ex)
             {
-                Append("Couldn't read commands.txt: " + ex.Message + "\n", Ui.ErrText);
+                Append(L.F("Couldn't read commands.txt: {0}", ex.Message) + "\n", Ui.ErrText);
             }
         }
 
@@ -284,7 +317,7 @@ namespace Framenal
         {
             if (qc.Confirm)
             {
-                bool yes = await Dialog.Confirm(this, "Run \"" + qc.Label + "\" on the headset?\n\n" + qc.Command);
+                bool yes = await Dialog.Confirm(this, L.F("Run \"{0}\" on the headset?", L.T(qc.Label)) + "\n\n" + qc.Command);
                 if (!yes) return;
             }
             RunCommand(qc.Command, qc.InWindow);
@@ -321,7 +354,7 @@ namespace Framenal
                 var reason = TtyDetect.Reason(cmd);
                 if (reason != null)
                 {
-                    Append("\n(" + reason + ", so this opens in its own window. Ctrl+Shift+Enter runs it here instead.)", Ui.Muted);
+                    Append("\n" + L.F("({0}, so this opens in its own window. Ctrl+Shift+Enter runs it here instead.)", reason), Ui.Muted);
                     inWindow = true;
                 }
             }
@@ -351,13 +384,13 @@ namespace Framenal
 
             if (inWindow)
             {
-                Append("\n" + host + " $ " + command + "   (opened in a new window)\n", Ui.Amber);
+                Append("\n" + host + " $ " + command + "   " + L.T("(opened in a new window)") + "\n", Ui.Amber);
                 StartWindow(new List<string> { Ssh.SshPath(), "-t", "--", host, SshRun.ForWindow(command) });
                 return;
             }
             if (run != null)
             {
-                Append("A command is still running. Press Stop first.\n", Ui.ErrText);
+                Append(L.T("A command is still running. Press Stop first.\n"), Ui.ErrText);
                 return;
             }
 
@@ -370,8 +403,8 @@ namespace Framenal
             }
             catch (Exception ex)
             {
-                Append("Couldn't start ssh: " + ex.Message + "\n" +
-                       "Is the SSH client installed? Click Setup to check.\n", Ui.ErrText);
+                Append(L.F("Couldn't start ssh: {0}", ex.Message) + "\n" +
+                       L.T("Is the SSH client installed? Click Setup to check.") + "\n", Ui.ErrText);
                 return;
             }
             run = r;
@@ -399,7 +432,7 @@ namespace Framenal
 
         void SetStatus(string text, Color color)
         {
-            statusLabel.Text = text;
+            statusLabel.Text = L.T(text);
             statusDot.Color = color;
         }
 
@@ -413,8 +446,8 @@ namespace Framenal
         void OpenShell()
         {
             var host = Host();
-            Append("\nOpening an interactive shell on " + host + " in a new window.\n", Ui.Amber);
-            if (!Ssh.IsSafeHost(host)) { Append("That isn't a valid headset name.\n", Ui.ErrText); return; }
+            Append("\n" + L.F("Opening an interactive shell on {0} in a new window.", host) + "\n", Ui.Amber);
+            if (!Ssh.IsSafeHost(host)) { Append(L.T("That isn't a valid headset name.\n"), Ui.ErrText); return; }
             StartWindow(new List<string> { Ssh.SshPath(), "--", host });
         }
 
@@ -498,6 +531,14 @@ namespace Framenal
         }
 
         // ---------- output ----------
+
+        async void CopyOutput()
+        {
+            string text = !string.IsNullOrEmpty(output.SelectedText) ? output.SelectedText : output.Inlines.Text;
+            var top = TopLevel.GetTopLevel(this);
+            if (string.IsNullOrEmpty(text) || top == null || top.Clipboard == null) return;
+            try { await top.Clipboard.SetTextAsync(text); } catch { }
+        }
 
         void ClearOutput()
         {
