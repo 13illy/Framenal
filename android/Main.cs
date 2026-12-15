@@ -46,6 +46,7 @@ namespace Framenal
         protected override void OnCreate(Android.OS.Bundle state)
         {
             base.OnCreate(state);
+            OffScreen.Activity = this; // MainView reads the window's insets from it before the first OnResume
             // Android 12+ fades its launch screen out; drop it at once instead, so its logo runs straight into the splash's.
             if (Android.OS.Build.VERSION.SdkInt >= Android.OS.BuildVersionCodes.S) SplashScreen.SetOnExitAnimationListener(new DropLaunchScreen());
         }
@@ -523,15 +524,25 @@ namespace Framenal
             var pane = top.InputPane;
             Action fit = delegate
             {
-                var safe = insets != null ? insets.SafeAreaPadding : default(Thickness);
-                // Ask how big the keyboard is now, rather than trusting what each event says: Android sends some of them
-                // mid-animation, and a stale "open" one left the screen raised with no keyboard showing.
-                var keyboard = pane != null && pane.State == InputPaneState.Open ? pane.OccludedRect : default(Rect);
-                // The keyboard's top edge, measured from the bottom of the window; the nav bar sits under the keyboard.
-                double kb = keyboard.Height > 0 ? Math.Max(0, top.Bounds.Height - keyboard.Y) : 0;
-                Padding = new Thickness(safe.Left, safe.Top, safe.Right, Math.Max(safe.Bottom, kb));
+                // Pad by how far each bar, the cutout and the keyboard reach into the app's own view: Android 14 still
+                // places the view between the bars on some phones even when asked for edge to edge, and padding by the
+                // whole bar again left an empty band at the top and bottom. Asked fresh each time, not from the events:
+                // Android sends some of them mid-animation.
+                var decor = OffScreen.Activity?.Window?.DecorView;
+                var view = decor?.FindViewById(Android.Resource.Id.Content);
+                var all = decor == null ? null : AndroidX.Core.View.ViewCompat.GetRootWindowInsets(decor);
+                if (view == null || all == null) return;
+                var bars = all.GetInsets(AndroidX.Core.View.WindowInsetsCompat.Type.SystemBars() | AndroidX.Core.View.WindowInsetsCompat.Type.DisplayCutout());
+                int ime = all.IsVisible(AndroidX.Core.View.WindowInsetsCompat.Type.Ime()) ? all.GetInsets(AndroidX.Core.View.WindowInsetsCompat.Type.Ime()).Bottom : 0;
+                var at = new int[2];
+                view.GetLocationInWindow(at);
+                double scale = top.RenderScaling;
+                Func<int, int, double> over = (inset, gap) => Math.Max(0, inset - gap) / scale;
+                double bottomGap = decor.Height - at[1] - view.Height;
+                Padding = new Thickness(over(bars.Left, at[0]), over(bars.Top, at[1]),
+                                        over(bars.Right, decor.Width - at[0] - view.Width), over(Math.Max(bars.Bottom, ime), (int)bottomGap));
                 // Landscape with the keyboard up leaves a strip: give it all to the terminal and the typing box.
-                topBar.IsVisible = kb == 0 || top.Bounds.Height - safe.Top - kb > 420;
+                topBar.IsVisible = ime == 0 || Bounds.Height - Padding.Top - Padding.Bottom > 330;
             };
             // After the event's own work is done (Android updates the keyboard state just after it tells us), and once more
             // when the keyboard's slide has finished.
@@ -642,12 +653,11 @@ namespace Framenal
             var page = new StackPanel { Margin = new Thickness(16, 8, 16, 24), MaxWidth = 720 }; // not stretched across a tablet
             Control Row(string title, string sub, bool on, Action<bool> set)
             {
-                // A square switch on the right: a square track with a square thumb that slides over. On: amber track, thumb
+                // A square switch on the right: a square track with a square thumb. On: amber track, thumb
                 // right. Off: grey outline, grey thumb left. No rounded corners. Tap anywhere on the row.
                 bool state = on;
                 var thumb = new Border { Width = 18, Height = 18, VerticalAlignment = VerticalAlignment.Center,
-                                         HorizontalAlignment = HorizontalAlignment.Left,
-                                         Transitions = new Avalonia.Animation.Transitions { new Avalonia.Animation.ThicknessTransition { Property = MarginProperty, Duration = TimeSpan.FromMilliseconds(120) } } };
+                                         HorizontalAlignment = HorizontalAlignment.Left };
                 var box = new Border { Width = 50, Height = 28, BorderThickness = new Thickness(2), Padding = new Thickness(3),
                                        VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0), Child = thumb };
                 Action show = delegate
@@ -655,7 +665,7 @@ namespace Framenal
                     box.Background = state ? Ui.B(Ui.Amber) : Brushes.Transparent;
                     box.BorderBrush = Ui.B(state ? Ui.Amber : Ui.Muted);
                     thumb.Background = Ui.B(state ? Ui.Bg : Ui.Muted);
-                    thumb.Margin = new Thickness(state ? 22 : 0, 0, 0, 0); // 50 - 2*2 border - 2*3 padding - 18 thumb
+                    thumb.HorizontalAlignment = state ? HorizontalAlignment.Right : HorizontalAlignment.Left;
                 };
                 var subText = Ui.Label(L.T(sub), Ui.Muted, false, 12);
                 subText.TextWrapping = TextWrapping.Wrap;
