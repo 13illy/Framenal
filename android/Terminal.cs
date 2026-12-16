@@ -457,6 +457,9 @@ namespace Framenal
             Redraw();
         }
 
+        // Zoomed in with more text to the right: a drag to the left pans the text, rather than opening the quick commands.
+        public bool PansLeftward { get { return zoom > 1.01 && panX < 8 + Term.Cols * cw * zoom - Bounds.Width - 1; } }
+
         public void ScrollToBottom()
         {
             if (Term.Buffer.YDisp == Term.Buffer.YBase) return;

@@ -424,7 +424,9 @@ namespace Framenal
                 // Measured in the drawer's own space, which Arabic mirrors: there the drawer and its edge are on the left.
                 var p = e.GetPosition(view);
                 swiped = false;
-                start = Content == main && (view.IsPaneOpen || p.X > view.Bounds.Width * 0.8) ? p : (Point?)null;
+                var tv = e.Source is Visual ? ((Visual)e.Source).GetSelfAndVisualAncestors().OfType<TerminalView>().FirstOrDefault() : null;
+                bool pans = !view.IsPaneOpen && tv != null && tv.PansLeftward;
+                start = Content == main && !pans && (view.IsPaneOpen || p.X > view.Bounds.Width * 0.8) ? p : (Point?)null;
             }, RoutingStrategies.Tunnel, true);
             AddHandler(PointerMovedEvent, delegate(object s, PointerEventArgs e)
             {
