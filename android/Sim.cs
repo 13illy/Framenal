@@ -4,7 +4,8 @@
 //   frame-2       10.0.0.22   found by the search (a second Frame on the same Wi-Fi)
 //   frame-3       10.0.0.23   Developer Mode off: found, but SSH doesn't answer
 //   frame-office  10.0.0.30   only by its name or IP
-// Any password pairs except "wrong". In the shell, type help for the test commands.
+//   frame-hotspot 192.168.43.50  on the phone's hotspot: its name never resolves, only the subnet sweep finds it
+// Any password pairs except "wrong". In the shell, type help for the test commands (hop moves a Frame to the hotspot).
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -20,8 +21,10 @@ namespace Framenal
     {
         public string Name, Ip;
         public bool DevMode = true;
+        public bool Hidden;        // on the phone's hotspot: found by its IP or the sweep, never by its name
         public DateTime DownUntil; // after the shell's drop command
         public bool Up { get { return DevMode && DateTime.Now >= DownUntil; } }
+        public string Key { get { return "SHA256:sim-" + Name; } } // its host key: the same wherever it moves
     }
 
     class SimRemote : Remote
@@ -32,6 +35,7 @@ namespace Framenal
             new SimFrame { Name = "frame-2", Ip = "10.0.0.22" },
             new SimFrame { Name = "frame-3", Ip = "10.0.0.23", DevMode = false },
             new SimFrame { Name = "frame-office", Ip = "10.0.0.30" },
+            new SimFrame { Name = "frame-hotspot", Ip = "192.168.43.50", Hidden = true },
         };
         static readonly Random random = new Random();
         readonly string pairedPath;
@@ -42,12 +46,13 @@ namespace Framenal
         public static SimFrame Lookup(string host)
         {
             string n = host.EndsWith(".local") ? host.Substring(0, host.Length - 6) : host;
-            return Frames.FirstOrDefault(f => f.Name == n || f.Ip == n);
+            return Frames.FirstOrDefault(f => (f.Name == n && !f.Hidden) || f.Ip == n);
         }
 
         static void Wait(int min, int max) { int ms; lock (random) ms = random.Next(min, max); Thread.Sleep(ms); }
 
-        bool Paired(SimFrame f) { return File.Exists(pairedPath) && File.ReadAllLines(pairedPath).Contains(f.Ip); }
+        // Paired by the Frame itself (its key on the headset), so a Frame that moves to a new IP stays paired.
+        bool Paired(SimFrame f) { return File.Exists(pairedPath) && File.ReadAllLines(pairedPath).Contains(f.Name); }
 
         SimFrame Reach(string host)
         {
@@ -61,6 +66,9 @@ namespace Framenal
         public override void Connect(string host)
         {
             var f = Reach(host);
+            var known = LoadKnown(); // like the real one: trust the host key the first time, then refuse a different one
+            if (!TrustHostKey(known, host, f.Key)) throw new InvalidOperationException("The headset's identity changed since last time.");
+            SaveKnown(known);
             if (!Paired(f)) throw new SshAuthenticationException("Permission denied (publickey).");
             connected = f;
         }
@@ -70,7 +78,7 @@ namespace Framenal
             var f = Reach(host);
             Wait(300, 900);
             if (password == "wrong") throw new SshAuthenticationException("Permission denied (password).");
-            File.AppendAllLines(pairedPath, new[] { f.Ip });
+            File.AppendAllLines(pairedPath, new[] { f.Name });
         }
 
         public override async Task<int?> Run(string command, Action<string, bool> line, CancellationToken stop)
@@ -106,6 +114,15 @@ namespace Framenal
         }
 
         public override bool Reachable(string host) { Wait(100, 300); var f = Lookup(host); return f != null && f.Up; }
+
+        // The sweep: every fake Frame answering SSH, by IP only, like the real one.
+        public override List<string> LocalSubnetHosts() { return Frames.Select(f => f.Ip).ToList(); }
+        public override string HostKeyFingerprint(string ip) { var f = Lookup(ip); return f != null && f.Up ? f.Key : null; }
+        public override List<SweepResult> Sweep()
+        {
+            Wait(1500, 3000);
+            return Frames.Where(f => f.Up).Select(f => new SweepResult { Name = f.Ip, Ip = f.Ip, PortOpen = true, Fingerprint = f.Key }).ToList();
+        }
 
         public override void Disconnect() { connected = null; }
     }
@@ -201,6 +218,7 @@ namespace Framenal
                         "  colors         16, 256 and 24-bit colour\r\n" +
                         "  flood          2000 lines at once\r\n" +
                         "  drop           the headset vanishes for 15 s (tests reconnecting)\r\n" +
+                        "  hop            the headset moves to the phone's hotspot, at a new IP (tests finding it again)\r\n" +
                         "  exit           ends the shell\r\n");
                     break;
                 case "hostname": Out(frame.Name + "\r\n"); break;
@@ -252,6 +270,11 @@ namespace Framenal
                 case "drop":
                     Out("(simulator) " + frame.Name + " drops off the Wi-Fi for 15 seconds...\r\n");
                     frame.DownUntil = DateTime.Now.AddSeconds(15);
+                    Task.Delay(500).ContinueWith(delegate { End(); });
+                    return;
+                case "hop":
+                    Out("(simulator) " + frame.Name + " joins the phone's hotspot and gets a new address...\r\n");
+                    frame.Ip = "192.168.43." + (100 + Array.IndexOf(SimRemote.Frames, frame));
                     Task.Delay(500).ContinueWith(delegate { End(); });
                     return;
                 default: Out("bash: " + cmd + ": command not found\r\n"); break;

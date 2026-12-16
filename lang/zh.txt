@@ -338,3 +338,19 @@ Updates	更新
 Use	使用
 Your headsets, privacy, updates and language.	您的耳机、隐私设置、更新以及语言选项。
 password=…, token=… and api_key=… in the output show as ███.	输出中的 password=…、token=… 和 api_key=… 显示为 ███。
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Check the headset is awake, on the same Wi-Fi or this phone's hotspot, and Developer Mode is on. You can also type its IP address.	请确认耳机已启动，并且连接到相同的 Wi-Fi 网络或此手机的热点，同时已开启开发者模式。您还可以输入耳机的 IP 地址。
+Found the headset at its new address, {0}.	已在新的地址 {0} 找到了该耳机。
+Not found by name. Looking on this phone's networks, including its hotspot...	未通过名称找到。正在搜索此手机的网络，包括其热点网络...
+Off: IP addresses show as ███ in the terminal, the typing box and the address box. Handy for screen recording.	关闭状态下，IP地址在终端、输入框和地址框中会显示为███。这对于屏幕录制非常方便。
+Setting up {0}.	正在配置 {0}。
+looking for the headset...	正在寻找耳机...
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Check the headset is awake and on the same Wi-Fi as this phone, or on this phone's hotspot, then tap Search. If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's or hotspot's list of devices.	请确认耳机已开启，并且连接到与手机相同的 Wi-Fi 网络，或者连接到手机的热点，然后点击“搜索”。如果仍然无法找到，请尝试输入耳机的 IP 地址：该地址可以在耳机的 Wi-Fi 设置中找到，或者在您的路由器或热点的设备列表中找到。
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+These devices on this phone's networks answer SSH. Tap the headset to set it up:	这些设备连接到手机的网络，可以响应 SSH 请求。点击耳机即可进行设置。

@@ -338,3 +338,19 @@ Updates	更新情報
 Use	使用
 Your headsets, privacy, updates and language.	ヘッドセット、プライバシー設定、アップデート、および言語設定。
 password=…, token=… and api_key=… in the output show as ███.	出力中の password=…、token=…、api_key=… は ███ と表示されます。
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Check the headset is awake, on the same Wi-Fi or this phone's hotspot, and Developer Mode is on. You can also type its IP address.	ヘッドセットが正常に起動しているか、同じWi-Fiネットワークに接続されているか、またはこのスマートフォンのホットスポットに接続されているかを確認してください。また、開発者モードが有効になっていることも確認してください。必要に応じて、ヘッドセットのIPアドレスを入力することもできます。
+Found the headset at its new address, {0}.	ヘッドセットが新しい場所に移動したことがわかりました。その場所は{0}です。
+Not found by name. Looking on this phone's networks, including its hotspot...	名前で検索できませんでした。この電話機が接続可能なネットワーク、およびホットスポットも含めて、検索しています。
+Off: IP addresses show as ███ in the terminal, the typing box and the address box. Handy for screen recording.	オフ状態の場合、ターミナル、入力欄、およびアドレス欄に表示されるIPアドレスは、███と表示されます。画面録画の際に便利です。
+Setting up {0}.	{0} の設定を行います。
+looking for the headset...	ヘッドセットを探しています。
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Check the headset is awake and on the same Wi-Fi as this phone, or on this phone's hotspot, then tap Search. If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's or hotspot's list of devices.	ヘッドセットが起動しており、このスマートフォンと同じWi-Fiネットワークに接続されているか、またはこのスマートフォンのホットスポットに接続されていることを確認し、「検索」をタップしてください。それでも見つからない場合は、ヘッドセットのIPアドレスを入力してください。IPアドレスは、ヘッドセットのWi-Fi設定、またはルーターやホットスポットのデバイスリストに記載されています。
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+These devices on this phone's networks answer SSH. Tap the headset to set it up:	この電話機が接続しているネットワーク上のデバイスは、SSH（セキュアシェル）に対応しています。ヘッドセットをタップして、設定を行ってください。

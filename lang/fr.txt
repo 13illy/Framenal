@@ -338,3 +338,19 @@ Updates	Mises à jour
 Use	Utiliser
 Your headsets, privacy, updates and language.	Vos casques, votre confidentialité, les mises à jour et la langue.
 password=…, token=… and api_key=… in the output show as ███.	password=…, token=… et api_key=… s'affichent ███ dans la sortie.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Check the headset is awake, on the same Wi-Fi or this phone's hotspot, and Developer Mode is on. You can also type its IP address.	Vérifiez que le casque est actif, qu'il est connecté au même réseau Wi-Fi ou au point d'accès de ce téléphone, et que le mode développeur est activé. Vous pouvez également saisir son adresse IP.
+Found the headset at its new address, {0}.	J'ai trouvé le casque à sa nouvelle adresse : {0}.
+Not found by name. Looking on this phone's networks, including its hotspot...	Non trouvé par nom. Je recherche sur les réseaux de ce téléphone, y compris son point d'accès Wi-Fi...
+Off: IP addresses show as ███ in the terminal, the typing box and the address box. Handy for screen recording.	Hors ligne : Les adresses IP apparaissent sous la forme de ███ dans le terminal, la zone de saisie et la zone de l'adresse. Cela peut être utile pour l'enregistrement d'écran.
+Setting up {0}.	Configuration de {0}.
+looking for the headset...	Je cherche le casque...
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Check the headset is awake and on the same Wi-Fi as this phone, or on this phone's hotspot, then tap Search. If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's or hotspot's list of devices.	Vérifiez que le casque est activé et qu'il est connecté au même réseau Wi-Fi que ce téléphone, ou qu'il utilise le point d'accès de ce téléphone, puis appuyez sur "Rechercher". Si le casque n'est toujours pas détecté, saisissez son adresse IP à la place : vous la trouverez dans les paramètres Wi-Fi du casque, ou dans la liste des appareils de votre routeur ou de votre point d'accès.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+These devices on this phone's networks answer SSH. Tap the headset to set it up:	Ces appareils, connectés aux réseaux de ce téléphone, répondent aux requêtes SSH. Appuyez sur le casque pour le configurer :

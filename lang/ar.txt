@@ -338,3 +338,19 @@ Updates	تحديثات
 Use	استخدام
 Your headsets, privacy, updates and language.	سماعات الرأس الخاصة بك، وإعدادات الخصوصية، والتحديثات، واللغة.
 password=…, token=… and api_key=… in the output show as ███.	تظهر password=… وtoken=… وapi_key=… في المخرجات على شكل ███.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Check the headset is awake, on the same Wi-Fi or this phone's hotspot, and Developer Mode is on. You can also type its IP address.	تأكد من أن سماعة الرأس قيد التشغيل ومتصلة بنفس شبكة Wi-Fi أو بنقطة الاتصال الخاصة بهذا الهاتف، وأن وضع المطور مفعل. يمكنك أيضًا إدخال عنوان IP الخاص بها.
+Found the headset at its new address, {0}.	تم العثور على سماعة الرأس في عنوانها الجديد، وهو {0}.
+Not found by name. Looking on this phone's networks, including its hotspot...	لم يتم العثور عليه بالاسم. يتم البحث في شبكات هذا الهاتف، بما في ذلك نقطة الاتصال الخاصة به...
+Off: IP addresses show as ███ in the terminal, the typing box and the address box. Handy for screen recording.	إيقاف: تظهر عناوين IP على شكل علامات حمراء (███) في نافذة الأوامر، ومربع الكتابة، ومربع العنوان. وهذا مفيد لتسجيل الشاشة.
+Setting up {0}.	إعداد {0}.
+looking for the headset...	أبحث عن سماعة الرأس...
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Check the headset is awake and on the same Wi-Fi as this phone, or on this phone's hotspot, then tap Search. If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's or hotspot's list of devices.	تأكد من أن سماعة الرأس قيد التشغيل ومتصلة بنفس شبكة Wi-Fi الخاصة بالهاتف، أو متصلة بنقطة الاتصال الخاصة بالهاتف، ثم اضغط على "بحث". إذا لم يتم العثور عليها، أدخل عنوان IP الخاص بها بدلاً من ذلك: يمكنك العثور عليه في إعدادات Wi-Fi الخاصة بالسماعة، أو في قائمة الأجهزة المتصلة بجهاز التوجيه الخاص بك أو بنقطة الاتصال.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+These devices on this phone's networks answer SSH. Tap the headset to set it up:	تستجيب هذه الأجهزة المتصلة بشبكة هذا الهاتف لبروتوكول SSH. اضغط على سماعة الرأس لإعدادها.

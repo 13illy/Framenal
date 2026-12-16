@@ -859,7 +859,7 @@ namespace Framenal
             catch (Exception ex)
             {
                 SetStatus("can't connect", Ui.Red);
-                Print(ex.Message + "\n" + L.Mono("Check the headset is awake, on the same Wi-Fi, and Developer Mode is on.") + "\n", Ui.ErrText);
+                Print(ex.Message + "\n" + L.Mono("Check the headset is awake, on the same Wi-Fi or this phone's hotspot, and Developer Mode is on. You can also type its IP address.") + "\n", Ui.ErrText);
             }
             finally { busy = false; }
             return false;
@@ -868,9 +868,16 @@ namespace Framenal
         async void Connect()
         {
             string host = Host;
+            if (busy) return;
             if (!Ssh.IsSafeHost(host) || host.Contains("@")) { Print(SshRun.InvalidHost(host), Ui.ErrText); return; }
             settings.Host = host;
             settings.Save(SettingsPath);
+            // Not answering where it was: it may have moved, like onto this phone's hotspot. Look for it there first.
+            if (!await Task.Run(() => remote.Reachable(host)))
+            {
+                SetStatus("looking for the headset...", Ui.Amber);
+                host = await FindMoved(host) ?? host;
+            }
             if (await Work("connecting...", delegate { remote.Connect(host); }) && await OpenShell(host))
             {
                 SetStatus("connected", Ui.Green);
@@ -916,10 +923,18 @@ namespace Framenal
         async void WatchTick()
         {
             string host = Host;
-            if (watching || OffScreen.Away || !settings.SetupDone || Content != main || !Ssh.IsSafeHost(host) || host.Contains("@")) return;
+            if (watching || busy || OffScreen.Away || !settings.SetupDone || Content != main || !Ssh.IsSafeHost(host) || host.Contains("@")) return;
             watching = true;
             bool now = await Task.Run(() => remote.Reachable(host));
+            // Gone from its address: it may be on another network (this phone's hotspot). Look, at most once a minute.
+            string moved = !now && DateTime.Now - lastSweep > TimeSpan.FromMinutes(1) ? await FindMoved(host) : null;
             watching = false;
+            if (moved != null)
+            {
+                lastReachable = true;
+                await Reconnect(moved, false);
+                return;
+            }
             bool? before = lastReachable;
             lastReachable = now;
             if (before == null || before == now || host != Host) return;
@@ -929,13 +944,40 @@ namespace Framenal
                 Print(ReachWatch.Lost, Ui.Muted);
                 return;
             }
+            await Reconnect(host, true);
+        }
+
+        async Task Reconnect(string host, bool sayBack)
+        {
             terminal.Close();
             remote.Disconnect(); // the old connection died with the headset's Wi-Fi
             if (await Work("reconnecting...", delegate { remote.Connect(host); }) && await OpenShell(host))
             {
                 SetStatus("connected", Ui.Green);
-                Print(ReachWatch.Back, Ui.Muted);
+                if (sayBack) Print(ReachWatch.Back, Ui.Muted);
             }
+        }
+
+        // Looks for a paired headset that stopped answering at host on this phone's own subnets, by its host key (Remote.FindMoved).
+        // Found: everything saved for the old address moves to the new one (known_hosts.txt, the headsets list with its name,
+        // the address box and settings.txt). Returns the new address, or null. The sweep runs off the UI thread.
+        DateTime lastSweep;
+
+        async Task<string> FindMoved(string host)
+        {
+            lastSweep = DateTime.Now;
+            string ip = await Task.Run(() => { try { return remote.FindMoved(host); } catch (Exception) { return null; } });
+            if (ip == null || host != Host) return null;
+            remote.MoveHost(host, ip);
+            var list = Headsets();
+            list.RemoveAll(h => h[0] == ip); // an older entry that happened to have this address
+            foreach (var h in list) if (h[0] == host) h[0] = ip;
+            SaveHeadsets(list);
+            hostBox.Text = ip;
+            settings.Host = ip;
+            settings.Save(SettingsPath);
+            Print(L.MonoF("Found the headset at its new address, {0}.", Prefs.Mask(ip)) + "\n", Ui.Muted);
+            return ip;
         }
 
         void Print(string text, Color color) { terminal.Print(text, color); }
