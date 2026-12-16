@@ -338,3 +338,23 @@ Updates	Обновления
 Use	Выбрать
 Your headsets, privacy, updates and language.	Ваши наушники, конфиденциальность, обновления и язык.
 password=…, token=… and api_key=… in the output show as ███.	password=…, token=… и api_key=… в выводе показываются как ███.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Check the headset is awake, on the same Wi-Fi or this phone's hotspot, and Developer Mode is on. You can also type its IP address.	Убедитесь, что гарнитура включена, подключена к той же сети Wi-Fi или к точке доступа этого телефона, и что режим разработчика активирован. Также можно ввести ее IP-адрес.
+Found the headset at its new address, {0}.	Нашел гарнитуру по новому адресу: {0}.
+Off: IP addresses show as ███ in the terminal, the typing box and the address box. Handy for screen recording.	Выключено: IP-адреса отображаются как ███ в терминале, поле ввода и поле отображения адреса. Это удобно при записи экрана.
+Setting up {0}.	Настройка {0}.
+looking for the headset...	Ищу наушники...
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Check the headset is awake and on the same Wi-Fi as this phone, or on this phone's hotspot, then tap Search. If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's or hotspot's list of devices.	Убедитесь, что гарнитура включена и подключена к той же сети Wi-Fi, что и этот телефон, или к точке доступа этого телефона, затем нажмите кнопку "Поиск". Если устройство все равно не обнаружено, введите его IP-адрес: он указан в настройках Wi-Fi гарнитуры или в списке устройств вашего роутера или точки доступа.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+These devices on this phone's networks answer SSH. Tap the headset to set it up:	Эти устройства, подключенные к сети этого телефона, поддерживают протокол SSH. Чтобы настроить гарнитуру, коснитесь ее.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Searching this phone's networks, including its hotspot...	Поиск доступных сетей этого телефона, включая его точку доступа Wi-Fi...

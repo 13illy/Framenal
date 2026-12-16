@@ -167,49 +167,62 @@ namespace Framenal
                 }
                 Set(s1, Ui.Amber, L.F("Looking for {0} ...", input));
                 bool everyFrame = input.Equals("frame", StringComparison.OrdinalIgnoreCase) || input.Equals("frame.local", StringComparison.OrdinalIgnoreCase);
-                OffThread(() => everyFrame ? FindFrames() : new List<FindResult>(), (all, error1) =>
+                // One headset found by name: that's it. More than one, or anything the sweep found (it may be a router or a
+                // computer, not a Frame): a button for each.
+                Func<List<FindResult>, bool, bool> pick = (all, fromSweep) =>
                 {
-                if (all != null && all.Count == 1)
-                {
-                    Set(s1, Ui.Green, L.F("Found {0}. SSH is answering.", Where(all[0])));
-                    host = all[0].Ip;
-                    found = true;
-                    UpdateNav();
-                    return;
-                }
-                if (all != null && all.Count > 1)
-                {
-                    Set(s1, Ui.Text, L.F("Found {0} headsets. Tap the one to set up:", all.Count));
+                    if (all == null || all.Count == 0) return false;
+                    if (all.Count == 1 && !fromSweep)
+                    {
+                        Set(s1, Ui.Green, L.F("Found {0}. SSH is answering.", Where(all[0])));
+                        host = all[0].Ip;
+                        found = true;
+                        UpdateNav();
+                        return true;
+                    }
+                    Set(s1, Ui.Text, fromSweep ? L.T("These devices on this phone's networks answer SSH. Tap the headset to set it up:")
+                                           : L.F("Found {0} headsets. Tap the one to set up:", all.Count));
                     foreach (var f in all)
                     {
                         var r = f;
-                        var b = MainView.Big(new FlatButton(r.Name + "   " + r.Ip, false));
+                        var b = MainView.Big(new FlatButton(r.Name == r.Ip ? r.Ip : r.Name + "   " + r.Ip, false));
                         b.HorizontalAlignment = HorizontalAlignment.Stretch;
                         b.Click += delegate
                         {
                             foreach (var other in picks.Children) other.Opacity = 0.5;
                             b.Opacity = 1;
-                            Set(s1, Ui.Green, L.F("Setting up {0} at {1}.", r.Name, r.Ip));
+                            Set(s1, Ui.Green, L.F("Setting up {0}.", Where(r)));
                             host = r.Ip;
                             found = true;
                             UpdateNav();
                         };
                         picks.Children.Add(b);
                     }
-                    return;
-                }
+                    return true;
+                };
+                OffThread(() => everyFrame ? FindFrames() : new List<FindResult>(), (all, error1) =>
+                {
+                if (pick(all, false)) return;
                 OffThread(() => remote.Find(Ssh.SearchNames(input)), (r, error) =>
                 {
-                    if (r == null || r.Ip == null)
+                    if (r == null || r.Ip == null || !r.PortOpen)
                     {
-                        Set(s1, Ui.ErrText, L.F("Couldn't find \"{0}\" on the network.", input));
-                        Set(hint, Ui.Muted, "Check the headset is awake and on the same Wi-Fi, then tap Search. If it still isn't found, " +
-                            "type its IP address instead: it's in the headset's Wi-Fi settings, or your router's list of devices.");
-                    }
-                    else if (!r.PortOpen)
-                    {
-                        Set(s1, Ui.ErrText, L.F("Found {0}, but it isn't accepting SSH connections.", Where(r)));
-                        Set(hint, Ui.Muted, "Check Developer Mode is on (previous step), then tap Search again.");
+                        // Not by name, or the name gives an address where SSH doesn't answer: on this phone's hotspot names
+                        // don't resolve, or resolve to the headset's old address on another Wi-Fi. Every address there answering SSH.
+                        Set(s1, Ui.Amber, "Searching this phone's networks, including its hotspot...");
+                        OffThread(() => remote.Sweep().Cast<FindResult>().ToList(), (swept, error2) =>
+                        {
+                            if (pick(swept, true)) return;
+                            if (r != null && r.Ip != null)
+                            {
+                                Set(s1, Ui.ErrText, L.F("Found {0}, but it isn't accepting SSH connections.", Where(r)));
+                                Set(hint, Ui.Muted, "Check Developer Mode is on (previous step), then tap Search again.");
+                                return;
+                            }
+                            Set(s1, Ui.ErrText, L.F("Couldn't find \"{0}\" on the network.", input));
+                            Set(hint, Ui.Muted, L.T("Check the headset is awake and on the same Wi-Fi as this phone, or on this phone's hotspot, then tap Search. " +
+                                "If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's or hotspot's list of devices."));
+                        });
                     }
                     else
                     {

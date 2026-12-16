@@ -18,6 +18,11 @@ Runs commands on a Steam Frame from an Android phone. Same idea as the PC apps, 
   Copy still copies them), a history counter on the wheel, and haptics for the
   wheel and the keys. They're kept in android-settings.txt.
 - Every 10 seconds it checks the headset still answers: it says when the headset goes to sleep and reconnects when it's back.
+- The headset can be on this phone's own Wi-Fi hotspot. There names like frame.local don't resolve and the saved address
+  is from the old network, so when the headset doesn't answer, the app tries SSH on every address of the phone's own
+  subnets (its Wi-Fi and its hotspot, at most a /24 each, in under 5 s). It knows a paired headset by the host key saved
+  when it was paired, never by name or address, then moves everything saved to the new address. Setup's Search does the
+  same sweep when the name search finds nothing, and lists every address answering SSH.
 - On launch it checks GitHub for a newer Android release (tags `android-vX.Y.Z`) and shows an Update button. `updates=off` in settings.txt turns that off.
 - Version: `android/VERSION` (separate from the PC apps). Bump it for every release: Android only installs a higher version over an older one.
 
@@ -41,9 +46,11 @@ the Framenal release key (kept private, never in this repo), or phones can't upd
     dotnet publish android -c Release -p:FramenalSim=true -p:AndroidSdkDirectory=PATH_TO_ANDROID_SDK
 
 "Framenal SIM" (`io.github.x13illy.framenal.sim`, in `build/Framenal.Android.Sim/`) installs beside the real app and
-never touches the network or its pairing. It has four fake Frames (see `Sim.cs`): frame and frame-2 (the search finds
-both), frame-3 (Developer Mode off) and frame-office (by name only). Any password pairs except `wrong`. In its shell,
-`help` lists test commands: sudo, count (for Stop), colors, flood, and drop (the headset vanishes for 15 s).
+never touches the network or its pairing. It has five fake Frames (see `Sim.cs`): frame and frame-2 (the search finds
+both), frame-3 (Developer Mode off), frame-office (by name only) and frame-hotspot (on the phone's hotspot: only the
+subnet sweep finds it). Any password pairs except `wrong`. In its shell, `help` lists test commands: sudo, count (for
+Stop), colors, flood, drop (the headset vanishes for 15 s) and hop (the headset moves to the hotspot at a new IP, and
+the next check finds it there).
 
 ## Check
 
