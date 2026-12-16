@@ -342,7 +342,6 @@ password=…, token=… and api_key=… in the output show as ███.	passwor
 # Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
 Check the headset is awake, on the same Wi-Fi or this phone's hotspot, and Developer Mode is on. You can also type its IP address.	Verifique que el dispositivo esté encendido y conectado a la misma red Wi-Fi o al punto de acceso de este teléfono, y que el "Modo de Desarrollador" esté activado. También puede ingresar su dirección IP.
 Found the headset at its new address, {0}.	Encontré el auricular en su nueva ubicación, {0}.
-Not found by name. Looking on this phone's networks, including its hotspot...	No se encontró nada con ese nombre. Estoy buscando en las redes de este teléfono, incluyendo su punto de acceso...
 Off: IP addresses show as ███ in the terminal, the typing box and the address box. Handy for screen recording.	Desactivado: Las direcciones IP se muestran como ███ en la terminal, en el cuadro de texto y en el cuadro de direcciones. Esto es útil para grabar la pantalla.
 Setting up {0}.	Configuración de {0}.
 looking for the headset...	Buscando el auricular...
@@ -354,3 +353,8 @@ Check the headset is awake and on the same Wi-Fi as this phone, or on this phone
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
 These devices on this phone's networks answer SSH. Tap the headset to set it up:	Estos dispositivos en las redes de este teléfono responden a las solicitudes SSH. Toque el auricular para configurarlo:
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Searching this phone's networks, including its hotspot...	Buscando las redes de este teléfono, incluyendo su punto de acceso Wi-Fi...

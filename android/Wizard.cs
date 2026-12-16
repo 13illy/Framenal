@@ -205,22 +205,24 @@ namespace Framenal
                 if (pick(all, false)) return;
                 OffThread(() => remote.Find(Ssh.SearchNames(input)), (r, error) =>
                 {
-                    if (r == null || r.Ip == null)
+                    if (r == null || r.Ip == null || !r.PortOpen)
                     {
-                        // Not by name: on this phone's hotspot names don't resolve. Every address there answering SSH.
-                        Set(s1, Ui.Amber, "Not found by name. Looking on this phone's networks, including its hotspot...");
+                        // Not by name, or the name gives an address where SSH doesn't answer: on this phone's hotspot names
+                        // don't resolve, or resolve to the headset's old address on another Wi-Fi. Every address there answering SSH.
+                        Set(s1, Ui.Amber, "Searching this phone's networks, including its hotspot...");
                         OffThread(() => remote.Sweep().Cast<FindResult>().ToList(), (swept, error2) =>
                         {
                             if (pick(swept, true)) return;
+                            if (r != null && r.Ip != null)
+                            {
+                                Set(s1, Ui.ErrText, L.F("Found {0}, but it isn't accepting SSH connections.", Where(r)));
+                                Set(hint, Ui.Muted, "Check Developer Mode is on (previous step), then tap Search again.");
+                                return;
+                            }
                             Set(s1, Ui.ErrText, L.F("Couldn't find \"{0}\" on the network.", input));
                             Set(hint, Ui.Muted, L.T("Check the headset is awake and on the same Wi-Fi as this phone, or on this phone's hotspot, then tap Search. " +
                                 "If it still isn't found, type its IP address instead: it's in the headset's Wi-Fi settings, or your router's or hotspot's list of devices."));
                         });
-                    }
-                    else if (!r.PortOpen)
-                    {
-                        Set(s1, Ui.ErrText, L.F("Found {0}, but it isn't accepting SSH connections.", Where(r)));
-                        Set(hint, Ui.Muted, "Check Developer Mode is on (previous step), then tap Search again.");
                     }
                     else
                     {
