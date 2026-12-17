@@ -17,6 +17,22 @@ namespace Framenal
 
         public static bool IsPassword(string line) { return Password.IsMatch(line ?? ""); }
 
+        // What the last command printed: the lines after the last line that starts with prompt (where it was typed), up to
+        // the new prompt, or to the cursor while it's still running. Wrapped lines are joined again. Null if not found.
+        public static string OutputAfter(XtermSharp.Terminal term, string prompt)
+        {
+            if (string.IsNullOrEmpty(prompt) || term.Buffers.IsAlternateBuffer) return null;
+            var buf = term.Buffer;
+            Func<int, string> text = i => buf.Lines[i].TranslateToString(true, 0, -1).ToString();
+            int cursor = buf.YBase + buf.Y, end = IsShellPrompt(text(cursor)) ? cursor : cursor + 1, start = end - 1;
+            while (start >= 0 && !text(start).StartsWith(prompt)) start--;
+            if (start < 0) return null;
+            while (start + 1 < end && buf.Lines[start + 1].IsWrapped) start++; // a long command wraps onto more lines
+            var sb = new System.Text.StringBuilder();
+            for (int i = start + 1; i < end; i++) sb.Append(i > start + 1 && !buf.Lines[i].IsWrapped ? "\n" : "").Append(text(i));
+            return sb.ToString().TrimEnd() + "\n";
+        }
+
         // The answers to offer as buttons, as they should be typed, or an empty list.
         public static List<string> Choices(string line)
         {

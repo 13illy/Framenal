@@ -205,11 +205,7 @@ namespace Framenal
         // Every IPv4 address on this phone's subnets (Wi-Fi, and its hotspot when it's on), at most a /24 each.
         public virtual List<string> LocalSubnetHosts()
         {
-            var hosts = new List<string>();
-            foreach (var a in LocalAddresses())
-                foreach (var h in SubnetHosts(a.Item1, a.Item2))
-                    if (!hosts.Contains(h)) hosts.Add(h);
-            return hosts;
+            return LocalAddresses().SelectMany(a => SubnetHosts(a.Item1, a.Item2)).Distinct().ToList();
         }
 
         // The addresses on one subnet, without the network and broadcast addresses and without our own. Wider than a /24
@@ -300,7 +296,7 @@ namespace Framenal
                 }).ToArray());
             var found = open.Select(ip => Task.Run(() => new SweepResult { Name = ip, Ip = ip, PortOpen = true, Fingerprint = HostKeyFingerprint(ip) })).ToArray();
             Task.WaitAll(found);
-            return found.Select(t => t.Result).OrderBy(r => IPAddress.Parse(r.Ip).GetAddressBytes().Aggregate(0L, (n, x) => n * 256 + x)).ToList();
+            return found.Select(t => t.Result).OrderBy(r => Version.Parse(r.Ip)).ToList(); // an IPv4 address parses as a 4-part version
         }
 
         static async Task<bool> AnswersSsh(string ip, int timeoutMs)

@@ -358,3 +358,19 @@ These devices on this phone's networks answer SSH. Tap the headset to set it up:
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
 Searching this phone's networks, including its hotspot...	Die Netzwerke dieses Telefons werden durchsucht, einschließlich seines Hotspots...
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+CLEAR	CLEAR
+Clear the terminal, and everything you can scroll back to? This can't be undone.	Löschen Sie das Terminal und alles, was Sie zurückscrollen können? Dieser Vorgang ist nicht rückgängig zu machen.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Copy last output	Kopieren Sie die letzte Ausgabe
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Reset view	Ansicht zurücksetzen
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-17. Needs a review by a native speaker.
+Looks for a newer version on GitHub.	Suchen Sie nach einer neueren Version auf GitHub.
+On: hold the terminal for Reset view. Off: a Reset view button shows over the terminal when you've zoomed or scrolled up.	Ein: Halten Sie das Terminal gedrückt, um die Ansicht zurückzusetzen. Aus: Ein Button zum Zurücksetzen der Ansicht erscheint über dem Terminal, wenn Sie gezoomt oder gescrollt haben.
+Reset view in the hold menu	Ansicht im Haltebereich zurücksetzen
+Terminal	Terminal

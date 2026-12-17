@@ -358,3 +358,19 @@ These devices on this phone's networks answer SSH. Tap the headset to set it up:
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
 Searching this phone's networks, including its hotspot...	Поиск доступных сетей этого телефона, включая его точку доступа Wi-Fi...
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+CLEAR	ОЧИСТИТЬ
+Clear the terminal, and everything you can scroll back to? This can't be undone.	Очистите терминал и все, что можно просмотреть. Это действие нельзя отменить.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Copy last output	Скопировать последний вывод
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Reset view	Сбросить вид
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-17. Needs a review by a native speaker.
+Looks for a newer version on GitHub.	Поищите более новую версию на GitHub.
+On: hold the terminal for Reset view. Off: a Reset view button shows over the terminal when you've zoomed or scrolled up.	Включено: удерживайте терминал, чтобы отобразить вид "Сброс". Выключено: кнопка "Сброс" появляется над терминалом, когда вы увеличиваете масштаб или прокручиваете содержимое.
+Reset view in the hold menu	Сбросить настройки отображения в меню "Удерживать"
+Terminal	Терминал

@@ -358,3 +358,19 @@ These devices on this phone's networks answer SSH. Tap the headset to set it up:
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
 Searching this phone's networks, including its hotspot...	Recherche des réseaux de ce téléphone, y compris son point d'accès Wi-Fi.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+CLEAR	CLAIRE
+Clear the terminal, and everything you can scroll back to? This can't be undone.	Effacez le terminal, ainsi que tout ce que vous pouvez faire défiler. Cette action ne peut pas être annulée.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Copy last output	Copier la dernière sortie
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Reset view	Réinitialiser la vue
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-17. Needs a review by a native speaker.
+Looks for a newer version on GitHub.	Recherchez une version plus récente sur GitHub.
+On: hold the terminal for Reset view. Off: a Reset view button shows over the terminal when you've zoomed or scrolled up.	Activer : affiche la vue "Réinitialiser". Désactiver : un bouton "Réinitialiser" apparaît au-dessus du terminal lorsque vous avez zoomé ou fait défiler le contenu.
+Reset view in the hold menu	Réinitialiser la vue dans le menu des options
+Terminal	Terminal

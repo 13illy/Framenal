@@ -14,6 +14,7 @@ namespace Framenal
         public static bool WheelBuzz = true;    // no-wheel-buzz: a light tick for each step of the scroll wheel
         public static bool KeyBuzz = true;      // no-key-buzz: a light tap for the key bar, every button, menu item and switch
         public static bool WheelCounter = true; // no-wheel-counter turns it off: "3/12" by the wheel while going back through history
+        public static bool ResetInMenu;         // reset-in-menu: Reset view goes in the hold menu instead of a button over the terminal
 
         public static void Load()
         {
@@ -27,6 +28,7 @@ namespace Framenal
                     if (line.Trim() == "no-wheel-buzz") WheelBuzz = false;
                     if (line.Trim() == "hide-ips") ShowIps = false;
                     if (line.Trim() == "no-key-buzz") KeyBuzz = false;
+                    if (line.Trim() == "reset-in-menu") ResetInMenu = true;
                 }
             }
             catch { } // no file yet: the defaults
@@ -35,7 +37,7 @@ namespace Framenal
         public static void Save()
         {
             try { File.WriteAllText(FilePath, (ShowPasswords ? "show-passwords\n" : "") + (ShowSecrets ? "" : "hide-secrets\n") +
-                (WheelCounter ? "" : "no-wheel-counter\n") + (WheelBuzz ? "" : "no-wheel-buzz\n") + (KeyBuzz ? "" : "no-key-buzz\n") + (ShowIps ? "" : "hide-ips\n")); } catch { }
+                (WheelCounter ? "" : "no-wheel-counter\n") + (WheelBuzz ? "" : "no-wheel-buzz\n") + (KeyBuzz ? "" : "no-key-buzz\n") + (ShowIps ? "" : "hide-ips\n") + (ResetInMenu ? "reset-in-menu\n" : "")); } catch { }
         }
 
         // A light buzz: a tick for the wheel, a tap for a key. Follows the phone's own touch-vibration setting.

@@ -424,7 +424,9 @@ namespace Framenal
                 // Measured in the drawer's own space, which Arabic mirrors: there the drawer and its edge are on the left.
                 var p = e.GetPosition(view);
                 swiped = false;
-                start = Content == main && (view.IsPaneOpen || p.X > view.Bounds.Width * 0.8) ? p : (Point?)null;
+                var tv = (e.Source as Visual)?.GetSelfAndVisualAncestors().OfType<TerminalView>().FirstOrDefault();
+                bool pans = !view.IsPaneOpen && tv != null && tv.PansLeftward;
+                start = Content == main && !pans && (view.IsPaneOpen || p.X > view.Bounds.Width * 0.8) ? p : (Point?)null;
             }, RoutingStrategies.Tunnel, true);
             AddHandler(PointerMovedEvent, delegate(object s, PointerEventArgs e)
             {
@@ -723,6 +725,12 @@ namespace Framenal
             page.Children.Add(Row("History counter", "Shows where you are, like 3/12, on the wheel.", Prefs.WheelCounter, v => Prefs.WheelCounter = v));
             page.Children.Add(Row("Wheel buzz", "A light tick for each step of the wheel.", Prefs.WheelBuzz, v => Prefs.WheelBuzz = v));
             page.Children.Add(Row("Key buzz", "A light tap when you press a key, button or switch.", Prefs.KeyBuzz, v => Prefs.KeyBuzz = v));
+            page.Children.Add(Group("Terminal"));
+            page.Children.Add(Row("Reset view in the hold menu", "On: hold the terminal for Reset view. Off: a Reset view button shows over the terminal when you've zoomed or scrolled up.",
+                                  Prefs.ResetInMenu, v => Prefs.ResetInMenu = v));
+            page.Children.Add(Group("Updates"));
+            page.Children.Add(Row("Check for updates when Framenal opens", "Looks for a newer version on GitHub.",
+                                  settings.AutoUpdateCheck, v => { settings.AutoUpdateCheck = v; settings.Save(SettingsPath); }));
             var ver = Ui.Label(L.F("Framenal for Android {0}", AppVersion.Current), Ui.Dim, false, 12);
             ver.Margin = new Thickness(0, 24, 0, 0);
             page.Children.Add(ver);

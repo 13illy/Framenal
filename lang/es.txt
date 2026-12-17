@@ -358,3 +358,19 @@ These devices on this phone's networks answer SSH. Tap the headset to set it up:
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
 Searching this phone's networks, including its hotspot...	Buscando las redes de este teléfono, incluyendo su punto de acceso Wi-Fi...
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+CLEAR	CLARO
+Clear the terminal, and everything you can scroll back to? This can't be undone.	Borra la terminal y todo lo que puedas ver y retroceder. Esta acción no se puede deshacer.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Copy last output	Copiar la última salida
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Reset view	Restablecer la vista
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-17. Needs a review by a native speaker.
+Looks for a newer version on GitHub.	Busque una versión más reciente en GitHub.
+On: hold the terminal for Reset view. Off: a Reset view button shows over the terminal when you've zoomed or scrolled up.	Activado: Mantenga presionado el terminal para acceder a la vista de restablecimiento. Desactivado: Un botón de "Restablecer vista" aparece sobre el terminal cuando ha realizado un zoom o un desplazamiento.
+Reset view in the hold menu	Restablecer la vista en el menú de opciones
+Terminal	Terminal
