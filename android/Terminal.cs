@@ -68,17 +68,12 @@ namespace Framenal
             foreach (var k in Keys.Children) if (k is FlatButton) { k.Width = double.NaN; k.Margin = new Thickness(1, 0); }
 
             // Stop explains itself the first time, until you've said yes once.
-            var stopText = Ui.Label(L.T("Stop sends Ctrl+C to the headset. It cancels the command that's running now (a download, a loop, " +
-                                    "an install). The shell stays connected."), Ui.Text);
-            stopText.TextWrapping = TextWrapping.Wrap;
-            var stopYes = MainView.KeepsKeyboard(MainView.Big(new FlatButton(L.T("STOP IT"), true)));
-            var stopNo = MainView.KeepsKeyboard(MainView.Big(new FlatButton(L.T("Cancel"), false)));
-            stopYes.Click += delegate { stopAsk.IsVisible = false; try { System.IO.File.WriteAllText(StopLearned, ""); } catch { } Send("\x03"); };
-            stopNo.Click += delegate { stopAsk.IsVisible = false; };
-            stopAsk = new StackPanel { Spacing = 8, IsVisible = false, Children = { stopText,
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Children = { stopNo, stopYes } } } };
+            stopAsk = Ask(L.T("Stop sends Ctrl+C to the headset. It cancels the command that's running now (a download, a loop, " +
+                              "an install). The shell stays connected."), L.T("STOP IT"),
+                          delegate { try { System.IO.File.WriteAllText(StopLearned, ""); } catch { } Send("\x03"); });
+            var clearAsk = Ask(L.T("Clear the terminal, and everything you can scroll back to? This can't be undone."), L.T("CLEAR"), ClearAll);
 
-            var bottom = new StackPanel { Spacing = 6, Margin = new Thickness(0, 8, 0, 0), Children = { stopAsk, choices, Keys, new Panel { ClipToBounds = true, Children = { input, overlay } } } };
+            var bottom = new StackPanel { Spacing = 6, Margin = new Thickness(0, 8, 0, 0), Children = { stopAsk, clearAsk, choices, Keys, new Panel { ClipToBounds = true, Children = { input, overlay } } } };
             input.CaretBrush = Ui.B(Ui.Amber);
             input.LayoutUpdated += delegate { if (overlay.IsVisible) PlaceOverlay(); };
             view.Changed += OnScreenChanged;
@@ -86,6 +81,17 @@ namespace Framenal
             DockPanel.SetDock(bottom, Dock.Bottom);
             root.Children.Add(bottom);
             Screen.Children.Add(new Border { BorderBrush = Ui.B(Ui.LineAccent), BorderThickness = new Thickness(1), Child = view });
+            var reset = MainView.KeepsKeyboard(MainView.Big(new FlatButton(L.T("Reset view"), false)));
+            reset.HorizontalAlignment = HorizontalAlignment.Right;
+            reset.VerticalAlignment = VerticalAlignment.Bottom;
+            reset.Margin = new Thickness(0, 0, 10, 10);
+            reset.IsVisible = false;
+            reset.Click += delegate { view.ResetView(); };
+            var resetItem = MainView.Item("Reset view", view.ResetView);
+            showReset = delegate { reset.IsVisible = view.Moved && !Prefs.ResetInMenu; resetItem.IsVisible = view.Moved && Prefs.ResetInMenu; };
+            showReset();
+            view.MovedChanged += showReset;
+            Screen.Children.Add(reset);
             root.Children.Add(Screen);
             Content = root;
 
@@ -96,8 +102,36 @@ namespace Framenal
                 MainView.Item("Copy", async delegate { var c = Clipboard(); if (c != null && !string.IsNullOrEmpty(input.Text)) await c.SetTextAsync(input.Text); }) }); // the real text, even when it shows as blocks
             MainView.HoldForMenu(view, new[] {
                 MainView.Item("Paste", async delegate { var c = Clipboard(); var t = c != null ? await c.TryGetTextAsync() : null; if (!string.IsNullOrEmpty(t)) Paste(t); }),
-                MainView.Item("Copy screen", async delegate { var c = Clipboard(); if (c != null) await c.SetTextAsync(view.ScreenText()); }) });
+                MainView.Item("Copy screen", async delegate { var c = Clipboard(); if (c != null) await c.SetTextAsync(view.ScreenText()); }),
+                MainView.Item("Copy last output", async delegate { var c = Clipboard(); var t = Prompts.OutputAfter(view.Term, lastPrompt); if (c != null && t != null) await c.SetTextAsync(t); }),
+                MainView.Item("Clear", delegate { clearAsk.IsVisible = true; }), resetItem });
         }
+
+        Action showReset;
+
+        // A question over the keys with Cancel and a yes button, for something that's hard to undo.
+        StackPanel Ask(string text, string yes, Action act)
+        {
+            var label = Ui.Label(text, Ui.Text);
+            label.TextWrapping = TextWrapping.Wrap;
+            var yesBtn = MainView.KeepsKeyboard(MainView.Big(new FlatButton(yes, true)));
+            var noBtn = MainView.KeepsKeyboard(MainView.Big(new FlatButton(L.T("Cancel"), false)));
+            var panel = new StackPanel { Spacing = 8, IsVisible = false, Children = { label,
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Children = { noBtn, yesBtn } } } };
+            yesBtn.Click += delegate { panel.IsVisible = false; act(); };
+            noBtn.Click += delegate { panel.IsVisible = false; };
+            return panel;
+        }
+
+        // Empties the screen and its scrollback. At the shell prompt, Ctrl+L has bash draw the prompt again at the top.
+        void ClearAll()
+        {
+            bool prompt = !view.Term.Buffers.IsAlternateBuffer && Prompts.IsShellPrompt(view.CursorLine());
+            view.Feed("\x1b[H\x1b[2J\x1b[3J");
+            if (prompt) Send("\x0c");
+        }
+
+        string lastPrompt; // the shell prompt the last line was typed at, e.g. "[steamos@frame ~]$ ", to find that line again
 
         public readonly Panel Screen = new Panel();
         public readonly Avalonia.Controls.Primitives.UniformGrid Keys = new Avalonia.Controls.Primitives.UniformGrid { Rows = 1 }; // one row of equal keys across the width
@@ -162,7 +196,7 @@ namespace Framenal
             overlay.Height = p.Bounds.Height;
         }
 
-        public void PrefsChanged() { OnTyped(); if (counter.IsVisible) ShowCounter(); }
+        public void PrefsChanged() { OnTyped(); if (counter.IsVisible) ShowCounter(); showReset(); }
 
         public bool IsOpen { get { return shell != null; } }
         public string Typed { get { return input.Text ?? ""; } }
@@ -179,13 +213,19 @@ namespace Framenal
             });
         }
 
-        // Types a command at the prompt and runs it, as if typed in the box.
+        // Runs a command at the prompt. Whatever is typed in the box stays there: it hasn't been sent yet.
         public void Run(string command)
         {
-            input.Text = "";
             history.Add(command);
             sentHere.Add(command);
+            NotePrompt();
             Send(command + "\r");
+        }
+
+        void NotePrompt()
+        {
+            string p = view.CursorLine();
+            if (!view.Term.Buffers.IsAlternateBuffer && p.Trim().Length > 0 && Prompts.IsShellPrompt(p)) lastPrompt = p;
         }
 
         public void ScrollToBottom() { view.ScrollToBottom(); }
@@ -338,6 +378,7 @@ namespace Framenal
         void SendLine(string key)
         {
             string line = input.Text ?? "";
+            if (key == "\r") NotePrompt();
             if (line.Trim().Length > 0 && !atPassword) { history.Add(line); sentHere.Add(line); } // never remember a password
             input.Text = "";
             counter.IsVisible = false; // back on the live line
@@ -367,7 +408,8 @@ namespace Framenal
         public event Action Touched;
         public Action<string> Responder;
         readonly Typeface face = new Typeface(Ui.Font), bold = new Typeface(Ui.Font, FontStyle.Normal, FontWeight.Bold);
-        double fontSize = 12, cw, ch;    // the font the grid is laid out for, and its cell size
+        const double NormalFont = 12;
+        double fontSize = NormalFont, cw, ch; // the font the grid is laid out for, and its cell size
         double zoom = 1, panX, panY;     // pinch zoom on top of that (no re-layout while zoomed in), and where we've panned to
         bool redrawQueued;
 
@@ -421,7 +463,28 @@ namespace Framenal
         {
             if (redrawQueued) return;
             redrawQueued = true;
-            Dispatcher.UIThread.Post(delegate { redrawQueued = false; InvalidateVisual(); }, DispatcherPriority.Render);
+            Dispatcher.UIThread.Post(delegate
+            {
+                redrawQueued = false;
+                InvalidateVisual();
+                if (Moved != wasMoved) { wasMoved = Moved; if (MovedChanged != null) MovedChanged(); }
+            }, DispatcherPriority.Render);
+        }
+
+        // Zoomed, text size changed, or scrolled back from the newest output: the Reset view button shows.
+        public bool Moved { get { return Math.Abs(zoom - 1) > 0.01 || fontSize != NormalFont || Term.Buffer.YDisp != Term.Buffer.YBase; } }
+        public event Action MovedChanged;
+        bool wasMoved;
+
+        public void ResetView()
+        {
+            fontSize = NormalFont;
+            zoom = 1;
+            panX = 0;
+            MeasureCell();
+            Fit();
+            ScrollToBottom();
+            Redraw();
         }
 
         protected override void OnSizeChanged(SizeChangedEventArgs e)
@@ -452,13 +515,15 @@ namespace Framenal
 
         void Pan(double dx, double dy)
         {
-            panX = Math.Max(0, Math.Min(panX + dx, 8 + Term.Cols * cw * zoom - Bounds.Width));
-            panY = Math.Max(0, Math.Min(panY + dy, 8 + Term.Rows * ch * zoom - Bounds.Height));
+            panX = Math.Max(0, Math.Min(panX + dx, MaxPanX));
+            // Up to half a screen past the last row, so the last line can be lifted clear of the Reset view button.
+            panY = Math.Max(0, Math.Min(panY + dy, 8 + Term.Rows * ch * zoom - Bounds.Height / 2));
             Redraw();
         }
 
         // Zoomed in with more text to the right: a drag to the left pans the text, rather than opening the quick commands.
-        public bool PansLeftward { get { return zoom > 1.01 && panX < 8 + Term.Cols * cw * zoom - Bounds.Width - 1; } }
+        public bool PansLeftward { get { return zoom > 1.01 && panX < MaxPanX - 1; } }
+        double MaxPanX { get { return 8 + Term.Cols * cw * zoom - Bounds.Width; } }
 
         public void ScrollToBottom()
         {
@@ -474,7 +539,7 @@ namespace Framenal
             base.OnPointerPressed(e);
             touches[e.Pointer.Id] = e.GetPosition(this);
             e.Pointer.Capture(this);
-            if (touches.Count == 1) { travel = 0; pinched = false; scrollAccum = 0; }
+            if (touches.Count == 1) { travel = 0; pinched = false; scrollAccum = 0; velocity = 0; lastMove = pressedAt = DateTime.Now; if (fling != null) fling.Stop(); }
             if (touches.Count == 2)
             {
                 var p = new System.Collections.Generic.List<Point>(touches.Values);
@@ -502,10 +567,13 @@ namespace Framenal
             else if (!pinched && zoom > 1.01) Pan(-d.X, -d.Y);
             else if (!pinched)
             {
-                // Finger down shows older output.
-                scrollAccum += d.Y;
-                int lines = (int)(scrollAccum / (ch * zoom));
-                if (lines != 0) { scrollAccum -= lines * ch * zoom; Term.ScrollLines(-lines, false); Redraw(); }
+                // At the newest line a finger up lifts the text instead; a finger down lowers it again before going back in history.
+                if ((d.Y < 0 && Term.Buffer.YDisp == Term.Buffer.YBase) || (d.Y > 0 && panY > 0)) Pan(0, -d.Y);
+                else ScrollBy(d.Y);
+                // How fast the finger is going, smoothed, for the flick when it lifts.
+                double dt = (DateTime.Now - lastMove).TotalSeconds;
+                if (dt > 0) velocity = 0.7 * (d.Y / dt) + 0.3 * velocity;
+                lastMove = DateTime.Now;
             }
         }
 
@@ -525,7 +593,35 @@ namespace Framenal
                     Fit();
                 }
             }
-            else if (travel < 12 && Touched != null) Touched();
+            else if (travel < 12 && (DateTime.Now - pressedAt).TotalMilliseconds < 400 && Touched != null) Touched(); // a hold is for the menu
+            else if (zoom <= 1.01 && (DateTime.Now - lastMove).TotalMilliseconds < 80 && Math.Abs(velocity) > 300) Fling();
+        }
+
+        // Finger down shows older output. Lines move with the finger; a part line is kept for the next move.
+        void ScrollBy(double dy)
+        {
+            scrollAccum += dy;
+            int lines = (int)(scrollAccum / (ch * zoom));
+            if (lines != 0) { scrollAccum -= lines * ch * zoom; Term.ScrollLines(-lines, false); Redraw(); }
+        }
+
+        // A flick keeps scrolling after the finger lifts, slowing down, like other phone lists. A touch stops it.
+        double velocity; // pixels a second
+        DateTime lastMove, pressedAt;
+        DispatcherTimer fling;
+        void Fling()
+        {
+            if (fling == null)
+            {
+                fling = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
+                fling.Tick += delegate
+                {
+                    ScrollBy(velocity * 0.016);
+                    velocity *= 0.95;
+                    if (Math.Abs(velocity) < 60) fling.Stop();
+                };
+            }
+            fling.Start();
         }
 
         protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
@@ -579,15 +675,9 @@ namespace Framenal
                     var rect = new Rect(4 + start * cw, 4 + r * ch, (c - start) * cw, ch);
                     if (bg != Ui.Bg) g.FillRectangle(Ui.B(bg), rect);
                     if ((flags & 16) != 0) continue; // invisible
-                    // One character per cell, so the grid lines up even if the phone's "monospace" font isn't quite.
                     for (int i = start; i < c; i++)
-                    {
-                        var cd = line[i];
-                        if (masked[i] != real[i]) { g.FillRectangle(Ui.B(Ui.Amber), new Rect(4 + i * cw, rect.Y, cw, ch)); continue; }
-                        if (cd.Width == 0 || cd.Code <= 32) continue;
-                        var ft = Glyph(cd.Code, (flags & 1) != 0, fg, size);
-                        g.DrawText(ft, new Point(4 + i * cw + (cw * cd.Width - ft.Width) / 2, rect.Y));
-                    }
+                        if (masked[i] != real[i]) g.FillRectangle(Ui.B(Ui.Amber), new Rect(4 + i * cw, rect.Y, cw, ch));
+                    DrawRun(g, line, real, masked, start, c, (flags & 1) != 0, fg, size, cw, rect.Y);
                 }
             }
             if (buf.YBase != buf.YDisp) return;
@@ -608,6 +698,41 @@ namespace Framenal
         // Shaped characters, kept between frames: shaping every cell on every redraw is slow on a phone.
         readonly System.Collections.Generic.Dictionary<(int, bool, Color), FormattedText> glyphs = new System.Collections.Generic.Dictionary<(int, bool, Color), FormattedText>();
         double glyphSize;
+
+        // One glyph run per stretch of same-coloured text: drawing each letter on its own took ~220 ms for a full screen on a
+        // Zenfone 9. Each letter still sits centred in its own cell, so the grid lines up even if the "monospace" font isn't
+        // quite. Letters the font lacks (CJK, emoji) draw one at a time, so the phone's font fallback still finds them.
+        void DrawRun(DrawingContext g, BufferLine line, string real, string masked, int from, int to, bool isBold, Color fg, double size, double cw, double top)
+        {
+            var gt = isBold ? (boldGlyphs ??= bold.GlyphTypeface) : (faceGlyphs ??= face.GlyphTypeface);
+            double scale = size / gt.Metrics.DesignEmHeight;
+            gt.CharacterToGlyphMap.TryGetGlyph(' ', out ushort space);
+            var run = new System.Collections.Generic.List<Avalonia.Media.TextFormatting.GlyphInfo>();
+            var chars = new StringBuilder();
+            double x0 = -1;
+            bool any = false;
+            for (int i = from; i < to; i++)
+            {
+                var cd = line[i];
+                if (cd.Width == 0) continue; // the right half of a wide letter
+                double x = 4 + i * cw, w = cw * cd.Width;
+                if (x0 < 0) x0 = x;
+                ushort gi = space;
+                bool shown = masked[i] == real[i] && cd.Code > 32;
+                if (shown && (cd.Code > 0xFFFF || !gt.CharacterToGlyphMap.TryGetGlyph(cd.Code, out gi)))
+                {
+                    var ft = Glyph(cd.Code, isBold, fg, size); // not in this font
+                    g.DrawText(ft, new Point(x + (w - ft.Width) / 2, top));
+                    gi = space;
+                }
+                else if (shown) any = true;
+                double adv = gt.TryGetHorizontalGlyphAdvance(gi, out ushort a) ? a * scale : w;
+                run.Add(new Avalonia.Media.TextFormatting.GlyphInfo(gi, chars.Length, w, new Vector((w - adv) / 2, 0)));
+                chars.Append(shown && gi != space ? (char)cd.Code : ' ');
+            }
+            if (any) g.DrawGlyphRun(Ui.B(fg), new GlyphRun(gt, size, chars.ToString().AsMemory(), run, new Point(x0, top - gt.Metrics.Ascent * scale)));
+        }
+        GlyphTypeface faceGlyphs, boldGlyphs;
 
         FormattedText Glyph(int code, bool isBold, Color fg, double size)
         {

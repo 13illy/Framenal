@@ -358,3 +358,19 @@ These devices on this phone's networks answer SSH. Tap the headset to set it up:
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
 Searching this phone's networks, including its hotspot...	البحث عن الشبكات المتوفرة في هذا الهاتف، بما في ذلك نقطة الاتصال الخاصة به.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+CLEAR	واضح
+Clear the terminal, and everything you can scroll back to? This can't be undone.	امسح الشاشة الطرفية، وكل ما يمكنك التمرير إليه؟ لا يمكن التراجع عن هذا الإجراء.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Copy last output	انسخ الإخراج الأخير
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Reset view	إعادة تعيين العرض
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-17. Needs a review by a native speaker.
+Looks for a newer version on GitHub.	ابحث عن إصدار أحدث على موقع GitHub.
+On: hold the terminal for Reset view. Off: a Reset view button shows over the terminal when you've zoomed or scrolled up.	تشغيل: احتفظ بزر "إعادة الضبط" لعرض خيارات إعادة الضبط. إيقاف: يظهر زر "إعادة الضبط" فوق الجهاز عندما تقوم بالتكبير أو التمرير.
+Reset view in the hold menu	إعادة تعيين طريقة العرض في قائمة "الاحتياطي"
+Terminal	الطرفية

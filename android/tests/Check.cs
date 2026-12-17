@@ -36,6 +36,28 @@ namespace Framenal
             Assert(Prompts.IsShellPrompt("(1)(steamos@frame ~)$ ") && Prompts.IsShellPrompt("frame:~ # "), "shell prompts");
             Assert(!Prompts.IsShellPrompt("? Pick one (use arrow keys)"), "a menu isn't a prompt");
 
+            // What the terminal's Clear and Copy last output rely on in XtermSharp: ESC[3J empties the scrollback, and a
+            // line too long for the width is marked as wrapped onto the next.
+            var xt = new XtermSharp.Terminal(new XtermSharp.SimpleTerminalDelegate(), new XtermSharp.TerminalOptions { Cols = 20, Rows = 5, Scrollback = 100 });
+            var many = new StringBuilder();
+            for (int i = 0; i < 30; i++) many.Append("line " + i + "\r\n");
+            many.Append("$ " + new string('x', 25));
+            var bytes = Encoding.UTF8.GetBytes(many.ToString());
+            xt.Feed(bytes, bytes.Length);
+            int last = xt.Buffer.YBase + xt.Buffer.Y;
+            Assert(xt.Buffer.Lines.Length > 5 && xt.Buffer.Lines[last].IsWrapped && !xt.Buffer.Lines[last - 1].IsWrapped, "wrapped lines are marked");
+            bytes = Encoding.UTF8.GetBytes("\x1b[H\x1b[2J\x1b[3J");
+            xt.Feed(bytes, bytes.Length);
+            Assert(xt.Buffer.YBase == 0 && xt.Buffer.Lines[0].TranslateToString(true, 0, -1).ToString().Trim() == "", "ESC[3J clears the scrollback: " + xt.Buffer.YBase);
+            // Copy last output: what came after the line the command was typed on, the wrapped line joined again.
+            bytes = Encoding.UTF8.GetBytes("$ ls\r\nold\r\n$ free -h\r\nMem: 15Gi\r\n" + new string('y', 30) + "\r\n$ ");
+            xt.Feed(bytes, bytes.Length);
+            string copied = Prompts.OutputAfter(xt, "$");
+            Assert(copied == "Mem: 15Gi\n" + new string('y', 30) + "\n", "OutputAfter: " + copied);
+            bytes = Encoding.UTF8.GetBytes("sleep 9\r\nstill going");
+            xt.Feed(bytes, bytes.Length);
+            Assert(Prompts.OutputAfter(xt, "$") == "still going\n" && Prompts.OutputAfter(xt, "#") == null, "OutputAfter while running, and no prompt");
+
             // A phone hotspot: the subnet sweep's addresses, and moving a paired headset's host key to its new address.
             var own = System.Net.IPAddress.Parse("192.168.43.1");
             var slash24 = Remote.SubnetHosts(own, 24);

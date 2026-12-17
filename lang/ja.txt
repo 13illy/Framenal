@@ -358,3 +358,17 @@ These devices on this phone's networks answer SSH. Tap the headset to set it up:
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
 Searching this phone's networks, including its hotspot...	この電話機のネットワーク、およびホットスポットを検索しています。
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+CLEAR	クリア
+Clear the terminal, and everything you can scroll back to? This can't be undone.	ターミナル画面をクリアすると、過去にスクロールして確認できたすべての履歴が消えてしまいます。この操作は取り消すことができません。
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Copy last output	直前の出力をコピーします
+Reset view	表示をリセット
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-17. Needs a review by a native speaker.
+Looks for a newer version on GitHub.	GitHubで、より新しいバージョンを探してみてください。
+On: hold the terminal for Reset view. Off: a Reset view button shows over the terminal when you've zoomed or scrolled up.	設定：端末をリセット表示の状態に固定します。オフ：ズームまたはスクロールした場合、端末の上にリセット表示ボタンが表示されます。
+Reset view in the hold menu	ホールドメニューで、表示をリセットします
+Terminal	ターミナル

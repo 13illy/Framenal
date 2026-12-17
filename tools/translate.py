@@ -147,7 +147,8 @@ def source_strings():
                         helpers.setdefault(d.group(1), set()).add(pos[0])
     for src in files.values():
         for name, positions in helpers.items():
-            for m in re.finditer(r"(?<![\w.])(?:new\s+)?" + name + r"\s*\(", src):
+            # Also called through its class from another file, like MainView.Item("...").
+            for m in re.finditer(r"(?<![\w.])(?:new\s+)?(?:[A-Z]\w*\.)?" + name + r"\s*\(", src):
                 args = call_args(src, m.end())
                 for p in positions:
                     if p < len(args):

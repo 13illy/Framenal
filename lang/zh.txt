@@ -358,3 +358,19 @@ These devices on this phone's networks answer SSH. Tap the headset to set it up:
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
 Searching this phone's networks, including its hotspot...	正在搜索该手机的网络，包括其热点连接。
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+CLEAR	清晰
+Clear the terminal, and everything you can scroll back to? This can't be undone.	清除终端，以及所有可以回滚的内容？这个操作无法撤销。
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Copy last output	复制上次的输出结果
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Reset view	重置视图
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-17. Needs a review by a native speaker.
+Looks for a newer version on GitHub.	请在 GitHub 上查找较新版本。
+On: hold the terminal for Reset view. Off: a Reset view button shows over the terminal when you've zoomed or scrolled up.	开启状态：按住终端按钮以显示重置视图。关闭状态：当您缩放或滚动时，终端上方会显示一个“重置视图”按钮。
+Reset view in the hold menu	在“存储”菜单中，重置视图
+Terminal	终端

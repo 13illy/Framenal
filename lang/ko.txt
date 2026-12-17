@@ -358,3 +358,19 @@ These devices on this phone's networks answer SSH. Tap the headset to set it up:
 
 # Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
 Searching this phone's networks, including its hotspot...	이 휴대폰의 네트워크, 특히 핫스팟 기능을 검색합니다.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+CLEAR	CLEAR
+Clear the terminal, and everything you can scroll back to? This can't be undone.	터미널 화면을 지우고, 스크롤을 통해 다시 볼 수 있는 모든 내용을 삭제합니다. 이 작업은 되돌릴 수 없습니다.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Copy last output	마지막 출력 결과를 복사합니다
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
+Reset view	보기 초기화
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-17. Needs a review by a native speaker.
+Looks for a newer version on GitHub.	GitHub에서 최신 버전을 찾아보세요.
+On: hold the terminal for Reset view. Off: a Reset view button shows over the terminal when you've zoomed or scrolled up.	설정: "재설정" 보기 기능을 활성화하면 터미널을 길게 누르면 해당 기능이 실행됩니다. 비활성화: 화면을 확대하거나 스크롤하면 터미널 위에 "재설정" 보기 버튼이 나타납니다.
+Reset view in the hold menu	보류 메뉴에서 보기 설정을 초기화합니다
+Terminal	터미널
