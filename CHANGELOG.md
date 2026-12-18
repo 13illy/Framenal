@@ -3,6 +3,10 @@
 Each release's notes come from its section here (release.ps1 copies them onto the GitHub Release,
 and Framenal shows them in its update prompt). The version number lives in VERSION.
 
+## 1.3.2
+
+- Windows: Setup's "Copy key to headset" now really installs the key. Before, the key never reached the headset but the window still said "Done". Any step that fails is now reported.
+
 ## 1.3.1
 
 - New Settings button (top right), like the Android app's settings: your headsets, privacy, updates and language in one place. Changes save straight away.
