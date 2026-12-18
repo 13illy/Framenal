@@ -337,3 +337,7 @@ Updates	Aktualisierungen
 Use	Verwenden
 Your headsets, privacy, updates and language.	Deine Headsets, Datenschutz, Updates und Sprache.
 password=…, token=… and api_key=… in the output show as ███.	password=…, token=… und api_key=… erscheinen in der Ausgabe als ███.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-18. Needs a review by a native speaker.
+The headset's SSH key changed: it was reset, or another Frame now has this name. Click Setup (top right) to trust it.	Der SSH-Schlüssel des Headsets hat sich geändert: Es wurde zurückgesetzt, oder ein anderes Headset hat jetzt diesen Namen. Klicke oben rechts auf Einrichtung, um ihm zu vertrauen.
+{0} has a new SSH key (it was reset, or it's another Frame), so the old one is forgotten.	{0} hat einen neuen SSH-Schlüssel (es wurde zurückgesetzt, oder es ist ein anderes Headset), daher wird der alte vergessen.

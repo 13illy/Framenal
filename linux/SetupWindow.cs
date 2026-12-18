@@ -528,7 +528,7 @@ namespace Framenal
                 }
                 catch (Exception ex) { Set(result, "fail", L.F("Couldn't prepare the key window: {0}", ex.Message)); return; }
 
-                var err = Terminal.Open(new List<string> { "bash", "-c", SetupKeyScript, "framenal", Ssh.Alias, marker });
+                var err = Terminal.Open(new List<string> { "bash", "-c", SetupKeyScript.Replace("\r", ""), "framenal", Ssh.Alias, marker });
                 if (err != null) { Set(result, "fail", err); return; }
 
                 go.IsEnabled = false;
@@ -571,6 +571,7 @@ namespace Framenal
 
         // The Linux version of src/setup-key.ps1, run in a terminal window: copies this computer's SSH key to the
         // headset with ssh-copy-id, asking for the headset password once. $1 = host, $2 = marker file for the exit code.
+        // It's built on Windows, so this string holds the source file's \r\n: the \r is stripped where it's run.
         const string SetupKeyScript = @"printf '\033]0;Framenal - copy key to headset\007'
 finish() { printf '\n\033[%sm%s\033[0m\n\n' ""$1"" ""$2""; echo ""$3"" > ""$M""; read -r -p 'Press Enter to close this window' _; exit 0; }
 M=""$2""

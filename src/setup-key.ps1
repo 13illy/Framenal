@@ -1,6 +1,6 @@
 # Copies this PC's SSH key to the Steam Frame so Framenal can run commands without a password.
 # Asks for the headset password once (set on the headset under Settings > Developer > Set User Password).
-param([string]$HostName = "frame")
+param([string]$HostName = "frame", [string]$Ssh = "ssh")  # Framenal passes the ssh it uses, so both read the same settings
 
 $Host.UI.RawUI.WindowTitle = "Framenal - copy key to headset"
 
@@ -43,7 +43,7 @@ Write-Host ""
 Write-Host "Connecting to the headset ($HostName)." -ForegroundColor Yellow
 Write-Host "Type the headset password when asked and press Enter. It won't show as you type."
 Write-Host ""
-ssh -o StrictHostKeyChecking=accept-new -- $HostName $remote
+& $Ssh -o StrictHostKeyChecking=accept-new -- $HostName $remote
 if ($LASTEXITCODE -eq 0) {
     Finish "Done. This PC can now log in to the headset without a password." Green
 } else {

@@ -337,3 +337,7 @@ Updates	업데이트
 Use	사용
 Your headsets, privacy, updates and language.	헤드셋, 개인 정보 설정, 업데이트 및 언어 설정.
 password=…, token=… and api_key=… in the output show as ███.	출력의 password=…, token=…, api_key=…는 ███로 표시됩니다.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-18. Needs a review by a native speaker.
+The headset's SSH key changed: it was reset, or another Frame now has this name. Click Setup (top right) to trust it.	헤드셋의 SSH 키가 바뀌었습니다. 초기화되었거나, 다른 Frame이 이 이름을 쓰고 있습니다. 신뢰하려면 오른쪽 위의 설정을 클릭하세요.
+{0} has a new SSH key (it was reset, or it's another Frame), so the old one is forgotten.	{0}의 SSH 키가 새로 바뀌었습니다(초기화되었거나 다른 Frame입니다). 그래서 이전 키는 삭제했습니다.

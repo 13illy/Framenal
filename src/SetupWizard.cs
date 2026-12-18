@@ -499,8 +499,10 @@ namespace Framenal
                 Process p;
                 try
                 {
-                    var psi = new ProcessStartInfo("powershell.exe",
-                        "-NoProfile -ExecutionPolicy Bypass -File " + Ssh.QuoteArg(script) + " -HostName " + Ssh.Alias);
+                    // Run as a command, not -File: a script policy set by Group Policy overrides -ExecutionPolicy Bypass and blocks files only.
+                    Func<string, string> ps = s => "'" + s.Replace("'", "''") + "'";
+                    var psi = new ProcessStartInfo("powershell.exe", "-NoProfile -Command " + Ssh.QuoteArg(
+                        "& ([scriptblock]::Create((Get-Content -Raw -LiteralPath " + ps(script) + "))) -HostName " + Ssh.Alias + " -Ssh " + ps(Ssh.SshPath())));
                     psi.UseShellExecute = true;
                     p = Process.Start(psi);
                 }

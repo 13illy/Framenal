@@ -213,6 +213,10 @@ Recent system log | journalctl -n 60 --no-pager
         const string BlockEnd = "# <<< Framenal <<<";
         static readonly Regex HostOrMatch = new Regex(@"^\s*(Host|Match)\s", RegexOptions.IgnoreCase);
         static readonly Regex FrameHost = new Regex(@"^\s*Host\s+frame\s*$", RegexOptions.IgnoreCase);
+        // The line that says why ssh gave up, when it isn't the last one ("Permission denied" follows it).
+        static readonly Regex Telling = new Regex(@"are too open|bad owner or permissions|" + KeyChanged, RegexOptions.IgnoreCase);
+        // ssh's warning when the headset's host key isn't the one it saw before (reset, reinstalled, or another Frame).
+        public const string KeyChanged = "IDENTIFICATION HAS CHANGED";
 
         // A host name, IP address or user@host. Never starts with "-", so ssh can't read it as an option.
         static readonly Regex SafeHost = new Regex(@"^[A-Za-z0-9_.@:%\[\]][A-Za-z0-9_.@:%\[\]-]*$");
@@ -226,7 +230,7 @@ Recent system log | journalctl -n 60 --no-pager
         {
             if (Os.IsUnix) return Os.FindOnPath(name);
             var p = Path.Combine(Environment.SystemDirectory, @"OpenSSH\" + name + ".exe");
-            return File.Exists(p) ? p : null;
+            return File.Exists(p) ? p : Os.FindOnPath(name + ".exe"); // OpenSSH installed elsewhere (its own installer, winget)
         }
 
         // The ssh program to run: the full path when we know it, otherwise its bare name.
@@ -304,7 +308,7 @@ Recent system log | journalctl -n 60 --no-pager
                 if (!ok)
                 {
                     var lines = output.Trim().Split('\n');
-                    detail = lines[lines.Length - 1].Trim();
+                    detail = (lines.FirstOrDefault(l => Telling.IsMatch(l)) ?? lines[lines.Length - 1]).Trim(' ', '@', '\r');
                 }
                 return ok;
             }
@@ -444,28 +448,29 @@ Recent system log | journalctl -n 60 --no-pager
             try
             {
                 Directory.CreateDirectory(sshDir);
-                if (File.Exists(key) && File.Exists(key + ".pub"))
+                string output;
+                if (File.Exists(key))
                 {
                     r.Lines.Add(new[] { "ok", L.F("SSH key: Framenal's key is already here ({0})", KeyName) });
                 }
-                else if (File.Exists(key))
-                {
-                    r.Lines.Add(new[] { "fail", L.F("Found the key {0} but not its .pub file.", KeyName) });
-                    r.Hint = Os.IsUnix
-                        ? L.T("Recreate it in a terminal with:") + "  ssh-keygen -y -f ~/.ssh/" + KeyName + " > ~/.ssh/" + KeyName + ".pub"
-                        : L.T("Recreate it in a terminal with:") + "  ssh-keygen -y -f %USERPROFILE%\\.ssh\\" + KeyName + " > %USERPROFILE%\\.ssh\\" + KeyName + ".pub";
-                    return r;
-                }
                 else
                 {
-                    string output;
                     int code = RunQuiet(keygen, "-q -t ed25519 -N \"\" -C framenal -f " + QuoteArg(key), out output);
-                    if (code != 0 || !File.Exists(key + ".pub"))
+                    if (code != 0 || !File.Exists(key))
                     {
                         r.Lines.Add(new[] { "fail", L.F("Couldn't create an SSH key: {0}", output) });
                         return r;
                     }
                     r.Lines.Add(new[] { "ok", L.F("SSH key: created one for Framenal ({0})", KeyName) });
+                }
+                if (!File.Exists(key + ".pub"))
+                {
+                    if (RunQuiet(keygen, "-y -f " + QuoteArg(key), out output) != 0 || !output.StartsWith("ssh-"))
+                    {
+                        r.Lines[r.Lines.Count - 1] = new[] { "fail", L.F("Couldn't create an SSH key: {0}", output) };
+                        return r;
+                    }
+                    File.WriteAllText(key + ".pub", output + "\n");
                 }
             }
             catch (Exception ex)
@@ -484,6 +489,15 @@ Recent system log | journalctl -n 60 --no-pager
                 r.Lines.Add(new[] { "fail", L.F("Couldn't update the SSH settings: {0}", ex.Message) });
                 return r;
             }
+            // Setup just found this headset, so a different key from before means it was reset or replaced: trust the new one.
+            string said, name;
+            int port;
+            if (!TestLogin(Alias, out said) && said.Contains(KeyChanged))
+            {
+                ResolveTarget(Alias, out name, out port);
+                if (name != null && RunQuiet(keygen, "-R " + QuoteArg(name), out said) == 0)
+                    r.Hint = L.F("{0} has a new SSH key (it was reset, or it's another Frame), so the old one is forgotten.", name);
+            }
             r.Ok = true;
             return r;
         }
@@ -495,12 +509,15 @@ Recent system log | journalctl -n 60 --no-pager
             string existing = File.Exists(path) ? File.ReadAllText(path) : null;
             if (existing != null)
             {
-                bool inOurs = false, inOldFrame = false;
+                bool inOurs = false, inOldFrame = false, afterOurs = false;
                 foreach (var line in existing.Replace("\r\n", "\n").Split('\n'))
                 {
                     string t = line.Trim();
+                    bool blankAfterOurs = afterOurs && t.Length == 0; // the block brings its own, so each rewrite doesn't add one
+                    afterOurs = false;
+                    if (blankAfterOurs) continue;
                     if (t == BlockStart) { inOurs = true; continue; }
-                    if (inOurs) { if (t == BlockEnd) inOurs = false; continue; }
+                    if (inOurs) { if (t == BlockEnd) { inOurs = false; afterOurs = true; } continue; }
                     if (FrameHost.IsMatch(line)) { inOldFrame = true; continue; }
                     if (inOldFrame)
                     {
