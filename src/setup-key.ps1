@@ -29,6 +29,7 @@ if ($parts.Count -lt 2 -or $parts[0] -notmatch '^ssh-[a-z0-9-]+$' -or $parts[1] 
 $key = "$($parts[0]) $($parts[1]) framenal"
 
 $remote = @"
+set -e
 mkdir -p ~/.ssh
 touch ~/.ssh/authorized_keys
 grep -qF '$($parts[1])' ~/.ssh/authorized_keys || echo '$key' >> ~/.ssh/authorized_keys
@@ -36,7 +37,7 @@ chmod go-w ~
 chmod 700 ~/.ssh
 chmod 600 ~/.ssh/authorized_keys
 echo 'Key installed.'
-"@
+"@ -replace "`r", ""  # this file may be saved with Windows line endings; bash would read \r as part of each name
 
 Write-Host ""
 Write-Host "Connecting to the headset ($HostName)." -ForegroundColor Yellow
