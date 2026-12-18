@@ -3,6 +3,16 @@
 Each release's notes come from its section here (release.ps1 copies them onto the GitHub Release,
 and Framenal shows them in its update prompt). The version number lives in VERSION.
 
+## 1.3.3
+
+- Linux: Setup's "Copy key to headset" works. Like Windows in 1.3.2, the script it ran had Windows line endings, so it couldn't run.
+- If the headset's SSH key changes (it was reset, or a second Frame took over its name), Framenal says so instead of "can't connect", and running Setup again trusts the new key.
+- Windows: the key window also opens on PCs where Group Policy blocks PowerShell scripts, and it uses the same ssh as the rest of Framenal.
+- Windows: Setup finds OpenSSH installed outside Windows' own folder (its own installer, winget).
+- Setup recreates a missing .pub file for Framenal's key itself, instead of giving a command to type.
+- When login fails, Setup shows ssh's actual reason (like a key file other users can read), not only "Permission denied".
+- Setup and switching headsets no longer add a blank line to .ssh/config each time.
+
 ## 1.3.2
 
 - Windows: Setup's "Copy key to headset" now really installs the key. Before, the key never reached the headset but the window still said "Done". Any step that fails is now reported.

@@ -337,3 +337,7 @@ Updates	تحديثات
 Use	استخدام
 Your headsets, privacy, updates and language.	سماعات الرأس الخاصة بك، وإعدادات الخصوصية، والتحديثات، واللغة.
 password=…, token=… and api_key=… in the output show as ███.	تظهر password=… وtoken=… وapi_key=… في المخرجات على شكل ███.
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-18. Needs a review by a native speaker.
+The headset's SSH key changed: it was reset, or another Frame now has this name. Click Setup (top right) to trust it.	تغيّر مفتاح SSH للنظارة: أُعيد ضبطها، أو أن Frame آخر يحمل هذا الاسم الآن. انقر الإعداد (أعلى اليمين) للوثوق بها.
+{0} has a new SSH key (it was reset, or it's another Frame), so the old one is forgotten.	لدى {0} مفتاح SSH جديد (أُعيد ضبطها، أو أنها Frame آخر)، لذا نُسي المفتاح القديم.

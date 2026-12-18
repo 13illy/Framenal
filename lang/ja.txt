@@ -337,3 +337,7 @@ Updates	更新情報
 Use	使用
 Your headsets, privacy, updates and language.	ヘッドセット、プライバシー設定、アップデート、および言語設定。
 password=…, token=… and api_key=… in the output show as ███.	出力中の password=…、token=…、api_key=… は ███ と表示されます。
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-18. Needs a review by a native speaker.
+The headset's SSH key changed: it was reset, or another Frame now has this name. Click Setup (top right) to trust it.	ヘッドセットのSSHキーが変わりました。リセットされたか、別のFrameがこの名前を使っています。信頼するには右上の「セットアップ」をクリックしてください。
+{0} has a new SSH key (it was reset, or it's another Frame), so the old one is forgotten.	{0} のSSHキーが新しくなりました（リセットされたか、別のFrameです）。古いキーは削除しました。

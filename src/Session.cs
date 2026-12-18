@@ -207,7 +207,7 @@ namespace Framenal
     {
         public readonly string Command;
         public readonly DateTime Started = DateTime.Now;
-        volatile bool needsTty, authFailed, stopRequested;
+        volatile bool needsTty, authFailed, keyChanged, stopRequested;
         Process p;
 
         public static string Intro1 { get { return L.T("Framenal - runs commands on your Steam Frame over SSH.\n"); } }
@@ -254,6 +254,7 @@ namespace Framenal
             {
                 if (e.Data == null) return;
                 if (e.Data.Contains("Permission denied")) authFailed = true;
+                if (e.Data.Contains(Ssh.KeyChanged)) keyChanged = true;
                 if (TtyDetect.OutputSaysNeedsTty(e.Data)) needsTty = true;
                 line(Ssh.AnsiCodes.Replace(e.Data, "") + "\n", true);
             };
@@ -294,7 +295,12 @@ namespace Framenal
             r.Note = "[exit " + code + "]\n";
             r.StatusTone = Tone.Red;
             r.MessageTone = Tone.Error;
-            if (code == 255 && authFailed)
+            if (code == 255 && keyChanged)
+            {
+                r.Status = "needs key setup";
+                r.Message = L.T("The headset's SSH key changed: it was reset, or another Frame now has this name. Click Setup (top right) to trust it.\n");
+            }
+            else if (code == 255 && authFailed)
             {
                 r.Status = "needs key setup";
                 r.Message = L.T("The headset wants a password. Click Setup (top right) to set up password-free login.\n");
@@ -369,7 +375,7 @@ namespace Framenal
             string detail;
             ok = Ssh.TestLogin(host, out detail);
             if (ok) return "connected";
-            return detail != null && detail.Contains("Permission denied") ? "needs key setup" : "can't connect";
+            return detail != null && (detail.Contains("Permission denied") || detail.Contains(Ssh.KeyChanged)) ? "needs key setup" : "can't connect";
         }
     }
 

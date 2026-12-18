@@ -337,3 +337,7 @@ Updates	更新
 Use	使用
 Your headsets, privacy, updates and language.	您的耳机、隐私设置、更新以及语言选项。
 password=…, token=… and api_key=… in the output show as ███.	输出中的 password=…、token=… 和 api_key=… 显示为 ███。
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-18. Needs a review by a native speaker.
+The headset's SSH key changed: it was reset, or another Frame now has this name. Click Setup (top right) to trust it.	头显的 SSH 密钥变了：它被重置过，或者另一台 Frame 现在用了这个名字。点击右上角的设置来信任它。
+{0} has a new SSH key (it was reset, or it's another Frame), so the old one is forgotten.	{0} 有新的 SSH 密钥（它被重置过，或者是另一台 Frame），所以旧密钥已被忘记。
