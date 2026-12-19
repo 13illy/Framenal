@@ -342,7 +342,7 @@ password=…, token=… and api_key=… in the output show as ███.	passwor
 # Added by tools/translate.py with translategemma:12b on 2026-12-16. Needs a review by a native speaker.
 Check the headset is awake, on the same Wi-Fi or this phone's hotspot, and Developer Mode is on. You can also type its IP address.	Vérifiez que le casque est actif, qu'il est connecté au même réseau Wi-Fi ou au point d'accès de ce téléphone, et que le mode développeur est activé. Vous pouvez également saisir son adresse IP.
 Found the headset at its new address, {0}.	J'ai trouvé le casque à sa nouvelle adresse : {0}.
-Off: IP addresses show as ███ in the terminal, the typing box and the address box. Handy for screen recording.	Hors ligne : Les adresses IP apparaissent sous la forme de ███ dans le terminal, la zone de saisie et la zone de l'adresse. Cela peut être utile pour l'enregistrement d'écran.
+Off: IP addresses show as ███ in the terminal, the typing box and the address box. Handy for screen recording.	Désactivé : les adresses IP apparaissent sous la forme ███ dans le terminal, la zone de saisie et la zone de l'adresse. Cela peut être utile pour l'enregistrement d'écran.
 Setting up {0}.	Configuration de {0}.
 looking for the headset...	Je cherche le casque...
 
