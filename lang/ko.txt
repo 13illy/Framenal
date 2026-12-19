@@ -320,3 +320,6 @@ Hide secrets (passwords, tokens, keys)	비밀 정보 숨기기 (비밀번호, �
 Setting up {0} (SSH is answering)	{0} 설정 중 (SSH가 응답함)
 Your headsets: switch to another Frame, add one, or forget one.	내 헤드셋: 다른 Frame으로 전환하거나, 추가하거나, 삭제하세요.
 switched to {0}	{0}(으)로 전환됨
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
+Off: IP addresses show as ███ in the terminal, the typing box and the address box. Handy for screen recording.	끄면: 터미널, 입력 상자, 주소 상자에서 IP 주소가 ███으로 표시됩니다. 화면 녹화 시 유용합니다.

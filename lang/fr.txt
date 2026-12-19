@@ -320,3 +320,6 @@ Hide secrets (passwords, tokens, keys)	Masquer les secrets (mots de passe, jeton
 Setting up {0} (SSH is answering)	Configuration de {0} (SSH répond)
 Your headsets: switch to another Frame, add one, or forget one.	Vos casques : passez à un autre Frame, ajoutez-en un ou oubliez-en un.
 switched to {0}	passé à {0}
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
+Off: IP addresses show as ███ in the terminal, the typing box and the address box. Handy for screen recording.	Désactivé : les adresses IP apparaissent sous la forme ███ dans le terminal, la zone de saisie et la zone de l'adresse. Cela peut être utile pour l'enregistrement d'écran.

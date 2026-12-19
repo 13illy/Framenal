@@ -320,3 +320,6 @@ Hide secrets (passwords, tokens, keys)	隐藏机密信息（密码、令牌、�
 Setting up {0} (SSH is answering)	正在设置 {0}（SSH 正在响应）
 Your headsets: switch to another Frame, add one, or forget one.	你的头显：切换到另一台 Frame、添加一台，或忘记一台。
 switched to {0}	已切换到 {0}
+
+# Added by tools/translate.py with translategemma:12b on 2026-12-15. Needs a review by a native speaker.
+Off: IP addresses show as ███ in the terminal, the typing box and the address box. Handy for screen recording.	关闭状态下，IP地址在终端、输入框和地址框中会显示为███。这对于屏幕录制非常方便。
